@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import Markdown from '../../components/Markdown.jsx';
+import Markdown from '../../components/ui/Markdown.jsx';
 import DailyViz from '../../charts/DailyViz.jsx';
-import Loader from '../../components/Loader.jsx';
+import Loader from '../../components/ui/Loader.jsx';
 
 const STEPS = [
   'אוסף משימות מ-Jira…',

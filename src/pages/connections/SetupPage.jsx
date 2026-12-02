@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import SourceCard from './SourceCard.jsx';
-import useLoginPolling from './useLoginPolling.js';
-import { api } from './api.js';
+import SourceCard from '../../components/connections/SourceCard.jsx';
+import useLoginPolling from '../../components/connections/useLoginPolling.js';
+import { api } from '../../lib/api.js';
 
 // First entry while nothing is connected: connect any of the sources, then enter the app.
 export default function SetupPage({ onDone }) {

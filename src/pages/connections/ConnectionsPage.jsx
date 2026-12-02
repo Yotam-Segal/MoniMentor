@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import Loader from '../../components/Loader.jsx';
-import SourceCard from './SourceCard.jsx';
-import useLoginPolling from './useLoginPolling.js';
-import { api } from './api.js';
+import Loader from '../../components/ui/Loader.jsx';
+import SourceCard from '../../components/connections/SourceCard.jsx';
+import useLoginPolling from '../../components/connections/useLoginPolling.js';
+import { api } from '../../lib/api.js';
 
 export default function ConnectionsPage({ onDisconnected }) {
   const [status, setStatus] = useState(null);

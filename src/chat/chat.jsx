@@ -1,9 +1,9 @@
 // Chat state shared by the agent page and the floating popup: one conversation, one history.
 // It lives above the router, so an answer keeps streaming while the user moves between pages.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import Markdown from '../components/Markdown.jsx';
+import Markdown from '../components/ui/Markdown.jsx';
 import Rating from './Rating.jsx';
-import { startDraft } from '../pages/agent/scheduleDraft.js';
+import { startDraft } from '../lib/scheduleDraft.js';
 
 // Chat history lives in this browser's localStorage (per user/browser, not on the server).
 const CHATS_KEY = 'mm.chats';
@@ -74,6 +74,22 @@ export function ChatProvider({ children }) {
     setActiveId(null);
     setMessages([]);
   }
+
+  // Coming back to the agents screen shows the start of a new conversation (the previous one stays in the history),
+  // except when the way there asked for a particular chat. A running answer is left on screen.
+  const keepChat = useRef(false);
+  const keepOnArrival = () => {
+    keepChat.current = true;
+  };
+  useEffect(() => {
+    const arrive = () => {
+      if (window.location.hash !== '#/agent') return;
+      if (!keepChat.current) newChat();
+      keepChat.current = false;
+    };
+    window.addEventListener('hashchange', arrive);
+    return () => window.removeEventListener('hashchange', arrive);
+  });
 
   function openChat(id) {
     if (busy || id === activeId) return;
@@ -208,7 +224,7 @@ export function ChatProvider({ children }) {
     }
   }
 
-  const value = { chats, activeId, messages, busy, send, runDigest, rate, newChat, openChat, togglePin, deleteChat, deleteChats, renameChat, branchFrom };
+  const value = { chats, activeId, messages, busy, send, runDigest, rate, newChat, openChat, keepOnArrival, togglePin, deleteChat, deleteChats, renameChat, branchFrom };
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 }
 

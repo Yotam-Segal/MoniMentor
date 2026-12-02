@@ -3,4 +3,8 @@ dist/
 .env
 server/data/feedback.json
 server/data/org.local.json
+server/data/calendar.local.json
+server/data/work.local.json
+server/data/dashboards.local.json
 server/data/live/
+server/data/worlds/

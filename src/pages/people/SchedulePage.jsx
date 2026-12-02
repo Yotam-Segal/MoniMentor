@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import Avatar from '../../components/Avatar.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
 import { STATUS_HE } from '../../charts/charts.jsx';
-import { TaskLink, linkTasks } from '../../components/TaskLink.jsx';
-import NoCalendar from './NoCalendar.jsx';
-import AddMeeting from './AddMeeting.jsx';
-import { calendarQuery, readCalendarPref } from '../../calendarPref.js';
+import { TaskLink, linkTasks } from '../../components/projects/TaskLink.jsx';
+import NoCalendar from '../../components/people/NoCalendar.jsx';
+import AddMeeting from '../../components/people/AddMeeting.jsx';
+import EditMeeting from '../../components/people/EditMeeting.jsx';
+import { calendarQuery, readCalendarPref } from '../../lib/calendarPref.js';
 
 const HPP_KEY = 'mm.hoursPerPoint';
 const PX_PER_MIN = 1.1;
@@ -54,6 +55,9 @@ export default function SchedulePage({ id }) {
   const [error, setError] = useState('');
   const [hpp, setHpp] = useState(readHoursPerPoint);
   const [version, setVersion] = useState(0);
+  const [editing, setEditing] = useState(null);
+
+  useEffect(() => setEditing(null), [id]);
 
   useEffect(() => {
     let stale = false;
@@ -98,6 +102,14 @@ export default function SchedulePage({ id }) {
       </section>
     );
   }
+  const newMeeting = () => ({
+    title: '',
+    date: days.some((d) => d.date === data.today) ? data.today : data.week.from,
+    start: '10:00',
+    end: '11:00',
+    people: [person.id],
+    attendees: [{ id: person.id, fullName: person.fullName }],
+  });
   const start = toMin(workday.start);
   const height = (toMin(workday.end) - start) * PX_PER_MIN;
   const hourMarks = [];
@@ -134,6 +146,27 @@ export default function SchedulePage({ id }) {
 
       {id === 'me' && <AddMeeting onSynced={() => setVersion((v) => v + 1)} />}
 
+      {data.editable && !editing && (
+        <div className="orgfilter">
+          <button type="button" onClick={() => setEditing(newMeeting())}>➕ פגישת דמה חדשה</button>
+          <span className="muted small">לחצו על פגישה כדי לערוך או למחוק אותה.</span>
+        </div>
+      )}
+      {data.editable && editing && (
+        <EditMeeting
+          key={editing.id ?? 'new'}
+          meeting={editing}
+          invitees={data.invitees}
+          onClose={() => setEditing(null)}
+          onSaved={(day) => {
+            setEditing(null);
+            // Follow a meeting that moved to another week.
+            if (day && (day < data.week.from || day > data.week.to)) setWeek(day);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
+
       <div className="stats">
         <Stat value={h(data.weekFree)} label="שעות פנויות בשבוע" />
         <Stat value={h(data.weekBusy)} label="שעות בפגישות" />
@@ -165,8 +198,19 @@ export default function SchedulePage({ id }) {
                 {layout(d.events).map((e) => (
                   <div
                     key={e.id}
-                    className={`calevent ${e.type}`}
-                    title={`${e.start}–${e.end} · ${e.title}${e.with.length ? ` · עם ${e.with.join(', ')}` : ''}`}
+                    className={`calevent ${e.type} ${data.editable ? 'editable' : ''}`}
+                    title={`${e.start}–${e.end} · ${e.title}${e.with.length ? ` · עם ${e.with.join(', ')}` : ''}${e.description ? `\n${e.description}` : ''}`}
+                    {...(data.editable && {
+                      role: 'button',
+                      tabIndex: 0,
+                      // Task links inside the title keep working.
+                      onClick: (ev) => !ev.target.closest('a') && setEditing(e),
+                      onKeyDown: (ev) => {
+                        if (ev.target !== ev.currentTarget || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+                        ev.preventDefault();
+                        setEditing(e);
+                      },
+                    })}
                     style={{
                       top: (Math.max(toMin(e.start), start) - start) * PX_PER_MIN,
                       height: Math.max(16, (Math.min(toMin(e.end), toMin(workday.end)) - Math.max(toMin(e.start), start)) * PX_PER_MIN - 2),

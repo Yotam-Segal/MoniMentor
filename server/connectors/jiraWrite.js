@@ -1,5 +1,5 @@
 // Changes in Jira that the user makes from the screens. Nothing here runs by itself or from the agents.
-import { MODE, readLive } from '../data.js';
+import { MODE, readLive } from '../core/data.js';
 import { getConfig } from './config.js';
 import { refreshIssue } from './sync.js';
 import { jiraClient, discoverFields, pointsOf, adfText } from './jira.js';

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import Markdown from '../../components/Markdown.jsx';
-import { api } from '../connections/api.js';
-import { takeDraft } from './scheduleDraft.js';
+import Markdown from '../../components/ui/Markdown.jsx';
+import { api } from '../../lib/api.js';
+import { takeDraft } from '../../lib/scheduleDraft.js';
 
 const KINDS = { daily: 'מסמך דיילי', weekly: 'תכנון שבועי', digest: 'סיכום הנהלה', custom: 'בקשה חופשית' };
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];

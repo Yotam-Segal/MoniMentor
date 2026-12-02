@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import Markdown from '../../components/Markdown.jsx';
-import Loader from '../../components/Loader.jsx';
-import { TaskLink, linkTasks } from '../../components/TaskLink.jsx';
+import Markdown from '../../components/ui/Markdown.jsx';
+import Loader from '../../components/ui/Loader.jsx';
+import { TaskLink, linkTasks } from '../../components/projects/TaskLink.jsx';
 
 const STEPS = [
   'קורא את יומני השבוע הקרוב…',

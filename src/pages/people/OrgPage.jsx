@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import Avatar from '../../components/Avatar.jsx';
-import OrgEditor from '../../components/OrgEditor.jsx';
-import ProjectCard from '../../components/ProjectCard.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
+import OrgEditor from '../../components/people/OrgEditor.jsx';
+import ProjectCard from '../../components/projects/ProjectCard.jsx';
 
 // In edit mode (onPick set) clicking a node selects it instead of opening the person page.
 function Node({ node, onPick, selectedId }) {
@@ -80,7 +80,7 @@ export default function OrgPage() {
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">המבנה הארגוני</h1>
+      <h1 className="pagetitle">מבנה ארגוני</h1>
       {editing && <p className="muted">{'מצב עריכה: לחץ על אדם בעץ כדי לבחור אותו. השינויים נשמרים מיד.'}</p>}
       {tree && (
         <div className="orgfilter">

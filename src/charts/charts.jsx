@@ -72,7 +72,7 @@ export function Burnup({ data, start, target, today }) {
   const Y = (v) => H - B - (v / yMax) * (H - T - B);
   const line = (key) => data.map((p, i) => `${i ? 'L' : 'M'}${X(ms(p.date)).toFixed(1)},${Y(p[key]).toFixed(1)}`).join(' ');
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(yMax * f));
-  const dates = [start, today, target];
+  const dates = [start, ms(today) > x0 ? today : '', target];
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="burnup" direction="ltr" role="img" aria-label="גרף Burn-up של הפרויקט">
@@ -86,11 +86,15 @@ export function Burnup({ data, start, target, today }) {
       <line x1={X(x0)} y1={Y(0)} x2={X(ms(target))} y2={Y(finalScope)} stroke="var(--muted)" strokeDasharray="5 5" strokeWidth="1.5" />
       <path d={line('scope')} fill="none" stroke="#ffd98a" strokeWidth="2" />
       <path d={line('done')} fill="none" stroke={STATUS_COLOR.Done} strokeWidth="2.5" />
-      <line x1={X(ms(today))} x2={X(ms(today))} y1={T} y2={H - B} stroke="var(--accent)" strokeDasharray="3 4" />
-      <text x={X(ms(today))} y={T - 2} textAnchor="middle" fontSize="11" fill="var(--accent)">היום</text>
+      {ms(today) >= x0 && (
+        <>
+          <line x1={X(ms(today))} x2={X(ms(today))} y1={T} y2={H - B} stroke="var(--accent)" strokeDasharray="3 4" />
+          <text x={X(ms(today))} y={T - 2} textAnchor="middle" fontSize="11" fill="var(--accent)">היום</text>
+        </>
+      )}
       {dates.map((d, i) => (
         <text key={d + i} x={X(ms(d))} y={H - 10} textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'} fontSize="11" fill="var(--muted)">
-          {fmt(d)}
+          {d && fmt(d)}
         </text>
       ))}
     </svg>

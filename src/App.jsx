@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import GlobalSearch from './components/GlobalSearch.jsx';
+import SideNav from './components/layout/SideNav.jsx';
+import WorldsPage from './pages/worlds/WorldsPage.jsx';
+import WorldPage from './pages/worlds/WorldPage.jsx';
 import ChatPopup from './chat/ChatPopup.jsx';
 import AgentPage from './pages/agent/AgentPage.jsx';
 import PersonPage from './pages/people/PersonPage.jsx';
@@ -17,7 +19,7 @@ import ChatsPage from './pages/agent/ChatsPage.jsx';
 import SchedulesPage from './pages/agent/SchedulesPage.jsx';
 import ConnectionsPage from './pages/connections/ConnectionsPage.jsx';
 import SetupPage from './pages/connections/SetupPage.jsx';
-import { api, skippedSetup, setSkippedSetup } from './pages/connections/api.js';
+import { api, skippedSetup, setSkippedSetup } from './lib/api.js';
 
 // Tiny hash router: #/ (my desk, the landing page) , #/agent , #/daily , #/org , #/person/:id , #/project/:id
 function useRoute() {
@@ -32,12 +34,13 @@ function useRoute() {
 }
 
 const NAV = [
-  { href: '#/', label: 'שולחן עבודה', match: (r) => r === '/' || r === '/work' },
-  { href: '#/agent', label: 'סוכנים', match: (r) => ['/agent', '/daily', '/weekly', '/jira-agent', '/outlook-agent', '/chats', '/schedules'].includes(r) },
-  { href: '#/projects', label: 'פרויקטים', match: (r) => r === '/projects' || r.startsWith('/project/') },
-  { href: '#/org', label: 'המבנה הארגוני', match: (r) => r === '/org' || r.startsWith('/person/') },
-  { href: '#/feedback', label: 'משוב', match: (r) => r === '/feedback' },
-  { href: '#/connections', label: 'חיבורים', match: (r) => r === '/connections' },
+  { href: '#/', icon: 'desk', label: 'שולחן עבודה', match: (r) => r === '/' || r === '/work' },
+  { href: '#/agent', icon: 'agents', label: 'סוכנים', match: (r) => ['/agent', '/daily', '/weekly', '/jira-agent', '/outlook-agent', '/chats', '/schedules'].includes(r) },
+  { href: '#/projects', icon: 'projects', label: 'פרויקטים', match: (r) => r === '/projects' || r.startsWith('/project/') },
+  { href: '#/worlds', icon: 'worlds', label: 'עולמות תוכן', match: (r) => r === '/worlds' || r.startsWith('/world/') },
+  { href: '#/org', icon: 'org', label: 'מבנה ארגוני', match: (r) => r === '/org' || r.startsWith('/person/') },
+  { href: '#/feedback', icon: 'feedback', label: 'משוב', match: (r) => r === '/feedback' },
+  { href: '#/connections', icon: 'connections', label: 'חיבורים', match: (r) => r === '/connections' },
 ];
 
 export default function App() {
@@ -72,6 +75,8 @@ export default function App() {
   else if (route === '/outlook-agent') page = <OutlookAgentPage />;
   else if (route === '/org') page = <OrgPage />;
   else if (route === '/projects') page = <ProjectsPage />;
+  else if (route === '/worlds') page = <WorldsPage />;
+  else if (route.startsWith('/world/')) page = <WorldPage key={route} id={route.split('/')[2]} />;
   else if (route === '/weekly') page = <WeeklyPage />;
   else if (route === '/daily') page = <DailyPage />;
   else if (route === '/feedback') page = <FeedbackPage />;
@@ -86,20 +91,7 @@ export default function App() {
 
   return (
     <div className="shell">
-      <nav className="nav">
-        <a className="brand" href="#/" title="לשולחן העבודה">
-          <span className="logo">M</span>
-          <span className="name">MoniMentor</span>
-        </a>
-        <GlobalSearch />
-        <div className="links">
-          {NAV.map((n) => (
-            <a key={n.href} href={n.href} className={n.match(route) ? 'active' : ''}>
-              {n.label}
-            </a>
-          ))}
-        </div>
-      </nav>
+      <SideNav items={NAV} route={route} />
       <div className="page">{page}</div>
       <ChatPopup hidden={route === '/agent'} />
     </div>

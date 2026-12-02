@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import ProjectCard from '../../components/ProjectCard.jsx';
+import ProjectCard from '../../components/projects/ProjectCard.jsx';
+import { NewProject } from '../../components/projects/MockForms.jsx';
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState(null);
@@ -20,6 +21,7 @@ export default function ProjectsPage() {
     <section className="wide">
       <h1 className="pagetitle">פרויקטים</h1>
       <p className="muted">כל הפרויקטים שקשורים אליך ואל הארגון שלך. לחץ על פרויקט כדי לראות את התכלול שלו.</p>
+      <NewProject />
       {error && <p className="err">⚠️ {error}</p>}
       {!projects && !error && <p className="muted">טוען…</p>}
       {projects?.length === 0 && <p className="muted">אין פרויקטים להצגה.</p>}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import AgentChat from './AgentChat.jsx';
-import { api } from '../connections/api.js';
+import AgentChat from '../../chat/AgentChat.jsx';
+import { api } from '../../lib/api.js';
 
 const SUGGESTIONS = ['סכם לי את מצב הפרויקטים', 'מה בעבודה עכשיו?', 'פתח משימה להוספת שדה נקודות לטופס', 'העבר את TEST-2 ל-Done'];
 

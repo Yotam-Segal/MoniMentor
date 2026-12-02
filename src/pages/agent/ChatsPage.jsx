@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MAX_CHATS, MAX_PINNED, useChat } from '../../chat/chat.jsx';
-import Markdown from '../../components/Markdown.jsx';
+import Markdown from '../../components/ui/Markdown.jsx';
 
 const when = (ts) => new Date(ts).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 const norm = (s) => String(s).toLowerCase();
@@ -12,7 +12,7 @@ const snippet = (text, word) => {
 };
 
 export default function ChatsPage() {
-  const { chats, activeId, busy, openChat, togglePin, deleteChats, renameChat, branchFrom } = useChat();
+  const { chats, activeId, busy, openChat, keepOnArrival, togglePin, deleteChats, renameChat, branchFrom } = useChat();
   const [query, setQuery] = useState('');
   const [pinnedOnly, setPinnedOnly] = useState(false);
   const [expanded, setExpanded] = useState(null);
@@ -41,10 +41,12 @@ export default function ChatsPage() {
 
   const open = (id) => {
     openChat(id);
+    keepOnArrival();
     window.location.hash = '#/agent';
   };
   const branch = (id, index) => {
     branchFrom(id, index);
+    keepOnArrival();
     window.location.hash = '#/agent';
   };
   const remove = () => {

@@ -1,5 +1,6 @@
-import { orgMembers, jira, git, teamContext, REPORT_DATE, weekStartDate } from '../data.js';
-import { complete } from '../llm.js';
+import { orgMembers, jira, git, teamContext, REPORT_DATE, weekStartDate } from '../core/data.js';
+import { worldContext } from '../worlds/worlds.js';
+import { complete } from '../core/llm.js';
 
 const inWeek = (d) => d >= weekStartDate() && d <= REPORT_DATE;
 
@@ -51,7 +52,7 @@ export async function generateDigest() {
   const stats = computeStats();
   const markdown = await complete({
     system: SYSTEM,
-    prompt: `סטטיסטיקות:\n${JSON.stringify(stats, null, 2)}${teamContext()}\n\nהפק את הסיכום השבועי.`,
+    prompt: `סטטיסטיקות:\n${JSON.stringify(stats, null, 2)}${teamContext()}${worldContext()}\n\nהפק את הסיכום השבועי.`,
     maxTokens: 2000,
   });
   return { stats, markdown, generatedAt: new Date().toISOString() };

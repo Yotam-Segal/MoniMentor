@@ -1,5 +1,5 @@
 // Connection details, kept on this machine (git-ignored) until the user disconnects. Never sent to the browser.
-import { readLive, writeLive } from '../data.js';
+import { readLive, writeLive } from '../core/data.js';
 
 export const FIELDS = {
   jira: { baseUrl: true, email: true, token: true, projects: false }, // true = required

@@ -3,7 +3,7 @@
 ## שלב 0 – תשתית ומסך נחיתה + צ'אט (עכשיו)
 - React + Vite (frontend), Express (backend) – מפתח ה-API נשאר בשרת בלבד (`.env`).
 - מסך נחיתה בעברית (RTL) עם צ'אט חי מול Claude.
-- בשלב זה משתמשים ב-Anthropic API; בהמשך מחליפים ל-Ollama/Qwen לפי ה-PRD (שכבת `server/llm.js` מבודדת לצורך כך).
+- בשלב זה משתמשים ב-Anthropic API; בהמשך מחליפים ל-Ollama/Qwen לפי ה-PRD (שכבת `server/core/llm.js` מבודדת לצורך כך).
 
 ## שלב 1 – נתוני Mock
 - `server/data/`: Jira tickets, Git commits/PRs, צוותים ועובדים (JSON).

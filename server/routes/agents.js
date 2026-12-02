@@ -1,0 +1,54 @@
+import { streamChat, llmReady } from '../core/llm.js';
+import { askJiraAgent, jiraAgentReady } from '../agents/jiraAgent.js';
+import { askOutlookAgent, outlookSources } from '../agents/outlookAgent.js';
+
+export function agentRoutes(app) {
+  app.post('/api/agents/jira', async (req, res) => {
+    const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-30) : [];
+    if (!messages.length) return res.status(400).json({ error: 'messages required' });
+    if (!jiraAgentReady()) return res.status(400).json({ error: 'הסוכן עובד רק בנתונים אמיתיים, כש-Jira מחובר' });
+    if (!llmReady()) return res.status(500).json({ error: 'ANTHROPIC_API_KEY חסר בקובץ .env' });
+    try {
+      res.json(await askJiraAgent(messages));
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/agents/outlook', (_req, res) => res.json(outlookSources()));
+  app.post('/api/agents/outlook', async (req, res) => {
+    const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-30) : [];
+    if (!messages.length) return res.status(400).json({ error: 'messages required' });
+    if (!outlookSources().calendar) return res.status(400).json({ error: 'קודם צריך לחבר יומן או Microsoft במסך החיבורים' });
+    if (!llmReady()) return res.status(500).json({ error: 'ANTHROPIC_API_KEY חסר בקובץ .env' });
+    try {
+      res.json(await askOutlookAgent(messages));
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/health', (_req, res) => res.json({ ok: true, llmReady: llmReady() }));
+
+  // Streams the assistant reply as plain text chunks.
+  app.post('/api/chat', async (req, res) => {
+    const messages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+    if (!messages.length) return res.status(400).json({ error: 'messages required' });
+    if (!llmReady()) {
+      return res.status(500).json({ error: 'ANTHROPIC_API_KEY חסר בקובץ .env' });
+    }
+
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    try {
+      await streamChat(messages, (chunk) => res.write(chunk));
+      res.end();
+    } catch (err) {
+      console.error(err);
+      if (!res.headersSent) res.status(500).json({ error: err.message });
+      else res.end('\n\n[שגיאה בקבלת התשובה]');
+    }
+  });
+}

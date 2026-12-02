@@ -1,13 +1,13 @@
 // Outlook agent: reads MY calendar, mail and synced Jira tickets, and prepares meetings and mails as drafts that open in Outlook.
 // It cannot send, save or delete anything. Mail is written by outsiders and may try to give the model
 // instructions, so the user reviews every draft (including who it goes to) before anything leaves.
-import { runTools } from '../llm.js';
-import { readLive } from '../data.js';
+import { runTools } from '../core/llm.js';
+import { readLive } from '../core/data.js';
 import { getConfig } from '../connectors/config.js';
 import { keepToken } from '../connectors/sync.js';
 import { mailbox } from '../connectors/microsoft.js';
 import { local, today, shiftDays } from '../connectors/util.js';
-import { WORKDAY } from '../schedule.js';
+import { WORKDAY } from '../people/availability.js';
 import { scheduleTool, scheduleProposal, SCHEDULE_HINT } from './scheduleTool.js';
 
 const MAX_PROPOSALS = 10;

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import Avatar from '../../components/Avatar.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
 import { STATUS_HE } from '../../charts/charts.jsx';
-import { TaskLink } from '../../components/TaskLink.jsx';
-import { ManageTask } from './TaskForms.jsx';
+import { TaskLink } from '../../components/projects/TaskLink.jsx';
+import { ManageTask } from '../../components/projects/TaskForms.jsx';
+import { ManageMockTask } from '../../components/projects/MockForms.jsx';
 
 const TYPE_HE = { Story: 'סיפור משתמש', Task: 'משימה', Bug: 'באג' };
 const fmt = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
@@ -42,6 +43,13 @@ export default function TaskPage({ id }) {
       </header>
 
       <ManageTask taskKey={t.key} onDone={() => setVersion((v) => v + 1)} />
+      <ManageMockTask
+        taskKey={t.key}
+        onSaved={() => setVersion((v) => v + 1)}
+        onDeleted={() => {
+          window.location.hash = t.project ? `#/project/${t.project.id}` : '#/projects';
+        }}
+      />
 
       {t.status === 'Blocked' && <p className="healthtext at_risk">⛔ {t.note ?? 'המשימה חסומה'}</p>}
       {t.overdue && <p className="healthtext at_risk">⏰ המשימה באיחור (יעד {fmt(t.due)})</p>}

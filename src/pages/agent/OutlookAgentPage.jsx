@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import AgentChat from './AgentChat.jsx';
-import { api } from '../connections/api.js';
+import AgentChat from '../../chat/AgentChat.jsx';
+import { api } from '../../lib/api.js';
 
 const CALENDAR = ['מה יש לי השבוע?', 'מצא לי שעה פנויה השבוע', 'קבע לי שעה לעבודה מרוכזת מחר', 'הכן לי מייל לעצמי עם סיכום הטיקטים שבעבודה'];
 const MAIL = ['סכם את המיילים שלא קראתי', 'אילו מיילים מחכים לתשובה שלי?'];

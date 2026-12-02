@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { HEALTH_LABEL, ProgressBar } from '../../components/ProjectHealth.jsx';
-import { TaskLink, linkTasks } from '../../components/TaskLink.jsx';
-import { NewTask } from './TaskForms.jsx';
+import { HEALTH_LABEL, ProgressBar } from '../../components/projects/ProjectHealth.jsx';
+import { TaskLink, linkTasks } from '../../components/projects/TaskLink.jsx';
+import { NewTask } from '../../components/projects/TaskForms.jsx';
+import { NewMockTask } from '../../components/projects/MockForms.jsx';
+import Dashboard from '../../charts/Dashboard.jsx';
+import ProjectWorlds from '../../components/projects/ProjectWorlds.jsx';
 import { Burnup, PeopleBars, StatusBar, STATUS_HE } from '../../charts/charts.jsx';
 
 const fmtDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -53,41 +56,56 @@ export default function ProjectPage({ id }) {
         <ProgressBar value={p.progress} expected={p.expectedProgress} />
       </div>
 
-      <div className="grid2">
-        <Card title="📈 התקדמות לאורך זמן (Burn-up)">
-          <Burnup data={p.burnup} start={p.start} target={p.target} today={p.today} />
-          <ul className="legend">
-            <li><i style={{ background: '#ffd98a' }} />היקף הפרויקט</li>
-            <li><i style={{ background: '#4cc9a0' }} />הושלם</li>
-            <li><i style={{ background: 'var(--muted)' }} />קו מגמה רצוי</li>
-          </ul>
-        </Card>
-        <Card title="📊 התפלגות לפי סטטוס">
-          <StatusBar byStatus={p.byStatus} />
-        </Card>
-      </div>
+      <ProjectWorlds key={`worlds-${p.id}`} projectId={p.id} />
 
-      <div className="grid2">
-        <Card title="👥 האנשים בפרויקט">
-          <PeopleBars people={p.people} />
-        </Card>
-        <Card title="⚠️ סיכונים וחסמים">
-          {p.risks.length === 0 && <p className="muted">אין חסמים 🎉</p>}
-          <ul className="plain">
-            {p.risks.map((r) => (
-              <li key={r.key} className="att high">
-                <span className="badge">דחוף</span>
-                <span>
-                  <TaskLink id={r.key} /> · <a href={`#/person/${r.assigneeId}`}>{r.assignee}</a>: {linkTasks(r.text)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+      <Dashboard
+        key={p.id}
+        url={`/api/project/${p.id}/widgets`}
+        legend="גרפים שמוצגים בפרויקט"
+        example="נקודות פתוחות לכל עובד, מחולקות לפי סטטוס"
+        version={version}
+        builtins={{
+          burnup: (
+            <Card key="burnup" title="📈 התקדמות לאורך זמן (Burn-up)">
+              <Burnup data={p.burnup} start={p.start} target={p.target} today={p.today} />
+              <ul className="legend">
+                <li><i style={{ background: '#ffd98a' }} />היקף הפרויקט</li>
+                <li><i style={{ background: '#4cc9a0' }} />הושלם</li>
+                <li><i style={{ background: 'var(--muted)' }} />קו מגמה רצוי</li>
+              </ul>
+            </Card>
+          ),
+          status: (
+            <Card key="status" title="📊 התפלגות לפי סטטוס">
+              <StatusBar byStatus={p.byStatus} />
+            </Card>
+          ),
+          people: (
+            <Card key="people" title="👥 האנשים בפרויקט">
+              <PeopleBars people={p.people} />
+            </Card>
+          ),
+          risks: (
+            <Card key="risks" title="⚠️ סיכונים וחסמים">
+              {p.risks.length === 0 && <p className="muted">אין חסמים 🎉</p>}
+              <ul className="plain">
+                {p.risks.map((r) => (
+                  <li key={r.key} className="att high">
+                    <span className="badge">דחוף</span>
+                    <span>
+                      <TaskLink id={r.key} /> · <a href={`#/person/${r.assigneeId}`}>{r.assignee}</a>: {linkTasks(r.text)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ),
+        }}
+      />
 
       <Card title="🎫 משימות הפרויקט ב-Jira">
         <NewTask project={p.id} onDone={() => setVersion((v) => v + 1)} />
+        <NewMockTask project={p.id} onDone={() => setVersion((v) => v + 1)} />
         <table>
           <thead>
             <tr><th>מפתח</th><th>כותרת</th><th>אחראי</th><th>סטטוס</th><th>נק׳</th><th>ספרינט</th></tr>

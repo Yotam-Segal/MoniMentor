@@ -1,8 +1,9 @@
 // Jira agent: reads the user's projects and PROPOSES changes. It has no way to write: every proposal is a
 // request the user sees and approves, and the browser then sends it to the ordinary /api/jira routes.
 // This matters because task text comes from Jira and may try to give the model instructions.
-import { runTools } from '../llm.js';
-import { readLive, name, jira, projects, REPORT_DATE } from '../data.js';
+import { runTools } from '../core/llm.js';
+import { readLive, name, jira, projects, REPORT_DATE } from '../core/data.js';
+import { worldContext } from '../worlds/worlds.js';
 import { writable, details, createOptions } from '../connectors/jiraWrite.js';
 import { scheduleTool, scheduleProposal, SCHEDULE_HINT } from './scheduleTool.js';
 
@@ -195,7 +196,7 @@ export async function askJiraAgent(messages) {
   const proposals = [];
   const run = handlers(proposals);
   const reply = await runTools({
-    system: SYSTEM(),
+    system: SYSTEM() + worldContext(),
     tools: TOOLS,
     messages,
     execute: async (toolName, input) => {

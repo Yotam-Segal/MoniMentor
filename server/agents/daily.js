@@ -1,7 +1,8 @@
-import { team, teamLabel, jira, git, ME_ID, MODE, REPORT_DATE } from '../data.js';
-import { getEvents } from '../outlook.js';
-import { complete } from '../llm.js';
-import { projectsForTeam } from '../projects.js';
+import { team, teamLabel, jira, git, ME_ID, MODE, REPORT_DATE } from '../core/data.js';
+import { worldContext } from '../worlds/worlds.js';
+import { getEvents } from '../people/events.js';
+import { complete } from '../core/llm.js';
+import { projectsForTeam } from '../projects/projects.js';
 
 const byId = (id) => team.find((p) => p.id === id);
 const DAY_MS = 86400000;
@@ -154,7 +155,7 @@ export async function generateDaily(teamId) {
   const stats = computeDaily(teamId);
   const markdown = await complete({
     system: SYSTEM,
-    prompt: `נתוני היום (JSON):\n${JSON.stringify(stats, null, 1)}\n\nהפק את מסמך הדיילי.`,
+    prompt: `נתוני היום (JSON):\n${JSON.stringify(stats, null, 1)}${worldContext(projectsForTeam(teamId).map((p) => p.id))}\n\nהפק את מסמך הדיילי.`,
     maxTokens: 2500,
   });
   return { stats, markdown, generatedAt: new Date().toISOString() };

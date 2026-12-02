@@ -1,8 +1,9 @@
-import { team, teamLabel, jira, subtreeIds, MODE, ME_ID, name, REPORT_DATE } from '../data.js';
-import { getEvents, addDays, dayOfWeek, hasCalendar } from '../outlook.js';
-import { daysBetween, WORKDAY } from '../schedule.js';
-import { projectsForTeam } from '../projects.js';
-import { complete } from '../llm.js';
+import { team, teamLabel, jira, subtreeIds, MODE, ME_ID, name, REPORT_DATE } from '../core/data.js';
+import { worldContext } from '../worlds/worlds.js';
+import { getEvents, addDays, dayOfWeek, hasCalendar } from '../people/events.js';
+import { daysBetween, WORKDAY } from '../people/availability.js';
+import { projectsForTeam } from '../projects/projects.js';
+import { complete } from '../core/llm.js';
 
 // Same assumption as the capacity screen's default.
 const HOURS_PER_POINT = 4;
@@ -114,7 +115,7 @@ export async function generateWeekly(teamId) {
   const stats = computeWeekly(teamId);
   const markdown = await complete({
     system: SYSTEM,
-    prompt: `נתוני השבוע הקרוב (JSON):\n${JSON.stringify(stats)}\n\nהפק את התוכנית השבועית.`,
+    prompt: `נתוני השבוע הקרוב (JSON):\n${JSON.stringify(stats)}${worldContext(stats.projects.map((p) => p.id))}\n\nהפק את התוכנית השבועית.`,
     maxTokens: 3500,
   });
   return { stats, markdown, generatedAt: new Date().toISOString() };

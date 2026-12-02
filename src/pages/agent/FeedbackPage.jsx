@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import Markdown from '../../components/Markdown.jsx';
+import Markdown from '../../components/ui/Markdown.jsx';
 import { REASONS } from '../../chat/Rating.jsx';
 
 const when = (iso) => new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });

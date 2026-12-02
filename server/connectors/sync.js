@@ -3,7 +3,7 @@ import { fetchJira } from './jira.js';
 import { fetchGithub } from './github.js';
 import { fetchCalendar } from './calendar.js';
 import { fetchMicrosoft, startDeviceCode, pollDeviceCode } from './microsoft.js';
-import { readLive, writeLive, deleteLive, reload, setMode, teamEmails, MODE } from '../data.js';
+import { readLive, writeLive, deleteLive, reload, setMode, teamEmails, MODE } from '../core/data.js';
 import { getConfig, cleanValues, saveSource, clearAll } from './config.js';
 import { jiraClient, discoverFields, issueFields, toTicket, sprintsOf, personOf } from './jira.js';
 

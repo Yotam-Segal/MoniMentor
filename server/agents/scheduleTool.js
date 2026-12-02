@@ -1,5 +1,5 @@
 // Lets an agent PROPOSE a scheduled task. Like every proposal it is saved only after the user clicks.
-import { KINDS, validate } from '../schedules.js';
+import { KINDS, validate } from './scheduler.js';
 
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const field = (description) => ({ type: 'string', description });
