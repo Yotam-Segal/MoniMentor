@@ -58,7 +58,7 @@ function taskFields(input, current) {
   const points = Number(input.points);
   need(member(assignee) || (current && assignee === current.assignee), 'צריך לבחור אחראי');
   need(TYPES.includes(type) || (current && type === current.type), 'סוג משימה לא תקין');
-  need(openSprints().includes(sprint) || (current && sprint === current.sprint), 'ספרינט לא תקין');
+  need(openSprints().includes(sprint) || (current && sprint === current.sprint), 'איטרציה לא תקינה');
   need(input.points !== '' && Number.isFinite(points) && points >= 0 && points <= 100, 'נקודות: מספר בין 0 ל-100');
   need(!due || isDate(due), 'תאריך לא תקין');
   return { title, assignee, type, points, sprint, due, description: text(input.description) };
@@ -72,7 +72,7 @@ const nextKey = () => {
 
 export function createTask(input) {
   needMock();
-  need(projects.some((p) => p.id === input.project), 'פרויקט לא נמצא');
+  need(projects.some((p) => p.id === input.project), 'ספרינט לא נמצא');
   const fields = taskFields(input);
   const key = nextKey();
   saveWorkItem('tickets', { key, ...fields, status: 'To Do', created: REPORT_DATE, project: input.project });

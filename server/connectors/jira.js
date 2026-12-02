@@ -115,7 +115,7 @@ export async function fetchJira(cfg) {
   const ids = await discoverFields(get);
 
   const wanted = (cfg.projects ?? '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
-  if (wanted.some((k) => !/^[A-Z][A-Z0-9_]*$/.test(k))) throw new Error('פרויקטים: מפתחות פרויקט מופרדים בפסיקים');
+  if (wanted.some((k) => !/^[A-Z][A-Z0-9_]*$/.test(k))) throw new Error('ספרינטים: מפתחות ספרינט מופרדים בפסיקים');
   const scope = wanted.length ? `project in (${wanted.map((k) => `"${k}"`).join(',')}) AND ` : '';
   // Everything still open, plus whatever changed in the last half year.
   const jql = `${scope}(updated >= -180d OR (statusCategory != Done AND created >= -730d)) ORDER BY updated DESC`;
@@ -172,7 +172,7 @@ export async function fetchJira(cfg) {
     projects.push({
       id: p.key,
       name: p.name,
-      description: adfText(p.description).trim() || `פרויקט Jira ${p.key}`,
+      description: adfText(p.description).trim() || `ספרינט Jira ${p.key}`,
       ownerId: person(p.lead),
       start: created < halfYearAgo ? halfYearAgo : created,
       // Jira projects have no target date: the latest due date is used, otherwise 30 days ahead.

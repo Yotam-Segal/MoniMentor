@@ -13,7 +13,7 @@ const FORMS = {
       { key: 'baseUrl', label: 'כתובת האתר', placeholder: 'https://your-company.atlassian.net', required: true },
       { key: 'email', label: 'אימייל', required: true },
       { key: 'token', label: 'API token', secret: true, required: true },
-      { key: 'projects', label: 'מפתחות פרויקט (לא חובה, מופרדים בפסיקים)', placeholder: 'ABC,XYZ' },
+      { key: 'projects', label: 'מפתחות ספרינט (לא חובה, מופרדים בפסיקים)', placeholder: 'ABC,XYZ' },
     ],
   },
   github: {

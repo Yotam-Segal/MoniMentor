@@ -11,7 +11,7 @@ const SOURCES = [
   {
     id: 'jira', label: 'Jira', fetch: fetchJira,
     hint: (c) => `${c.baseUrl} · ${c.email}${c.projects ? ` · ${c.projects}` : ''}`,
-    summary: (d) => `${d.projects.length} פרויקטים · ${d.tickets.length} משימות`,
+    summary: (d) => `${d.projects.length} ספרינטים · ${d.tickets.length} משימות`,
   },
   {
     id: 'github', label: 'GitHub', fetch: fetchGithub,

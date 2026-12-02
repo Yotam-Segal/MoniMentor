@@ -75,7 +75,7 @@ export function Burnup({ data, start, target, today }) {
   const dates = [start, ms(today) > x0 ? today : '', target];
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="burnup" direction="ltr" role="img" aria-label="גרף Burn-up של הפרויקט">
+    <svg viewBox={`0 0 ${W} ${H}`} className="burnup" direction="ltr" role="img" aria-label="גרף Burn-up של הספרינט">
       {ticks.map((v) => (
         <g key={v}>
           <line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="var(--line)" strokeWidth="1" />
@@ -84,7 +84,7 @@ export function Burnup({ data, start, target, today }) {
       ))}
       {/* ideal: from 0 at start to the current scope at the target date */}
       <line x1={X(x0)} y1={Y(0)} x2={X(ms(target))} y2={Y(finalScope)} stroke="var(--muted)" strokeDasharray="5 5" strokeWidth="1.5" />
-      <path d={line('scope')} fill="none" stroke="#ffd98a" strokeWidth="2" />
+      <path d={line('scope')} fill="none" stroke="var(--warn)" strokeWidth="2" />
       <path d={line('done')} fill="none" stroke={STATUS_COLOR.Done} strokeWidth="2.5" />
       {ms(today) >= x0 && (
         <>

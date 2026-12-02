@@ -2,6 +2,7 @@
 // It lives above the router, so an answer keeps streaming while the user moves between pages.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import Markdown from '../components/ui/Markdown.jsx';
+import Soldier from '../components/ui/Soldier.jsx';
 import Rating from './Rating.jsx';
 import { startDraft } from '../lib/scheduleDraft.js';
 
@@ -242,9 +243,14 @@ export function ChatMessages() {
     <main className="messages" ref={listRef}>
       {messages.map((m, i) => (
         <div key={i} className={`msg ${m.role}`}>
-          <div className="bubble">
-            {!m.content ? <span className="dots">...</span> : m.role === 'assistant' ? <Markdown text={m.content} /> : m.content}
-          </div>
+          {m.role === 'assistant' ? (
+            <div className="botrow">
+              <Soldier mood={!m.content ? 'thinking' : m.content.startsWith('⚠️') ? 'alert' : undefined} />
+              <div className="bubble">{!m.content ? <span className="dots">...</span> : <Markdown text={m.content} />}</div>
+            </div>
+          ) : (
+            <div className="bubble">{m.content}</div>
+          )}
           {/* no rating on errors or on an answer that is still streaming */}
           {m.role === 'assistant' && m.content && !m.content.startsWith('⚠️') && !(busy && i === messages.length - 1) && (
             <>

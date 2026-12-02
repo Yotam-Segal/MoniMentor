@@ -169,14 +169,14 @@ export const teamContext = () => `
 חברי הצוות:
 ${orgMembers().map((p) => `- ${p.fullName} | ${p.role} | ${p.city} | הכשרה: ${p.training} | כפוף ל: ${p.id === ME_ID ? (MODE === 'live' ? '— (המשתמש הנוכחי)' : '— (המשתמשת הנוכחית)') : name(p.managerId)}${p.teamName ? ` | מוביל את ${p.teamName}` : ''}`).join('\n')}
 
-ספרינטים: ${jira.sprints.map((s) => `${s.name} (${s.start}–${s.end}, ${s.state})`).join('; ')}
+איטרציות: ${jira.sprints.map((s) => `${s.name} (${s.start}–${s.end}, ${s.state})`).join('; ')}
 
-כרטיסי Jira (מפתח | כותרת | אחראי | סוג | סטטוס | נקודות | ספרינט | נוצר | נסגר | פרויקט | הערה):
+כרטיסי Jira (מפתח | כותרת | אחראי | סוג | סטטוס | נקודות | איטרציה | נוצר | נסגר | ספרינט | הערה):
 ${recentTickets()
   .map((t) => [t.key, t.title, name(t.assignee), t.type, t.status, t.points, t.sprint, t.created, t.resolved ?? '-', t.project ?? '-', t.note ?? ''].join(' | '))
   .join('\n')}
 
-פרויקטים (מזהה | שם | אחראי | התחלה | יעד | שלב):
+ספרינטים (מזהה | שם | אחראי | התחלה | יעד | שלב):
 ${projects.map((p) => [p.id, p.name, name(p.ownerId), p.start, p.target, p.phase].join(' | ')).join('\n')}
 
 קומיטים ב-Git (hash | כותרת | כותב | תאריך | קבצים | +שורות/-שורות | כרטיס):

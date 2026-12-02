@@ -19,6 +19,8 @@ import ChatsPage from './pages/agent/ChatsPage.jsx';
 import SchedulesPage from './pages/agent/SchedulesPage.jsx';
 import ConnectionsPage from './pages/connections/ConnectionsPage.jsx';
 import SetupPage from './pages/connections/SetupPage.jsx';
+import InitiativesPage from './pages/initiatives/InitiativesPage.jsx';
+import InitiativePage from './pages/initiatives/InitiativePage.jsx';
 import { api, skippedSetup, setSkippedSetup } from './lib/api.js';
 
 // Tiny hash router: #/ (my desk, the landing page) , #/agent , #/daily , #/org , #/person/:id , #/project/:id
@@ -36,7 +38,8 @@ function useRoute() {
 const NAV = [
   { href: '#/', icon: 'desk', label: 'שולחן עבודה', match: (r) => r === '/' || r === '/work' },
   { href: '#/agent', icon: 'agents', label: 'סוכנים', match: (r) => ['/agent', '/daily', '/weekly', '/jira-agent', '/outlook-agent', '/chats', '/schedules'].includes(r) },
-  { href: '#/projects', icon: 'projects', label: 'פרויקטים', match: (r) => r === '/projects' || r.startsWith('/project/') },
+  { href: '#/initiatives', icon: 'initiatives', label: 'פרויקטים', match: (r) => r === '/initiatives' || r.startsWith('/initiative/') },
+  { href: '#/projects', icon: 'projects', label: 'ספרינטים', match: (r) => r === '/projects' || r.startsWith('/project/') },
   { href: '#/worlds', icon: 'worlds', label: 'עולמות תוכן', match: (r) => r === '/worlds' || r.startsWith('/world/') },
   { href: '#/org', icon: 'org', label: 'מבנה ארגוני', match: (r) => r === '/org' || r.startsWith('/person/') },
   { href: '#/feedback', icon: 'feedback', label: 'משוב', match: (r) => r === '/feedback' },
@@ -75,6 +78,8 @@ export default function App() {
   else if (route === '/outlook-agent') page = <OutlookAgentPage />;
   else if (route === '/org') page = <OrgPage />;
   else if (route === '/projects') page = <ProjectsPage />;
+  else if (route === '/initiatives') page = <InitiativesPage />;
+  else if (route.startsWith('/initiative/')) page = <InitiativePage key={route} id={route.split('/')[2]} />;
   else if (route === '/worlds') page = <WorldsPage />;
   else if (route.startsWith('/world/')) page = <WorldPage key={route} id={route.split('/')[2]} />;
   else if (route === '/weekly') page = <WeeklyPage />;

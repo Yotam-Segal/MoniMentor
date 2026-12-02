@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
+import Soldier from '../ui/Soldier.jsx';
 
 const hoursPerPoint = () => {
   try {
@@ -35,6 +36,7 @@ export default function SuggestAssignee({ task, onPick }) {
   return (
     <div className="suggest">
       <div className="orgfilter">
+        <Soldier as="assignee" size={44} mood={busy ? 'thinking' : result ? 'idea' : undefined} />
         <button type="button" disabled={busy || !task.title.trim() || task.points === ''} onClick={ask}>
           ✨ {result ? 'הצע שוב' : 'הצע לי אחראי'}
         </button>

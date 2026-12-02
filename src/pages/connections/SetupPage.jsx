@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import SourceCard from '../../components/connections/SourceCard.jsx';
 import useLoginPolling from '../../components/connections/useLoginPolling.js';
 import { api } from '../../lib/api.js';
+import { Squad } from '../../components/ui/Soldier.jsx';
 
 // First entry while nothing is connected: connect any of the sources, then enter the app.
 export default function SetupPage({ onDone }) {
@@ -26,6 +27,7 @@ export default function SetupPage({ onDone }) {
 
   return (
     <section className="setup">
+      <Squad members={['sync', 'jira', 'mentor', 'outlook', 'security']} size={68} />
       <h1 className="pagetitle">ברוכים הבאים ל-MoniMentor</h1>
       <p className="muted">
         חברו את המקורות שלכם. הסנכרון רק קורא (ב-Jira אפשר גם ליצור ולערוך משימות), והפרטים נשמרים במחשב הזה עד שתתנתקו. אפשר לחבר רק חלק ולהוסיף אחר כך

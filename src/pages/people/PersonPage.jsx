@@ -210,7 +210,7 @@ export default function PersonPage({ id }) {
           builtins={cards}
           addedFirst
           legend="מה מוצג במסך הבית"
-          example="המשימות הפתוחות שלי לפי פרויקט"
+          example="המשימות הפתוחות שלי לפי ספרינט"
         />
       ) : (
         <div className="grid2 dashgrid">{Object.values(cards)}</div>

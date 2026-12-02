@@ -56,7 +56,7 @@ export default function ConnectionsPage({ onDisconnected }) {
         </button>
       </div>
 
-      {busy && <Loader steps={['מתחבר למקורות…', 'מושך נתונים…']} />}
+      {busy && <Loader as="sync" steps={['מתחבר למקורות…', 'מושך נתונים…']} />}
       {error && <p className="err">⚠️ {error}</p>}
 
       {status.sources.map((s) => (

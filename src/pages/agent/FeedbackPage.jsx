@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Markdown from '../../components/ui/Markdown.jsx';
 import { REASONS } from '../../chat/Rating.jsx';
+import Soldier from '../../components/ui/Soldier.jsx';
 
 const when = (iso) => new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -45,7 +46,7 @@ export default function FeedbackPage() {
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">משוב על תשובות</h1>
+      <h1 className="pagetitle withsoldier"><Soldier as="feedback" size={56} />משוב על תשובות</h1>
       <p className="muted">כל תשובה שדורגה בצ'אט, כדי לראות מה עובד ומה צריך לשפר.</p>
 
       <div className="stats">

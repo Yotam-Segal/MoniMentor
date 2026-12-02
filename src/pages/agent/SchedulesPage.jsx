@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Markdown from '../../components/ui/Markdown.jsx';
 import { api } from '../../lib/api.js';
 import { takeDraft } from '../../lib/scheduleDraft.js';
+import Soldier from '../../components/ui/Soldier.jsx';
 
 const KINDS = { daily: 'מסמך דיילי', weekly: 'תכנון שבועי', digest: 'סיכום הנהלה', custom: 'בקשה חופשית' };
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -120,7 +121,7 @@ export default function SchedulesPage() {
   return (
     <section className="wide schedules">
       <a className="back" href="#/agent">← חזרה לסוכנים</a>
-      <h1 className="pagetitle">⏰ משימות מתוזמנות</h1>
+      <h1 className="pagetitle withsoldier"><Soldier as="schedules" size={56} />משימות מתוזמנות</h1>
       {error && <p className="err">⚠️ {error}</p>}
       {!data && !error && <p className="muted">טוען…</p>}
 

@@ -1,4 +1,5 @@
 import { ChatComposer, ChatMessages, MAX_PINNED, titleOf, useChat } from '../../chat/chat.jsx';
+import Soldier, { Squad } from '../../components/ui/Soldier.jsx';
 
 const SIDEBAR_CHATS = 4;
 
@@ -6,7 +7,7 @@ const SUGGESTIONS = [
   'איזה צוות התעכב השבוע ולמה?',
   'הכן לי סיכום שבועי להנהלה',
   'עזור לי להתכונן לשיחת 1-on-1',
-  'מה זה צוואר בקבוק בספרינט ואיך מזהים אותו?',
+  'מה זה צוואר בקבוק באיטרציה ואיך מזהים אותו?',
 ];
 
 const timeLabel = (ts) =>
@@ -27,12 +28,12 @@ export default function AgentPage() {
           ＋ שיחה חדשה
         </button>
         <div className="histtitle">סוכנים</div>
-        <a className="toollink" href="#/jira-agent">🎫 סוכן Jira</a>
-        <a className="toollink" href="#/outlook-agent">📧 סוכן Outlook</a>
+        <a className="toollink" href="#/jira-agent"><Soldier as="jira" size={34} />סוכן Jira</a>
+        <a className="toollink" href="#/outlook-agent"><Soldier as="outlook" size={34} />סוכן Outlook</a>
         <div className="histtitle">מסמכי תכנון</div>
-        <a className="toollink" href="#/schedules">⏰ משימות מתוזמנות</a>
-        <a className="toollink" href="#/daily">📋 מסמך דיילי</a>
-        <a className="toollink" href="#/weekly">🗓️ תכנון שבועי</a>
+        <a className="toollink" href="#/schedules"><Soldier as="schedules" size={34} />משימות מתוזמנות</a>
+        <a className="toollink" href="#/daily"><Soldier as="daily" size={34} />מסמך דיילי</a>
+        <a className="toollink" href="#/weekly"><Soldier as="weekly" size={34} />תכנון שבועי</a>
         <div className="histtitle">היסטוריית שיחות</div>
         {chats.length === 0 && <p className="muted small">עוד אין שיחות. התחל לשאול משהו.</p>}
         <ul>
@@ -68,6 +69,7 @@ export default function AgentPage() {
       <div className={`app ${started ? 'chatting' : ''}`}>
         {!started && (
           <section className="hero">
+            <Squad size={58} />
             <h1>
               מה קורה בצוותים שלך <em>השבוע?</em>
             </h1>
@@ -77,23 +79,28 @@ export default function AgentPage() {
             </p>
             <div className="tools">
               <a className="tool" href="#/schedules">
-                <b>⏰ משימות מתוזמנות</b>
+                <Soldier as="schedules" size={48} />
+                <b>משימות מתוזמנות</b>
                 <small>מסמכים שמופקים לבד</small>
               </a>
               <a className="tool" href="#/outlook-agent">
-                <b>📧 סוכן Outlook</b>
+                <Soldier as="outlook" size={48} />
+                <b>סוכן Outlook</b>
                 <small>יומן, מיילים וטיוטות</small>
               </a>
               <a className="tool" href="#/jira-agent">
-                <b>🎫 סוכן Jira</b>
+                <Soldier as="jira" size={48} />
+                <b>סוכן Jira</b>
                 <small>פתיחה ועריכה של משימות</small>
               </a>
               <a className="tool" href="#/daily">
-                <b>📋 מסמך דיילי</b>
+                <Soldier as="daily" size={48} />
+                <b>מסמך דיילי</b>
                 <small>מה בתעדוף היום</small>
               </a>
               <a className="tool" href="#/weekly">
-                <b>🗓️ תכנון שבועי</b>
+                <Soldier as="weekly" size={48} />
+                <b>תכנון שבועי</b>
                 <small>התוכנית לשבוע הקרוב</small>
               </a>
             </div>

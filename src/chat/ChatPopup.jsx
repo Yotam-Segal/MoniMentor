@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ChatComposer, ChatMessages, titleOf, useChat } from './chat.jsx';
-
-const SparkIcon = () => (
-  <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
-    <path d="M10 4c.9 5.1 2.9 7.1 8 8-5.1.9-7.1 2.9-8 8-.9-5.1-2.9-7.1-8-8 5.1-.9 7.1-2.9 8-8Z" />
-    <path d="M18.5 2c.4 2.2 1.3 3.1 3.5 3.5-2.2.4-3.1 1.3-3.5 3.5-.4-2.2-1.3-3.1-3.5-3.5 2.2-.4 3.1-1.3 3.5-3.5Z" opacity=".75" />
-  </svg>
-);
+import Soldier from '../components/ui/Soldier.jsx';
 
 // The agent as a floating companion on every page except its own.
 export default function ChatPopup({ hidden }) {
@@ -25,7 +19,7 @@ export default function ChatPopup({ hidden }) {
   if (!open) {
     return (
       <button className={`chatfab ${busy ? 'busy' : ''}`} onClick={() => setOpen(true)} aria-label="פתח שיחה עם הסוכן" title="שאל את הסוכן">
-        <SparkIcon />
+        <Soldier size={64} mood={busy ? 'thinking' : 'talk'} />
       </button>
     );
   }
@@ -33,6 +27,7 @@ export default function ChatPopup({ hidden }) {
   return (
     <section className="chatpop" role="dialog" aria-label="שיחה עם הסוכן">
       <header>
+        <Soldier size={34} />
         <strong>{messages.length ? titleOf(messages) : 'MoniMentor'}</strong>
         <span className="actions">
           <button onClick={newChat} disabled={busy} title="שיחה חדשה" aria-label="שיחה חדשה">
@@ -46,7 +41,10 @@ export default function ChatPopup({ hidden }) {
           </button>
         </span>
       </header>
-      {messages.length ? <ChatMessages /> : <p className="popempty">שאל אותי על הצוותים, המשימות והפרויקטים.</p>}
+      {messages.length ? <ChatMessages /> : <div className="popempty">
+          <Soldier size={120} mood="talk" />
+          <p>שאל אותי על הצוותים, המשימות והספרינטים.</p>
+        </div>}
       <ChatComposer />
       <a className="popall" href="#/chats" onClick={() => setOpen(false)}>
         כל השיחות שלי{chats.length ? ` (${chats.length})` : ''} ←

@@ -250,7 +250,7 @@ export default function SchedulePage({ id }) {
           <span className={loadClass(ratio)} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
         </div>
         {cap.tasks.length === 0 ? (
-          <p className="muted">אין משימות פתוחות בספרינט.</p>
+          <p className="muted">אין משימות פתוחות באיטרציה.</p>
         ) : (
           <table>
             <thead>
@@ -265,7 +265,7 @@ export default function SchedulePage({ id }) {
                     <td><TaskLink id={t.key} /></td>
                     <td>{t.title}</td>
                     <td><span className={`status ${t.status.replace(' ', '')}`}>{STATUS_HE[t.status]}</span></td>
-                    <td>{t.due ? date(t.due, { day: 'numeric', month: 'numeric' }) : 'סוף ספרינט'}</td>
+                    <td>{t.due ? date(t.due, { day: 'numeric', month: 'numeric' }) : 'סוף איטרציה'}</td>
                     <td>{h(t.points * hpp)}</td>
                     <td>{h(cumulative)} / {h(t.freeUntilDue)}</td>
                     <td>
@@ -287,7 +287,7 @@ export default function SchedulePage({ id }) {
           <h2>👥 קיבולת הצוות</h2>
           <table>
             <thead>
-              <tr><th>שם</th><th>פנוי בשבוע המוצג</th><th>פנוי עד סוף הספרינט</th><th>נדרש</th><th></th></tr>
+              <tr><th>שם</th><th>פנוי בשבוע המוצג</th><th>פנוי עד סוף האיטרציה</th><th>נדרש</th><th></th></tr>
             </thead>
             <tbody>
               {data.team.map((m) => {

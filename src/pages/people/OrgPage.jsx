@@ -131,7 +131,7 @@ export default function OrgPage() {
       )}
       {focused && projects.length > 0 && (
         <div className="projects">
-          <h2>🚀 פרויקטים וחזיתות עבודה של הצוות</h2>
+          <h2>🚀 ספרינטים וחזיתות עבודה של הצוות</h2>
           <div className="projgrid">
             {projects.map((p) => (
               <ProjectCard key={p.id} project={p} />

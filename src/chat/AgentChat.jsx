@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Markdown from '../components/ui/Markdown.jsx';
+import Soldier from '../components/ui/Soldier.jsx';
 import { api } from '../lib/api.js';
 
 // A chat with an agent that proposes actions. A proposal is either a `link` (a draft that opens in Outlook)
@@ -105,7 +106,14 @@ export default function AgentChat({ agent, endpoint, ready, placeholder, suggest
         <div key={index} className="jagent">
           {m.content && (
             <div className={`msg ${m.role}`}>
-              <div className="bubble">{m.role === 'assistant' ? <Markdown text={m.content} /> : m.content}</div>
+              {m.role === 'assistant' ? (
+                <div className="botrow">
+                  <Soldier as={agent} mood={m.error ? 'alert' : m.proposals?.some((p) => p.state === 'done') ? 'done' : m.proposals?.length ? 'idea' : undefined} />
+                  <div className="bubble"><Markdown text={m.content} /></div>
+                </div>
+              ) : (
+                <div className="bubble">{m.content}</div>
+              )}
             </div>
           )}
           {m.proposals?.map((p) => (
@@ -152,7 +160,12 @@ export default function AgentChat({ agent, endpoint, ready, placeholder, suggest
         </div>
       ))}
 
-      {busy && <p className="muted">הסוכן עובד…</p>}
+      {busy && (
+        <p className="muted working">
+          <Soldier as={agent} mood="thinking" />
+          הסוכן עובד…
+        </p>
+      )}
       <div ref={end} />
 
       <form

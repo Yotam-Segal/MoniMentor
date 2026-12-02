@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
+import LinkedInitiatives from '../../components/initiatives/LinkedInitiatives.jsx';
 
 const ACCEPT = '.pdf,.docx,.txt,.md,.markdown,.csv,.tsv,.json,.yaml,.yml,.xml,.html,.log,.sql,.js,.jsx,.ts,.tsx,.py,.java,.cs,.sh,.ini,.conf,.toml';
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -176,10 +177,12 @@ export default function WorldPage({ id }) {
         {tooLong && <p className="muted small">יש כאן הרבה טקסט: בכל בקשה הסוכנים קוראים רק חלק מהקבצים הארוכים.</p>}
       </div>
 
+      <LinkedInitiatives query={`world=${id}`} />
+
       <div className="card addmeeting">
-        <h2>🚀 פרויקטים מקושרים</h2>
+        <h2>🚀 ספרינטים מקושרים</h2>
         <fieldset className="invitees">
-          <legend>הסוכנים של הפרויקטים המסומנים ישתמשו בעולם הזה</legend>
+          <legend>הסוכנים של הספרינטים המסומנים ישתמשו בעולם הזה</legend>
           {allProjects.map((p) => (
             <label key={p.id}>
               <input type="checkbox" checked={isLinked(p.id)} disabled={busy} onChange={(e) => link(p.id, e.target.checked)} />

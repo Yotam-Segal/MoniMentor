@@ -68,7 +68,7 @@ const CHART_HE = { bar: 'עמודות', donut: 'דונאט', line: 'קו', stat:
 // `report` is told about every step as it happens, so the screen shows real progress.
 export async function createCharts(projectId, text, report = () => {}) {
   const project = projects.find((p) => p.id === projectId);
-  if (!project && projectId !== HOME) throw new WidgetError('פרויקט לא נמצא');
+  if (!project && projectId !== HOME) throw new WidgetError('ספרינט לא נמצא');
   const request = typeof text === 'string' ? text.trim() : '';
   if (!request || request.length > 300) throw new WidgetError('כתבו במשפט מה להציג (עד 300 תווים)');
   widgetCount(projectId); // fails early when the saved file is unreadable, before paying for a model call

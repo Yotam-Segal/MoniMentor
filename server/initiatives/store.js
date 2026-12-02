@@ -1,0 +1,12 @@
+// Where the user's projects are saved. Apart from initiatives.js, because the content worlds read it too.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { MODE } from '../core/data.js';
+
+// Saved apart from the seed data (git-ignored), like the other edits made in the UI.
+const file = () => process.env.INITIATIVES_FILE || fileURLToPath(new URL('../data/initiatives.local.json', import.meta.url));
+export const loadInitiatives = () => (existsSync(file()) ? JSON.parse(readFileSync(file(), 'utf8')) : []);
+export const saveInitiatives = (list) => writeFileSync(file(), JSON.stringify(list, null, 2));
+
+// Mock and real sprints and repositories are different things, so each data mode keeps its own links.
+export const linksOf = (item) => ({ sprints: [], repos: [], ...item.links?.[MODE] });

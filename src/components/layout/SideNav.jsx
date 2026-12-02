@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import GlobalSearch from './GlobalSearch.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 const KEY = 'mm.navCollapsed';
 // Without a saved choice, a narrow screen starts with icons only.
@@ -32,6 +33,7 @@ const PATHS = {
   desk: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
   agents: 'M10 5c.8 4.4 2.6 6.2 7 7-4.4.8-6.2 2.6-7 7-.8-4.4-2.6-6.2-7-7 4.4-.8 6.2-2.6 7-7ZM18 3v5M15.5 5.5h5',
   projects: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+  initiatives: 'M12 3l9 5-9 5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5',
   worlds: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3.5 12h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
   org: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
   feedback: 'M4 5h16v11H9l-5 4ZM8 9h8M8 12h5',
@@ -141,6 +143,7 @@ export default function SideNav({ items, route }) {
           </a>
         ))}
       </div>
+      <ThemeToggle />
       <button type="button" className="navbtn navtoggle" onClick={() => choose(!collapsed)} aria-expanded={!collapsed} title={toggleLabel} aria-label={toggleLabel}>
         <Icon name={collapsed ? 'expand' : 'collapse'} />
         <span className="label">{toggleLabel}</span>

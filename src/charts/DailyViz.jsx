@@ -16,7 +16,7 @@ export default function DailyViz({ stats }) {
   const active = (id) => (filter?.id === id ? 'active' : '');
 
   const kpis = [
-    { id: 'all', value: tasks.length, label: 'משימות פתוחות בספרינט', test: null },
+    { id: 'all', value: tasks.length, label: 'משימות פתוחות באיטרציה', test: null },
     { id: 'blocked', value: tasks.filter((t) => t.status === 'Blocked').length, label: 'חסומות', test: (t) => t.status === 'Blocked', tone: 'bad' },
     { id: 'overdue', value: tasks.filter((t) => t.overdue).length, label: 'באיחור', test: (t) => t.overdue, tone: 'bad' },
     { id: 'review', value: tasks.filter((t) => t.status === 'In Review').length, label: 'ממתינות לסקירה', test: (t) => t.status === 'In Review' },
@@ -89,7 +89,7 @@ export default function DailyViz({ stats }) {
       </div>
 
       <div className="card">
-        <h2>קצב מול יעדי הפרויקטים (נקודות ליום עבודה)</h2>
+        <h2>קצב מול יעדי הספרינטים (נקודות ליום עבודה)</h2>
         <div className="pace">
           {stats.projects.map((p) => (
             <button key={p.id} className={`pacerow ${active(`j:${p.id}`)}`} onClick={() => toggle(`j:${p.id}`, p.name, (t) => t.projectId === p.id)}>
@@ -100,7 +100,7 @@ export default function DailyViz({ stats }) {
                 </small>
               </span>
               <span className="pacebars">
-                <PaceBar label="נדרש" value={p.requiredPerWorkday} max={maxPace} color="#ffd98a" />
+                <PaceBar label="נדרש" value={p.requiredPerWorkday} max={maxPace} color="var(--warn)" />
                 <PaceBar label="בפועל" value={p.recentPerWorkday} max={maxPace} color={p.onPace ? '#4cc9a0' : '#ff6b81'} />
               </span>
               <span className={`health ${p.onPace ? 'on_track' : 'at_risk'}`}>{p.onPace ? 'בקצב' : 'מפגר'}</span>
@@ -119,7 +119,7 @@ export default function DailyViz({ stats }) {
           )}
         </div>
         <p className="muted small">לחיצה על גרף מסננת את הרשימה. לחיצה על משימה מציגה למה היא בעדיפות.</p>
-        {shown.length === 0 && <p className="muted">אין משימות פתוחות בספרינט עבור הסינון הזה.</p>}
+        {shown.length === 0 && <p className="muted">אין משימות פתוחות באיטרציה עבור הסינון הזה.</p>}
         <ul className="plain">
           {shown.map((t) => (
             <li key={t.key}>
@@ -135,10 +135,10 @@ export default function DailyViz({ stats }) {
               </button>
               {openKey === t.key && (
                 <div className="taskmore">
-                  {t.reasons.length ? <ul>{t.reasons.map((r) => <li key={r}>{r}</li>)}</ul> : <p className="muted">אין סיבה מיוחדת – משימה רגילה בספרינט.</p>}
+                  {t.reasons.length ? <ul>{t.reasons.map((r) => <li key={r}>{r}</li>)}</ul> : <p className="muted">אין סיבה מיוחדת – משימה רגילה באיטרציה.</p>}
                   <a href={`#/task/${t.key}`}>לדף המשימה</a>
                   <a href={`#/person/${t.assigneeId}`}>לדף של {t.assignee}</a>
-                  {t.projectId && <a href={`#/project/${t.projectId}`}>לפרויקט {t.project}</a>}
+                  {t.projectId && <a href={`#/project/${t.projectId}`}>לספרינט {t.project}</a>}
                 </div>
               )}
             </li>

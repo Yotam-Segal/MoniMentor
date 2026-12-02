@@ -83,8 +83,8 @@ const owners = (people) => [['', 'בחרו…'], ...people.map((p) => [p.id, p.f
 export function NewProject() {
   return (
     <CreateForm
-      label="➕ פרויקט חדש"
-      heading="➕ פרויקט חדש"
+      label="➕ ספרינט חדש"
+      heading="➕ ספרינט חדש"
       url="/api/mock/projects"
       initial={(o) => ({ name: '', description: '', ownerId: '', start: o.today, target: '', phase: 'תכנון' })}
       onCreated={(made) => {
@@ -92,7 +92,7 @@ export function NewProject() {
       }}
       fields={(bind, options, values) => (
         <>
-          {text('שם הפרויקט', { required: true, maxLength: 120, autoFocus: true, ...bind('name') })}
+          {text('שם הספרינט', { required: true, maxLength: 120, autoFocus: true, ...bind('name') })}
           {area(bind('description'))}
           {select('אחראי', { required: true, ...bind('ownerId') }, owners(options.people))}
           <div className="times">
@@ -117,7 +117,7 @@ function TaskFields({ bind, options, extra }) {
       {select('סוג', bind('type'), TYPE_OPTIONS)}
       {select('אחראי', { required: true, ...bind('assignee') }, owners(options.people))}
       {extra}
-      {select('ספרינט', bind('sprint'), options.sprints.map((s) => [s, s]))}
+      {select('איטרציה', bind('sprint'), options.sprints.map((s) => [s, s]))}
       <div className="times">
         {text('נקודות', { type: 'number', min: 0, max: 100, step: 0.5, required: true, ...bind('points') })}
         {text('תאריך יעד (לא חובה)', { type: 'date', ...bind('due') })}

@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 
 const GROUPS = [
   { key: 'people', label: 'עובדים', icon: '👤', href: (id) => `#/person/${id}` },
-  { key: 'projects', label: 'פרויקטים', icon: '🚀', href: (id) => `#/project/${id}` },
+  { key: 'projects', label: 'ספרינטים', icon: '🚀', href: (id) => `#/project/${id}` },
   { key: 'tasks', label: 'משימות', icon: '🎫', href: (id) => `#/task/${id}` },
 ];
 const FILTERS = [
-  { value: 'all', label: 'כללי', placeholder: 'עובד, פרויקט או משימה' },
+  { value: 'all', label: 'כללי', placeholder: 'עובד, ספרינט או משימה' },
   { value: 'people', label: 'עובד', placeholder: 'שם, תפקיד, עיר או מיומנות' },
   { value: 'tasks', label: 'משימה', placeholder: 'מספר, כותרת או אחראי' },
-  { value: 'projects', label: 'פרויקט', placeholder: 'שם או תיאור' },
+  { value: 'projects', label: 'ספרינט', placeholder: 'שם או תיאור' },
 ];
 const STATUS_HE = { Done: 'הושלם', 'In Progress': 'בעבודה', 'In Review': 'בסקירה', Blocked: 'חסום', 'To Do': 'לביצוע' };
 

@@ -60,7 +60,7 @@ const assignable = async (get, query) =>
   }));
 
 export async function createOptions(project) {
-  need(PROJECT_KEY.test(project), 'מפתח פרויקט לא תקין');
+  need(PROJECT_KEY.test(project), 'מפתח ספרינט לא תקין');
   const { get } = client();
   const types = await get(`/issue/createmeta/${project}/issuetypes`);
   const ids = await discoverFields(get);
@@ -75,7 +75,7 @@ export async function createOptions(project) {
 async function create(body) {
   const { get, request } = client();
   const project = String(body.project ?? '');
-  need(PROJECT_KEY.test(project), 'מפתח פרויקט לא תקין');
+  need(PROJECT_KEY.test(project), 'מפתח ספרינט לא תקין');
   need(/^\d+$/.test(body.type), 'צריך לבחור סוג משימה');
   need(body.summary !== undefined, 'צריך כותרת');
   const ids = await discoverFields(get);

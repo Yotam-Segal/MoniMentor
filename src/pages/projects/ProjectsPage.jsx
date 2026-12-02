@@ -19,12 +19,12 @@ export default function ProjectsPage() {
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">פרויקטים</h1>
-      <p className="muted">כל הפרויקטים שקשורים אליך ואל הארגון שלך. לחץ על פרויקט כדי לראות את התכלול שלו.</p>
+      <h1 className="pagetitle">ספרינטים</h1>
+      <p className="muted">כל הספרינטים שקשורים אליך ואל הארגון שלך. לחץ על ספרינט כדי לראות את התכלול שלו.</p>
       <NewProject />
       {error && <p className="err">⚠️ {error}</p>}
       {!projects && !error && <p className="muted">טוען…</p>}
-      {projects?.length === 0 && <p className="muted">אין פרויקטים להצגה.</p>}
+      {projects?.length === 0 && <p className="muted">אין ספרינטים להצגה.</p>}
       {projects?.length > 0 && (
         <div className="projgrid">
           {projects.map((p) => (

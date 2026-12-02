@@ -4,6 +4,7 @@ import { TaskLink, linkTasks } from '../../components/projects/TaskLink.jsx';
 import { NewTask } from '../../components/projects/TaskForms.jsx';
 import { NewMockTask } from '../../components/projects/MockForms.jsx';
 import Dashboard from '../../charts/Dashboard.jsx';
+import LinkedInitiatives from '../../components/initiatives/LinkedInitiatives.jsx';
 import ProjectWorlds from '../../components/projects/ProjectWorlds.jsx';
 import { Burnup, PeopleBars, StatusBar, STATUS_HE } from '../../charts/charts.jsx';
 
@@ -56,12 +57,14 @@ export default function ProjectPage({ id }) {
         <ProgressBar value={p.progress} expected={p.expectedProgress} />
       </div>
 
+      <LinkedInitiatives key={`initiatives-${p.id}`} query={`sprint=${p.id}`} />
+
       <ProjectWorlds key={`worlds-${p.id}`} projectId={p.id} />
 
       <Dashboard
         key={p.id}
         url={`/api/project/${p.id}/widgets`}
-        legend="גרפים שמוצגים בפרויקט"
+        legend="גרפים שמוצגים בספרינט"
         example="נקודות פתוחות לכל עובד, מחולקות לפי סטטוס"
         version={version}
         builtins={{
@@ -69,7 +72,7 @@ export default function ProjectPage({ id }) {
             <Card key="burnup" title="📈 התקדמות לאורך זמן (Burn-up)">
               <Burnup data={p.burnup} start={p.start} target={p.target} today={p.today} />
               <ul className="legend">
-                <li><i style={{ background: '#ffd98a' }} />היקף הפרויקט</li>
+                <li><i style={{ background: 'var(--warn)' }} />היקף הספרינט</li>
                 <li><i style={{ background: '#4cc9a0' }} />הושלם</li>
                 <li><i style={{ background: 'var(--muted)' }} />קו מגמה רצוי</li>
               </ul>
@@ -81,7 +84,7 @@ export default function ProjectPage({ id }) {
             </Card>
           ),
           people: (
-            <Card key="people" title="👥 האנשים בפרויקט">
+            <Card key="people" title="👥 האנשים בספרינט">
               <PeopleBars people={p.people} />
             </Card>
           ),
@@ -103,12 +106,12 @@ export default function ProjectPage({ id }) {
         }}
       />
 
-      <Card title="🎫 משימות הפרויקט ב-Jira">
+      <Card title="🎫 משימות הספרינט ב-Jira">
         <NewTask project={p.id} onDone={() => setVersion((v) => v + 1)} />
         <NewMockTask project={p.id} onDone={() => setVersion((v) => v + 1)} />
         <table>
           <thead>
-            <tr><th>מפתח</th><th>כותרת</th><th>אחראי</th><th>סטטוס</th><th>נק׳</th><th>ספרינט</th></tr>
+            <tr><th>מפתח</th><th>כותרת</th><th>אחראי</th><th>סטטוס</th><th>נק׳</th><th>איטרציה</th></tr>
           </thead>
           <tbody>
             {p.tickets.map((t) => (

@@ -69,7 +69,7 @@ export function projectRoutes(app) {
 
   app.get('/api/project/:id', (req, res) => {
     const detail = projectDetail(req.params.id);
-    if (!detail) return res.status(404).json({ error: 'פרויקט לא נמצא' });
+    if (!detail) return res.status(404).json({ error: 'ספרינט לא נמצא' });
     res.json(detail);
   });
 

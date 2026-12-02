@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Markdown from '../../components/ui/Markdown.jsx';
 import Loader from '../../components/ui/Loader.jsx';
+import Soldier from '../../components/ui/Soldier.jsx';
 import { TaskLink, linkTasks } from '../../components/projects/TaskLink.jsx';
 
 const STEPS = [
   'קורא את יומני השבוע הקרוב…',
   'אוסף משימות ותאריכי יעד…',
   'מחשב זמן פנוי מול תכולה…',
-  'בודק את יעדי הפרויקטים…',
+  'בודק את יעדי הספרינטים…',
   'מנסח את התוכנית השבועית…',
 ];
 const date = (d, opts = { day: 'numeric', month: 'numeric' }) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL', opts);
@@ -86,7 +87,7 @@ export default function WeeklyPage() {
   return (
     <section className="wide daily">
       <a className="back" href="#/agent">← חזרה לסוכנים</a>
-      <h1 className="pagetitle">🗓️ תכנון שבועי</h1>
+      <h1 className="pagetitle withsoldier"><Soldier as="weekly" size={56} />תכנון שבועי</h1>
       <p className="muted">
         מבט קדימה על שבוע העבודה הקרוב: מה מתוכנן, כמה זמן פנוי יש ומה צריך לסגור.
         {stats && ` שבוע ${date(stats.week.from)} – ${date(stats.week.to)}.`}
@@ -137,7 +138,7 @@ export default function WeeklyPage() {
             <h2>⚖️ זמן פנוי מול תכולה</h2>
             <table>
               <thead>
-                <tr><th>שם</th><th>פנוי בשבוע</th><th>נדרש לפתוח בספרינט</th><th>עומס</th></tr>
+                <tr><th>שם</th><th>פנוי בשבוע</th><th>נדרש לפתוח באיטרציה</th><th>עומס</th></tr>
               </thead>
               <tbody>
                 {stats.people.map((p) => (
@@ -171,7 +172,7 @@ export default function WeeklyPage() {
       )}
 
       <h2 className="docheading">📝 התוכנית לשבוע</h2>
-      {busy && <Loader steps={STEPS} />}
+      {busy && <Loader as="weekly" steps={STEPS} />}
       {error && <p className="err">⚠️ {error}</p>}
       {doc && (
         <article className="card dailydoc">

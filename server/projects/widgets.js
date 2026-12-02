@@ -13,7 +13,7 @@ const need = (cond, message) => {
 export const BUILTINS = [
   { id: 'burnup', title: 'התקדמות לאורך זמן (Burn-up)' },
   { id: 'status', title: 'התפלגות לפי סטטוס' },
-  { id: 'people', title: 'האנשים בפרויקט' },
+  { id: 'people', title: 'האנשים בספרינט' },
   { id: 'risks', title: 'סיכונים וחסמים' },
 ];
 const HOME_BUILTINS = [
@@ -29,7 +29,7 @@ export const HOME = '@home';
 const isHome = (scope) => scope === HOME;
 const builtinsOf = (scope) => (isHome(scope) ? HOME_BUILTINS : BUILTINS);
 const NO_PROJECT = 'none';
-const projectName = (id) => projects.find((p) => p.id === id)?.name ?? 'ללא פרויקט';
+const projectName = (id) => projects.find((p) => p.id === id)?.name ?? 'ללא ספרינט';
 const MAX_WIDGETS = 20;
 
 export const STATUSES = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done'];
@@ -285,7 +285,7 @@ export function computeWidget(projectId, spec) {
 const file = () => process.env.DASHBOARD_FILE || fileURLToPath(new URL('../data/dashboards.local.json', import.meta.url));
 const readAll = () => (existsSync(file()) ? JSON.parse(readFileSync(file(), 'utf8')) : {});
 const idOf = (projectId) => `${MODE}:${projectId}`;
-const needScope = (scope) => need(isHome(scope) || projects.some((p) => p.id === scope), 'פרויקט לא נמצא');
+const needScope = (scope) => need(isHome(scope) || projects.some((p) => p.id === scope), 'ספרינט לא נמצא');
 
 function change(projectId, fn) {
   needScope(projectId);

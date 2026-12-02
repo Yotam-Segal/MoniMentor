@@ -10,6 +10,7 @@ import { orgRoutes } from './routes/org.js';
 import { projectRoutes } from './routes/projects.js';
 import { worldRoutes } from './routes/worlds.js';
 import { reportRoutes } from './routes/reports.js';
+import { initiativeRoutes } from './routes/initiatives.js';
 
 const app = express();
 // The server can change things in Jira, so it answers only to local host names (blocks DNS rebinding).
@@ -29,6 +30,7 @@ orgRoutes(app);
 projectRoutes(app);
 worldRoutes(app);
 reportRoutes(app);
+initiativeRoutes(app);
 
 const port =process.env.PORT || 3001;
 // Local machine only: there is no authentication, and live mode holds real data.

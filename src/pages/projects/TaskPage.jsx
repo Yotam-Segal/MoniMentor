@@ -67,9 +67,9 @@ export default function TaskPage({ id }) {
                 <Avatar person={t.assignee} size={28} /> {t.assignee.fullName}
               </a>
             </dd>
-            <dt>פרויקט</dt>
-            <dd>{t.project ? <a href={`#/project/${t.project.id}`}>{t.project.name}</a> : 'ללא פרויקט'}</dd>
             <dt>ספרינט</dt>
+            <dd>{t.project ? <a href={`#/project/${t.project.id}`}>{t.project.name}</a> : 'ללא ספרינט'}</dd>
+            <dt>איטרציה</dt>
             <dd>{t.sprint.name}{t.sprint.start && <small className="muted"> ({fmt(t.sprint.start)} – {fmt(t.sprint.end)})</small>}</dd>
             <dt>נקודות</dt>
             <dd>{t.points}</dd>
@@ -128,7 +128,7 @@ export default function TaskPage({ id }) {
       )}
 
       {t.related.length > 0 && (
-        <Card title="🔗 משימות נוספות בפרויקט">
+        <Card title="🔗 משימות נוספות בספרינט">
           <table>
             <tbody>
               {t.related.map((r) => (

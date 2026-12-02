@@ -144,6 +144,6 @@ export function capacityContext() {
     return `${p.fullName} | ${free(from)} | ${free(next)} | ${c.freeHours} | ${c.openPoints}`;
   });
   return `\n\nזמינות לפי יומני Outlook (יום עבודה ${WORKDAY.start}–${WORKDAY.end}, ראשון עד חמישי).
-שם | שעות פנויות השבוע | שעות פנויות בשבוע הבא | שעות פנויות עד סוף הספרינט | נקודות פתוחות בספרינט:
+שם | שעות פנויות השבוע | שעות פנויות בשבוע הבא | שעות פנויות עד סוף האיטרציה | נקודות פתוחות באיטרציה:
 ${lines.join('\n')}`;
 }

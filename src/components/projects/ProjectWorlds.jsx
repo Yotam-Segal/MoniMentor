@@ -31,11 +31,12 @@ export default function ProjectWorlds({ projectId }) {
       {worlds?.length === 0 && <p className="muted">עוד אין עולמות תוכן. <a href="#/worlds">ליצירת עולם</a></p>}
       {worlds?.length > 0 && (
         <fieldset className="invitees">
-          <legend>הסוכנים של הפרויקט משתמשים בעולמות המסומנים</legend>
+          <legend>הסוכנים של הספרינט משתמשים בעולמות המסומנים ובעולמות של הפרויקטים שלו</legend>
           {worlds.map((w) => (
             <label key={w.id}>
               <input type="checkbox" checked={w.linked} disabled={busy} onChange={(e) => link(w.id, e.target.checked)} />
               {w.name}
+              {w.via.length > 0 && <small className="muted">(בשימוש דרך פרויקט: {w.via.map((i) => i.name).join(', ')})</small>}
               <a className="worldlink" href={`#/world/${w.id}`}>פתח ←</a>
             </label>
           ))}

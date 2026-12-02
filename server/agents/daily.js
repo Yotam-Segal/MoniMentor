@@ -73,8 +73,8 @@ export function computeDaily(teamId) {
       if (t.status === 'Blocked') { score += 100; reasons.push(t.note ?? 'חסום'); }
       if (t.due && t.due < REPORT_DATE) { score += 80; reasons.push(`באיחור (יעד ${t.due})`); }
       else if (t.due && t.due <= addDays(REPORT_DATE, 7)) { score += 15; reasons.push(`יעד קרוב (${t.due})`); }
-      if (t.project && paceOf[t.project] && !paceOf[t.project].onPace) { score += 40; reasons.push('הפרויקט מפגר אחרי הקצב הנדרש'); }
-      if (proj?.health === 'at_risk') { score += 25; reasons.push('הפרויקט בסיכון'); }
+      if (t.project && paceOf[t.project] && !paceOf[t.project].onPace) { score += 40; reasons.push('הספרינט מפגר אחרי הקצב הנדרש'); }
+      if (proj?.health === 'at_risk') { score += 25; reasons.push('הספרינט בסיכון'); }
       if (t.status === 'In Review') { score += 20; reasons.push('ממתין לסקירה – אפשר לסגור מהר'); }
       if (t.status === 'In Progress') score += 10;
       return {
@@ -140,11 +140,11 @@ const SYSTEM = `אתה סוכן הכנת הדיילי (Daily Stand-up Agent) ש�
 פורמט Markdown בלבד – כותרות ## ורשימות עם "-" והדגשות **bold**. בלי טבלאות.
 מבנה המסמך, בדיוק:
 ## תמונת מצב
-(2–3 משפטים: ספרינט, ימי עבודה שנותרו, מצב הפרויקטים לפי הקצב הנדרש)
+(2–3 משפטים: איטרציה, ימי עבודה שנותרו, מצב הספרינטים לפי הקצב הנדרש)
 ## משימות בתעדוף עכשיו
 (עד 7 משימות מהרשימה "prioritized" לפי הסדר שלה: מפתח, כותרת, אחראי, ולמה היא דחופה)
-## מה צריך לקדם כדי לעמוד ביעדי הפרויקטים
-(לכל פרויקט שמפגר או בסיכון: כמה נקודות נשארו, מה הקצב הנדרש לעומת הקצב בפועל, ואילו משימות מ-"toAdvance" כדאי להתחיל השבוע)
+## מה צריך לקדם כדי לעמוד ביעדי הספרינטים
+(לכל ספרינט שמפגר או בסיכון: כמה נקודות נשארו, מה הקצב הנדרש לעומת הקצב בפועל, ואילו משימות מ-"toAdvance" כדאי להתחיל השבוע)
 ## לפי אדם
 (שורה לכל אדם: על מה עבד לאחרונה, על מה עובד עכשיו, חסמים, פגישות היום)
 ## שאלות והחלטות לדיילי

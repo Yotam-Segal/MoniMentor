@@ -63,7 +63,7 @@ export function buildDataset({ jira, github, calendar, microsoft, emails = {} },
     ME_ID: meId,
     team,
     jira: { sprints: oneActiveSprint(jira?.sprints ?? [], tickets, today), tickets },
-    git: { commits },
+    git: { commits, repos: github?.repos ?? [] },
     projects,
     calendar: events.list,
     calendarIds: events.ids,
@@ -108,7 +108,7 @@ function matchCalendars({ team, meId, add, byName, microsoft, calendar, emails }
 function oneActiveSprint(sprints, tickets, today) {
   const active = sprints.filter((s) => s.state === 'active');
   const names = new Set(active.map((s) => s.name));
-  const name = active.length === 1 ? active[0].name : active.length ? 'ספרינטים פעילים' : 'עבודה שוטפת';
+  const name = active.length === 1 ? active[0].name : active.length ? 'איטרציות פעילות' : 'עבודה שוטפת';
   const ends = active.map((s) => s.end).filter(Boolean).sort();
   const starts = active.map((s) => s.start).filter(Boolean).sort();
   const fallbackEnd = shiftDays(today, 13);

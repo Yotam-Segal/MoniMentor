@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MAX_CHATS, MAX_PINNED, useChat } from '../../chat/chat.jsx';
 import Markdown from '../../components/ui/Markdown.jsx';
+import Soldier from '../../components/ui/Soldier.jsx';
 
 const when = (ts) => new Date(ts).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 const norm = (s) => String(s).toLowerCase();
@@ -58,7 +59,7 @@ export default function ChatsPage() {
   return (
     <section className="wide chats">
       <a className="back" href="#/agent">← חזרה לסוכנים</a>
-      <h1 className="pagetitle">💬 כל השיחות</h1>
+      <h1 className="pagetitle withsoldier"><Soldier as="chats" size={56} />כל השיחות</h1>
       <p className="muted">
         השיחות נשמרות בדפדפן הזה בלבד: עד {MAX_CHATS} האחרונות, ובנוסף כל שיחה נעוצה.
       </p>
