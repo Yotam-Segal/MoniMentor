@@ -1,8 +1,7 @@
-import { orgMembers, jira, git, teamContext, REPORT_DATE } from '../data.js';
+import { orgMembers, jira, git, teamContext, REPORT_DATE, weekStartDate } from '../data.js';
 import { complete } from '../llm.js';
 
-const WEEK_START = '2026-11-06';
-const inWeek = (d) => d >= WEEK_START && d <= REPORT_DATE;
+const inWeek = (d) => d >= weekStartDate() && d <= REPORT_DATE;
 
 // Deterministic facts first – the LLM only narrates them, it does not compute them.
 export function computeStats() {
@@ -28,7 +27,7 @@ export function computeStats() {
   });
 
   return {
-    week: { from: WEEK_START, to: REPORT_DATE },
+    week: { from: weekStartDate(), to: REPORT_DATE },
     sprint: active.name,
     sprintTotalPoints: totalPoints,
     pointsByStatus: byStatus,

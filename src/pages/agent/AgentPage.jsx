@@ -1,5 +1,7 @@
 import { ChatComposer, ChatMessages, MAX_PINNED, titleOf, useChat } from '../../chat/chat.jsx';
 
+const SIDEBAR_CHATS = 4;
+
 const SUGGESTIONS = [
   'איזה צוות התעכב השבוע ולמה?',
   'הכן לי סיכום שבועי להנהלה',
@@ -24,16 +26,20 @@ export default function AgentPage() {
         <button className="newchat" onClick={newChat} disabled={busy}>
           ＋ שיחה חדשה
         </button>
+        <div className="histtitle">סוכנים</div>
+        <a className="toollink" href="#/jira-agent">🎫 סוכן Jira</a>
+        <a className="toollink" href="#/outlook-agent">📧 סוכן Outlook</a>
         <div className="histtitle">מסמכי תכנון</div>
+        <a className="toollink" href="#/schedules">⏰ משימות מתוזמנות</a>
         <a className="toollink" href="#/daily">📋 מסמך דיילי</a>
         <a className="toollink" href="#/weekly">🗓️ תכנון שבועי</a>
         <div className="histtitle">היסטוריית שיחות</div>
         {chats.length === 0 && <p className="muted small">עוד אין שיחות. התחל לשאול משהו.</p>}
         <ul>
-          {orderedChats.map((c) => (
+          {orderedChats.slice(0, SIDEBAR_CHATS).map((c) => (
             <li key={c.id} className={`${c.id === activeId ? 'active' : ''} ${c.pinned ? 'pinned' : ''}`}>
               <button className="histitem" onClick={() => openChat(c.id)} disabled={busy && c.id !== activeId}>
-                <span className="t">{c.title}</span>
+                <span className="t">{c.name ?? c.title}</span>
                 <small>{timeLabel(c.updatedAt)}</small>
               </button>
               <button
@@ -52,6 +58,11 @@ export default function AgentPage() {
             </li>
           ))}
         </ul>
+        {chats.length > 0 && (
+          <a className="toollink" href="#/chats">
+            כל השיחות ({chats.length}) ←
+          </a>
+        )}
       </aside>
 
       <div className={`app ${started ? 'chatting' : ''}`}>
@@ -65,6 +76,18 @@ export default function AgentPage() {
               מעקב צוותים והכנה לשיחות 1-on-1.
             </p>
             <div className="tools">
+              <a className="tool" href="#/schedules">
+                <b>⏰ משימות מתוזמנות</b>
+                <small>מסמכים שמופקים לבד</small>
+              </a>
+              <a className="tool" href="#/outlook-agent">
+                <b>📧 סוכן Outlook</b>
+                <small>יומן, מיילים וטיוטות</small>
+              </a>
+              <a className="tool" href="#/jira-agent">
+                <b>🎫 סוכן Jira</b>
+                <small>פתיחה ועריכה של משימות</small>
+              </a>
               <a className="tool" href="#/daily">
                 <b>📋 מסמך דיילי</b>
                 <small>מה בתעדוף היום</small>

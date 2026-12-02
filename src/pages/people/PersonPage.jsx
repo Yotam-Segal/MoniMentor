@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { TaskLink, linkTasks } from '../../components/TaskLink.jsx';
+import NoCalendar from './NoCalendar.jsx';
+import AddMeeting from './AddMeeting.jsx';
+import { calendarQuery, readCalendarPref, saveCalendarPref } from '../../calendarPref.js';
 
 const STATUS_HE = { Done: 'הושלם', 'In Progress': 'בעבודה', 'In Review': 'בסקירה', Blocked: 'חסום', 'To Do': 'לביצוע' };
 const TYPE_ICON = { oneonone: '👥', review: '🔍', meeting: '📅' };
@@ -18,17 +21,28 @@ function groupByDay(events) {
 export default function PersonPage({ id }) {
   const [p, setP] = useState(null);
   const [error, setError] = useState('');
+  const [cal, setCal] = useState(readCalendarPref);
+  const [version, setVersion] = useState(0); // bumped to re-read after the calendar details changed
+
+  const pickCalendar = (value) => {
+    saveCalendarPref(value);
+    setCal(value);
+  };
 
   useEffect(() => {
-    fetch(`/api/person/${id}`)
+    let stale = false;
+    fetch(`/api/person/${id}${calendarQuery(id, cal)}`)
       .then(async (r) => {
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || `שגיאה ${r.status}`);
         return data;
       })
-      .then(setP)
-      .catch((e) => setError(e.message));
-  }, [id]);
+      .then((d) => !stale && setP(d))
+      .catch((e) => !stale && setError(e.message));
+    return () => {
+      stale = true;
+    };
+  }, [id, cal, version]);
 
   if (error) return <section className="wide"><p className="err">⚠️ {error}</p></section>;
   if (!p) return <section className="wide"><p className="muted">טוען…</p></section>;
@@ -48,7 +62,7 @@ export default function PersonPage({ id }) {
         <div>
           <h1 className="pagetitle">{title}</h1>
           <div className="muted">
-            {p.fullName} · {p.role} · {p.city}
+            {[p.fullName, p.role, p.city].filter(Boolean).join(' · ')}
           </div>
           {p.manager && (
             <div className="muted">
@@ -90,7 +104,23 @@ export default function PersonPage({ id }) {
         </Card>
 
         <Card title="🗓️ בלו&quot;ז קרוב">
-          {p.events.length === 0 && <p className="muted">אין אירועים קרובים.</p>}
+          {p.isMe && p.calendar.canUseOwn && (
+            <div className="orgfilter calpick">
+              <button type="button" className={p.calendar.own ? '' : 'on'} onClick={() => pickCalendar('mock')}>יומן דמה</button>
+              <button type="button" className={p.calendar.own ? 'on' : ''} onClick={() => pickCalendar('mine')}>היומן שלי</button>
+              {p.calendar.own && (
+                <small className="muted">
+                  סונכרן {new Date(p.calendar.syncedAt).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}
+                </small>
+              )}
+            </div>
+          )}
+          {p.isMe && <AddMeeting onSynced={() => setVersion((v) => v + 1)} />}
+          {p.access.status !== 'ok' ? (
+            <NoCalendar person={p} access={p.access} onChange={() => setVersion((v) => v + 1)} />
+          ) : (
+            p.events.length === 0 && <p className="muted">אין אירועים קרובים.</p>
+          )}
           {groupByDay(p.events).map(([date, evs]) => (
             <div key={date} className="day">
               <div className="dayhead">{dayLabel(date)}</div>

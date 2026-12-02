@@ -85,7 +85,7 @@ export default function WeeklyPage() {
 
   return (
     <section className="wide daily">
-      <a className="back" href="#/agent">← חזרה לסוכן</a>
+      <a className="back" href="#/agent">← חזרה לסוכנים</a>
       <h1 className="pagetitle">🗓️ תכנון שבועי</h1>
       <p className="muted">
         מבט קדימה על שבוע העבודה הקרוב: מה מתוכנן, כמה זמן פנוי יש ומה צריך לסגור.
@@ -143,9 +143,9 @@ export default function WeeklyPage() {
                 {stats.people.map((p) => (
                   <tr key={p.id}>
                     <td><a href={`#/schedule/${p.id}`}>{p.name}</a></td>
-                    <td>{p.freeHours} ש׳</td>
+                    <td>{p.noCalendar ? 'אין גישה ליומן' : `${p.freeHours} ש׳`}</td>
                     <td>{p.neededHours} ש׳</td>
-                    <td><span className={`health ${loadClass(p.load)}`}>{p.load}%</span></td>
+                    <td>{p.noCalendar ? '—' : <span className={`health ${loadClass(p.load)}`}>{p.load}%</span>}</td>
                   </tr>
                 ))}
               </tbody>

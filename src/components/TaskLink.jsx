@@ -4,8 +4,8 @@ export const TaskLink = ({ id }) => (
   </a>
 );
 
-// Turns every task key (MM-123) inside a piece of text into a link to its page.
+// Turns every task key (MM-123, ABC-7) inside a piece of text into a link to its page.
 export const linkTasks = (text) =>
   String(text)
-    .split(/(MM-\d+)/g)
-    .map((part, i) => (/^MM-\d+$/.test(part) ? <TaskLink key={i} id={part} /> : part));
+    .split(/\b([A-Z][A-Z0-9]+-\d+)\b/g)
+    .map((part, i) => (/^[A-Z][A-Z0-9]+-\d+$/.test(part) ? <TaskLink key={i} id={part} /> : part));

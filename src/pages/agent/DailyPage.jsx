@@ -86,7 +86,7 @@ export default function DailyPage() {
 
   return (
     <section className="wide daily">
-      <a className="back" href="#/agent">← חזרה לסוכן</a>
+      <a className="back" href="#/agent">← חזרה לסוכנים</a>
       <h1 className="pagetitle">📋 מסמך דיילי</h1>
       <p className="muted">סיכום בוקר לפגישת הדיילי: מה בתעדוף עכשיו ומה צריך לקדם כדי לעמוד ביעדי הפרויקטים.</p>
 

@@ -11,9 +11,88 @@ import { generateDaily, dailyTeams, computeDaily } from './agents/daily.js';
 import { orgTree, personView, meId } from './org.js';
 import { pool, placePerson, removePerson, renameTeam, createTeam, OrgError } from './orgEdit.js';
 import { projectsForTeam, projectDetail } from './projects.js';
+import { MODE, REPORT_DATE, reload, setMode, team } from './data.js';
+import { connectionStatus, syncAll, connect, disconnect, disconnectAll, ConnectionError, startMicrosoftLogin, cancelMicrosoftLogin, setPersonEmail } from './connectors/sync.js';
+import { today } from './connectors/util.js';
+import { jiraRoutes } from './connectors/jiraWrite.js';
+import { askJiraAgent, jiraAgentReady } from './agents/jiraAgent.js';
+import { askOutlookAgent, outlookSources } from './agents/outlookAgent.js';
+import { scheduleRoutes, startScheduler } from './schedules.js';
 
 const app = express();
+// The server can change things in Jira, so it answers only to local host names (blocks DNS rebinding).
+app.use((req, res, next) => (['localhost', '127.0.0.1'].includes(req.hostname) ? next() : res.status(403).json({ error: 'forbidden' })));
 app.use(express.json({ limit: '1mb' }));
+// Live data follows the wall clock, also when the server runs past midnight.
+app.use((_req, _res, next) => {
+  if (MODE === 'live' && REPORT_DATE !== today()) reload();
+  next();
+});
+
+app.get('/api/connections', (_req, res) => res.json(connectionStatus()));
+app.post('/api/connections/sync', async (_req, res) => {
+  try {
+    res.json(await syncAll());
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+app.put('/api/connections/mode', (req, res) => {
+  const mode = req.body?.mode;
+  if (!['mock', 'live'].includes(mode)) return res.status(400).json({ error: 'מצב לא תקין' });
+  if (mode === 'live' && !connectionStatus().canUseLive) return res.status(400).json({ error: 'קודם צריך לסנכרן לפחות מקור אחד' });
+  setMode(mode);
+  res.json(connectionStatus());
+});
+const orgTreeHas = (id) => team.some((p) => p.id === id);
+const connectionAction = (fn) => async (req, res) => {
+  try {
+    res.json(await fn(req));
+  } catch (err) {
+    if (!(err instanceof ConnectionError)) console.error(err);
+    res.status(err instanceof ConnectionError ? 400 : 500).json({ error: err.message });
+  }
+};
+app.post('/api/connections/microsoft/login', connectionAction((req) => startMicrosoftLogin(req.body?.clientId)));
+app.delete('/api/connections/microsoft/login', connectionAction(() => cancelMicrosoftLogin()));
+app.put('/api/person/:id/email', connectionAction((req) => {
+  if (MODE !== 'live' || !orgTreeHas(req.params.id)) throw new ConnectionError('אפשר להגדיר מייל רק לעובד בנתונים אמיתיים');
+  return setPersonEmail(req.params.id, req.body?.email);
+}));
+app.put('/api/connections/:id', connectionAction((req) => connect(req.params.id, req.body?.values)));
+app.delete('/api/connections/:id', connectionAction((req) => disconnect(req.params.id)));
+app.delete('/api/connections', connectionAction(() => disconnectAll()));
+
+jiraRoutes(app);
+scheduleRoutes(app);
+
+app.post('/api/agents/jira', async (req, res) => {
+  const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-30) : [];
+  if (!messages.length) return res.status(400).json({ error: 'messages required' });
+  if (!jiraAgentReady()) return res.status(400).json({ error: 'הסוכן עובד רק בנתונים אמיתיים, כש-Jira מחובר' });
+  if (!llmReady()) return res.status(500).json({ error: 'ANTHROPIC_API_KEY חסר בקובץ .env' });
+  try {
+    res.json(await askJiraAgent(messages));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/agents/outlook', (_req, res) => res.json(outlookSources()));
+app.post('/api/agents/outlook', async (req, res) => {
+  const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-30) : [];
+  if (!messages.length) return res.status(400).json({ error: 'messages required' });
+  if (!outlookSources().calendar) return res.status(400).json({ error: 'קודם צריך לחבר יומן או Microsoft במסך החיבורים' });
+  if (!llmReady()) return res.status(500).json({ error: 'ANTHROPIC_API_KEY חסר בקובץ .env' });
+  try {
+    res.json(await askOutlookAgent(messages));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, llmReady: llmReady() }));
 
@@ -56,12 +135,12 @@ app.put('/api/org/teams/:id', orgAction((req) => renameTeam(req.params.id, req.b
 app.post('/api/org/teams', orgAction((req) => createTeam(req.body ?? {})));
 
 app.get('/api/person/:id/schedule', (req, res) => {
-  const schedule = personSchedule(req.params.id === 'me' ? meId() : req.params.id, req.query.week);
+  const schedule = personSchedule(req.params.id === 'me' ? meId() : req.params.id, req.query.week, { mine: req.query.calendar === 'mine' });
   if (!schedule) return res.status(404).json({ error: 'לא נמצא' });
   res.json(schedule);
 });
 app.get('/api/person/:id', (req, res) => {
-  const view = personView(req.params.id === 'me' ? meId() : req.params.id);
+  const view = personView(req.params.id === 'me' ? meId() : req.params.id, { mine: req.query.calendar === 'mine' });
   if (!view) return res.status(404).json({ error: 'לא נמצא' });
   res.json(view);
 });
@@ -131,4 +210,8 @@ app.post('/api/digest', async (_req, res) => {
 });
 
 const port =process.env.PORT || 3001;
-app.listen(port, () => console.log(`MoniMentor server on http://localhost:${port}`));
+// Local machine only: there is no authentication, and live mode holds real data.
+app.listen(port, '127.0.0.1', () => {
+  console.log(`MoniMentor server on http://localhost:${port}`);
+  startScheduler();
+});

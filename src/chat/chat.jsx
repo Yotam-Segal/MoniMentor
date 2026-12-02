@@ -3,11 +3,12 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import Markdown from '../components/Markdown.jsx';
 import Rating from './Rating.jsx';
+import { startDraft } from '../pages/agent/scheduleDraft.js';
 
 // Chat history lives in this browser's localStorage (per user/browser, not on the server).
 const CHATS_KEY = 'mm.chats';
 const ACTIVE_KEY = 'mm.activeChat';
-const MAX_CHATS = 50;
+export const MAX_CHATS = 50;
 export const MAX_PINNED = 3;
 
 // Keeps the newest MAX_CHATS, but never drops a pinned chat.
@@ -87,13 +88,35 @@ export function ChatProvider({ children }) {
     });
   }
 
-  function deleteChat(id) {
+  function deleteChats(ids) {
     if (busy) return;
-    setChats((all) => all.filter((c) => c.id !== id));
-    if (id === activeId) {
+    setChats((all) => all.filter((c) => !ids.includes(c.id)));
+    if (ids.includes(activeId)) {
       setActiveId(null);
       setMessages([]);
     }
+  }
+  const deleteChat = (id) => deleteChats([id]);
+
+  // A name the user chose is kept apart from `title`, which follows the first message. Empty = back to that.
+  function renameChat(id, name) {
+    const clean = name.trim().slice(0, 80);
+    setChats((all) => all.map((c) => (c.id === id ? { ...c, name: clean && clean !== c.title ? clean : undefined } : c)));
+  }
+
+  // A new conversation that starts as a copy of another one, up to and including the chosen answer.
+  function branchFrom(chatId, index) {
+    if (busy) return;
+    const source = chats.find((c) => c.id === chatId);
+    const from = chatId === activeId ? messages : source?.messages;
+    if (!from?.[index]) return;
+    // Ratings belong to the original answers.
+    const copy = from.slice(0, index + 1).map(({ role, content }) => ({ role, content }));
+    const id = Date.now().toString(36);
+    const branchedFrom = source?.name ?? source?.title ?? titleOf(from);
+    setChats((all) => trim([{ id, title: titleOf(copy), branchedFrom, updatedAt: Date.now(), messages: copy }, ...all]));
+    setActiveId(id);
+    setMessages(copy);
   }
 
   // Rating is kept on the message (for the UI) and sent to the server (for insights).
@@ -185,12 +208,12 @@ export function ChatProvider({ children }) {
     }
   }
 
-  const value = { chats, activeId, messages, busy, send, runDigest, rate, newChat, openChat, togglePin, deleteChat };
+  const value = { chats, activeId, messages, busy, send, runDigest, rate, newChat, openChat, togglePin, deleteChat, deleteChats, renameChat, branchFrom };
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 }
 
 export function ChatMessages() {
-  const { messages, busy, rate } = useChat();
+  const { messages, busy, rate, branchFrom, activeId } = useChat();
   const listRef = useRef(null);
 
   // Scrolls only the message list, never the page behind it.
@@ -208,7 +231,17 @@ export function ChatMessages() {
           </div>
           {/* no rating on errors or on an answer that is still streaming */}
           {m.role === 'assistant' && m.content && !m.content.startsWith('⚠️') && !(busy && i === messages.length - 1) && (
-            <Rating value={m.feedback} onChange={(f) => rate(i, f)} />
+            <>
+              <Rating value={m.feedback} onChange={(f) => rate(i, f)} />
+              <button type="button" className="branchbtn" disabled={busy} onClick={() => branchFrom(activeId, i)} title="פתח שיחה חדשה שממשיכה מהתשובה הזו">
+                🌿 ענף חדש מכאן
+              </button>
+              {messages[i - 1]?.role === 'user' && (
+                <button type="button" className="branchbtn" onClick={() => startDraft(messages[i - 1].content)} title="קבל את זה באופן קבוע">
+                  ⏰ תזמן
+                </button>
+              )}
+            </>
           )}
         </div>
       ))}

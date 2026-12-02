@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { STATUS_HE } from '../../charts/charts.jsx';
 import { TaskLink, linkTasks } from '../../components/TaskLink.jsx';
+import NoCalendar from './NoCalendar.jsx';
+import AddMeeting from './AddMeeting.jsx';
+import { calendarQuery, readCalendarPref } from '../../calendarPref.js';
 
 const HPP_KEY = 'mm.hoursPerPoint';
 const PX_PER_MIN = 1.1;
@@ -50,11 +53,14 @@ export default function SchedulePage({ id }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [hpp, setHpp] = useState(readHoursPerPoint);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let stale = false;
     setError('');
-    fetch(`/api/person/${id}/schedule${week ? `?week=${week}` : ''}`)
+    const query = new URLSearchParams(calendarQuery(id, readCalendarPref()));
+    if (week) query.set('week', week);
+    fetch(`/api/person/${id}/schedule?${query}`)
       .then(async (r) => {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || `שגיאה ${r.status}`);
@@ -65,7 +71,7 @@ export default function SchedulePage({ id }) {
     return () => {
       stale = true;
     };
-  }, [id, week]);
+  }, [id, week, version]);
 
   function changeHpp(value) {
     const n = Math.min(40, Math.max(0.5, Number(value) || 0.5));
@@ -80,14 +86,26 @@ export default function SchedulePage({ id }) {
   if (error) return <section className="wide"><p className="err">⚠️ {error}</p></section>;
   if (!data) return <section className="wide"><p className="muted">טוען…</p></section>;
 
-  const { person, workday, days, capacity: cap } = data;
+  const { person, workday, days, capacity: cap, access } = data;
+  if (access.status !== 'ok') {
+    return (
+      <section className="wide person">
+        <a className="back" href={id === 'me' ? '#/' : `#/person/${person.id}`}>← חזרה לדף של {person.fullName}</a>
+        <h1 className="pagetitle">לוח זמנים וקיבולת – {person.fullName}</h1>
+        <div className="card">
+          <NoCalendar person={person} access={access} onChange={() => setVersion((v) => v + 1)} />
+        </div>
+      </section>
+    );
+  }
   const start = toMin(workday.start);
   const height = (toMin(workday.end) - start) * PX_PER_MIN;
   const hourMarks = [];
   for (let m = Math.ceil(start / 60) * 60; m <= toMin(workday.end); m += 60) hourMarks.push(m);
 
-  const needed = cap.openPoints * hpp;
-  const ratio = cap.freeHours ? needed / cap.freeHours : needed ? Infinity : 0;
+  // No capacity when showing the real calendar next to mock tasks.
+  const needed = cap ? cap.openPoints * hpp : 0;
+  const ratio = cap?.freeHours ? needed / cap.freeHours : needed ? Infinity : 0;
   let cumulative = 0;
 
   return (
@@ -114,11 +132,13 @@ export default function SchedulePage({ id }) {
         {week && <button type="button" onClick={() => setWeek('')}>השבוע</button>}
       </div>
 
+      {id === 'me' && <AddMeeting onSynced={() => setVersion((v) => v + 1)} />}
+
       <div className="stats">
         <Stat value={h(data.weekFree)} label="שעות פנויות בשבוע" />
         <Stat value={h(data.weekBusy)} label="שעות בפגישות" />
-        <Stat value={h(cap.freeHours)} label={`פנוי עד סוף ${cap.sprint}`} />
-        <Stat value={h(needed)} label={`נדרש ל-${cap.openPoints} נק׳ פתוחות`} />
+        {cap && <Stat value={h(cap.freeHours)} label={`פנוי עד סוף ${cap.sprint}`} />}
+        {cap && <Stat value={h(needed)} label={`נדרש ל-${cap.openPoints} נק׳ פתוחות`} />}
       </div>
 
       <div className="card calwrap">
@@ -168,7 +188,7 @@ export default function SchedulePage({ id }) {
         </div>
       </div>
 
-      <div className="card">
+      {cap && <div className="card">
         <div className="progresshead">
           <h2>⚖️ תכולה מול זמן פנוי (עד {date(cap.until, { day: 'numeric', month: 'numeric' })}, {cap.workdays} ימי עבודה)</h2>
           <label className="hpp">
@@ -216,7 +236,7 @@ export default function SchedulePage({ id }) {
         <p className="muted small">
           ההערכה היא לפי נקודות הסיפור כפול השעות לנקודה, בלי להפחית עבודה שכבר נעשתה. המשימות מסודרות לפי יעד.
         </p>
-      </div>
+      </div>}
 
       {data.team.length > 0 && (
         <div className="card">
@@ -227,6 +247,14 @@ export default function SchedulePage({ id }) {
             </thead>
             <tbody>
               {data.team.map((m) => {
+                if (m.noAccess) {
+                  return (
+                    <tr key={m.id}>
+                      <td><a href={`#/schedule/${m.id}`}>{m.fullName}</a></td>
+                      <td colSpan={4} className="muted">אין גישה ליומן</td>
+                    </tr>
+                  );
+                }
                 const r = m.sprintFree ? (m.openPoints * hpp) / m.sprintFree : 0;
                 return (
                   <tr key={m.id}>

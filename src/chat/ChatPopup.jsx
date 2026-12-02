@@ -41,7 +41,7 @@ export default function ChatPopup({ hidden }) {
       </header>
       {messages.length ? <ChatMessages /> : <p className="popempty">שאל אותי על הצוותים, המשימות והפרויקטים.</p>}
       <ChatComposer />
-      <a className="popall" href="#/agent" onClick={() => setOpen(false)}>
+      <a className="popall" href="#/chats" onClick={() => setOpen(false)}>
         כל השיחות שלי{chats.length ? ` (${chats.length})` : ''} ←
       </a>
     </section>

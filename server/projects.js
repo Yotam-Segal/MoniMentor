@@ -1,4 +1,4 @@
-import { team, jira, git, projects, REPORT_DATE } from './data.js';
+import { team, jira, git, projects, MODE, ME_ID, REPORT_DATE } from './data.js';
 
 const byId = (id) => team.find((p) => p.id === id);
 const pub = (p) => ({ id: p.id, fullName: p.fullName, role: p.role, photo: p.photo ?? null });
@@ -56,7 +56,8 @@ function summarize(project) {
 export function projectsForTeam(managerId) {
   const ids = new Set(subtreeIds(managerId));
   return projects
-    .filter((p) => p.ownerId === managerId || jira.tickets.some((t) => t.project === p.id && ids.has(t.assignee)))
+    // In live mode every synced project is mine, also ones with only unassigned work.
+    .filter((p) => (MODE === 'live' && managerId === ME_ID) || p.ownerId === managerId || jira.tickets.some((t) => t.project === p.id && ids.has(t.assignee)))
     .map(summarize);
 }
 

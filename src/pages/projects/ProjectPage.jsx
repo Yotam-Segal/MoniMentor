@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HEALTH_LABEL, ProgressBar } from '../../components/ProjectHealth.jsx';
 import { TaskLink, linkTasks } from '../../components/TaskLink.jsx';
+import { NewTask } from './TaskForms.jsx';
 import { Burnup, PeopleBars, StatusBar, STATUS_HE } from '../../charts/charts.jsx';
 
 const fmtDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -8,6 +9,7 @@ const fmtDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('he-IL', { d
 export default function ProjectPage({ id }) {
   const [p, setP] = useState(null);
   const [error, setError] = useState('');
+  const [version, setVersion] = useState(0); // bumped after a change in Jira
 
   useEffect(() => {
     fetch(`/api/project/${id}`)
@@ -18,7 +20,7 @@ export default function ProjectPage({ id }) {
       })
       .then(setP)
       .catch((e) => setError(e.message));
-  }, [id]);
+  }, [id, version]);
 
   if (error) return <section className="wide"><p className="err">⚠️ {error}</p></section>;
   if (!p) return <section className="wide"><p className="muted">טוען…</p></section>;
@@ -85,6 +87,7 @@ export default function ProjectPage({ id }) {
       </div>
 
       <Card title="🎫 משימות הפרויקט ב-Jira">
+        <NewTask project={p.id} onDone={() => setVersion((v) => v + 1)} />
         <table>
           <thead>
             <tr><th>מפתח</th><th>כותרת</th><th>אחראי</th><th>סטטוס</th><th>נק׳</th><th>ספרינט</th></tr>

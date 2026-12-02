@@ -1,5 +1,6 @@
 import { team, jira, orgMembers, REPORT_DATE } from './data.js';
-import { getEvents, addDays, dayOfWeek, SOURCE } from './outlook.js';
+import { getEvents, addDays, dayOfWeek, source, ownCalendar, hasCalendar, calendarAccess } from './outlook.js';
+import { today } from './connectors/util.js';
 
 // Working assumptions: 09:30–17:00, Sunday–Thursday.
 export const WORKDAY = { start: '09:30', end: '17:00' };
@@ -41,8 +42,8 @@ function dayLoad(date, events) {
   };
 }
 
-export function daysBetween(personId, from, to) {
-  const events = getEvents(personId, from, to);
+export function daysBetween(personId, from, to, read = (f, t) => getEvents(personId, f, t)) {
+  const events = read(from, to);
   const days = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
     if (WORK_DOWS.includes(dayOfWeek(d))) days.push(dayLoad(d, events.filter((e) => e.date === d)));
@@ -81,28 +82,36 @@ function capacity(personId) {
   };
 }
 
-export function personSchedule(personId, week) {
+export function personSchedule(personId, week, { mine = false } = {}) {
   const person = team.find((p) => p.id === personId);
   if (!person) return null;
-  const from = weekStart(/^\d{4}-\d{2}-\d{2}$/.test(week ?? '') ? week : REPORT_DATE);
+  const own = mine ? ownCalendar(personId) : null;
+  const now = own ? today() : REPORT_DATE;
+  const from = weekStart(/^\d{4}-\d{2}-\d{2}$/.test(week ?? '') ? week : now);
   const to = addDays(from, 4);
-  const days = daysBetween(personId, from, to).map((d) => ({
+  // Without access nothing is known: showing empty days would read as "free".
+  const access = own ? { status: 'ok' } : calendarAccess(personId);
+  const known = access.status === 'ok';
+  const days = (known ? daysBetween(personId, from, to, own?.between) : []).map((d) => ({
     ...d,
     events: d.events.map((e) => ({ ...e, with: e.people.filter((x) => x !== personId).map((x) => team.find((p) => p.id === x)?.fullName) })),
   }));
 
-  const reports = team.filter((p) => p.managerId === personId);
+  // Sprint capacity is mock data, so it is not mixed with the real calendar.
+  const reports = own ? [] : team.filter((p) => p.managerId === personId);
   return {
-    source: SOURCE,
+    source: own ? 'היומן שלי (Outlook)' : source(personId),
+    access,
     person: { id: person.id, fullName: person.fullName, role: person.role, photo: person.photo ?? null },
-    today: REPORT_DATE,
+    today: now,
     workday: { ...WORKDAY, hours: hours(DAY_END - DAY_START) },
     week: { from, to, previous: addDays(from, -7), next: addDays(from, 7) },
     days,
-    weekFree: sum(days, (d) => d.freeHours),
+    weekFree: known ? sum(days, (d) => d.freeHours) : null,
     weekBusy: sum(days, (d) => d.busyHours),
-    capacity: capacity(personId),
+    capacity: own || !known ? null : capacity(personId),
     team: reports.map((r) => {
+      if (!hasCalendar(r.id)) return { id: r.id, fullName: r.fullName, noAccess: true };
       const c = capacity(r.id);
       return {
         id: r.id,
@@ -119,7 +128,8 @@ export function personSchedule(personId, week) {
 export function capacityContext() {
   const from = weekStart(REPORT_DATE);
   const next = addDays(from, 7);
-  const lines = orgMembers().map((p) => {
+  // Only people whose calendar is available are listed.
+  const lines = orgMembers().filter((p) => hasCalendar(p.id)).map((p) => {
     const free = (start) => sum(daysBetween(p.id, start, addDays(start, 4)), (d) => d.freeHours);
     const c = capacity(p.id);
     return `${p.fullName} | ${free(from)} | ${free(next)} | ${c.freeHours} | ${c.openPoints}`;

@@ -1,11 +1,42 @@
-import { readFileSync } from 'node:fs';
-import { calendar } from './data.js';
+import { calendar, recurring, calendarIds, team, MODE, ME_ID, readLive } from './data.js';
 
-// SIMULATED Outlook calendar. Everything that needs a person's schedule goes through getEvents(), so a real
-// connection (Microsoft Graph `calendarView`) can replace this file without touching the rest of the system.
-export const SOURCE = 'Outlook (הדמיה)';
+// Everything that needs a person's schedule goes through getEvents(). Mock mode simulates Outlook; live mode
+// holds my own calendar and the ones shared with me (connectors/microsoft.js, or calendar.js for the ICS link).
+export const hasCalendar = (personId) => !calendarIds || calendarIds.has(personId);
 
-const recurring = JSON.parse(readFileSync(new URL('./data/recurring.json', import.meta.url), 'utf8'));
+// Why a calendar is or is not available, for the screens.
+export const calendarAccess = (personId) => {
+  const email = team.find((p) => p.id === personId)?.email ?? null;
+  const status = hasCalendar(personId)
+    ? 'ok'
+    : personId === ME_ID || !readLive('microsoft')
+      ? 'not-connected'
+      : email
+        ? 'no-access'
+        : 'no-email';
+  const known = status === 'ok' ? [] : (readLive('microsoft')?.data.calendars ?? []).map((c) => ({ owner: c.owner, email: c.email }));
+  return { status, email, isMe: personId === ME_ID, known };
+};
+
+export const source = (personId) => {
+  if (MODE !== 'live') return 'Outlook (הדמיה)';
+  if (!hasCalendar(personId)) return 'אין גישה ליומן';
+  return personId === ME_ID ? 'Outlook' : 'Outlook (יומן משותף)';
+};
+
+// In mock mode the user may look at their own synced calendar instead of the mock one. Display only:
+// the agents and the chat keep reading the mock calendar through getEvents().
+export const ownCalendar = (personId) => {
+  if (MODE !== 'mock' || personId !== ME_ID) return null;
+  const graph = readLive('microsoft');
+  const cached = graph ?? readLive('calendar');
+  const events = graph ? graph.data.own : cached?.data.events;
+  return cached && {
+    syncedAt: cached.syncedAt,
+    between: (from, to) => events.filter((e) => e.date >= from && e.date <= to).map((e) => ({ ...e, people: [personId] })),
+  };
+};
+
 const noon = (d) => new Date(`${d}T12:00:00`);
 export const addDays = (d, n) => {
   const x = noon(d);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Avatar from '../../components/Avatar.jsx';
 import { STATUS_HE } from '../../charts/charts.jsx';
 import { TaskLink } from '../../components/TaskLink.jsx';
+import { ManageTask } from './TaskForms.jsx';
 
 const TYPE_HE = { Story: 'סיפור משתמש', Task: 'משימה', Bug: 'באג' };
 const fmt = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
@@ -10,6 +11,7 @@ const statusClass = (s) => `status ${s.replace(' ', '')}`;
 export default function TaskPage({ id }) {
   const [t, setT] = useState(null);
   const [error, setError] = useState('');
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     fetch(`/api/task/${id}`)
@@ -20,7 +22,7 @@ export default function TaskPage({ id }) {
       })
       .then(setT)
       .catch((e) => setError(e.message));
-  }, [id]);
+  }, [id, version]);
 
   if (error) return <section className="wide"><p className="err">⚠️ {error}</p></section>;
   if (!t) return <section className="wide"><p className="muted">טוען…</p></section>;
@@ -39,12 +41,14 @@ export default function TaskPage({ id }) {
         <span className={statusClass(t.status)}>{STATUS_HE[t.status]}</span>
       </header>
 
+      <ManageTask taskKey={t.key} onDone={() => setVersion((v) => v + 1)} />
+
       {t.status === 'Blocked' && <p className="healthtext at_risk">⛔ {t.note ?? 'המשימה חסומה'}</p>}
       {t.overdue && <p className="healthtext at_risk">⏰ המשימה באיחור (יעד {fmt(t.due)})</p>}
 
       <div className="grid2">
         <Card title="📄 תיאור">
-          <p>{t.description ?? 'אין תיאור למשימה.'}</p>
+          <p style={{ whiteSpace: 'pre-line' }}>{t.description || 'אין תיאור למשימה.'}</p>
           {t.note && t.status !== 'Blocked' && <p className="muted">הערה: {t.note}</p>}
         </Card>
         <Card title="ℹ️ פרטים">

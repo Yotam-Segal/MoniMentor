@@ -1,5 +1,6 @@
-import { team, jira, git, ME_ID, REPORT_DATE } from './data.js';
-import { getEvents, addDays } from './outlook.js';
+import { team, jira, git, ME_ID, REPORT_DATE, weekStartDate } from './data.js';
+import { getEvents, addDays, ownCalendar, calendarAccess } from './outlook.js';
+import { today } from './connectors/util.js';
 
 const byId = (id) => team.find((p) => p.id === id);
 const publicPerson = (p) => ({ id: p.id, fullName: p.fullName, role: p.role, city: p.city, photo: p.photo ?? null, teamName: p.teamName ?? null });
@@ -16,7 +17,6 @@ export function orgTree(rootId = ME_ID) {
   return node(byId(rootId));
 }
 
-const WEEK_START = '2026-11-06';
 const OVERLOAD_POINTS = 13;
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 };
 
@@ -43,13 +43,14 @@ function attentionFor(personId, label) {
   return items;
 }
 
-export function personView(id) {
+export function personView(id, { mine = false } = {}) {
   const p = byId(id);
   if (!p) return null;
   const reports = reportsOf(id);
   const tickets = jira.tickets.filter((t) => t.assignee === id);
   const open = tickets.filter((t) => t.status !== 'Done');
   const commits = git.commits.filter((c) => c.author === id);
+  const WEEK_START = weekStartDate();
 
   const attention = [
     ...attentionFor(id),
@@ -58,7 +59,11 @@ export function personView(id) {
   ].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
 
   // Upcoming week from the person's Outlook calendar.
-  const events = getEvents(id, REPORT_DATE, addDays(REPORT_DATE, 6))
+  const own = ownCalendar(id);
+  const useOwn = Boolean(mine && own);
+  // The mock data lives around REPORT_DATE; a real calendar is read from the real today.
+  const start = useOwn ? today() : REPORT_DATE;
+  const events = (useOwn ? own.between : (f, t) => getEvents(id, f, t))(start, addDays(start, 6))
     .map((e) => ({ ...e, with: e.people.filter((x) => x !== id).map((x) => byId(x)?.fullName) }));
 
   const manager = p.managerId ? byId(p.managerId) : null;
@@ -69,6 +74,8 @@ export function personView(id) {
     isMe: id === ME_ID,
     manager: manager && publicPerson(manager),
     reports: reports.map(publicPerson),
+    calendar: { canUseOwn: Boolean(own), own: useOwn, syncedAt: useOwn ? own.syncedAt : null },
+    access: useOwn ? { status: 'ok' } : calendarAccess(id),
     orgSize: descendants(id).length,
     stats: {
       openTickets: open.length,

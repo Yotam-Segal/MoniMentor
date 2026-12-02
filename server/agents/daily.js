@@ -1,4 +1,4 @@
-import { team, teamLabel, jira, git, ME_ID, REPORT_DATE } from '../data.js';
+import { team, teamLabel, jira, git, ME_ID, MODE, REPORT_DATE } from '../data.js';
 import { getEvents } from '../outlook.js';
 import { complete } from '../llm.js';
 import { projectsForTeam } from '../projects.js';
@@ -13,7 +13,9 @@ const subtree = (id) => [id, ...reportsOf(id).flatMap((r) => subtree(r.id))];
 // Managers (below the signed-in user) that lead a team – the daily can be produced for each.
 export function dailyTeams() {
   const walk = (id) => reportsOf(id).flatMap((r) => (reportsOf(r.id).length ? [r, ...walk(r.id)] : []));
-  return walk(ME_ID).map((m) => ({ id: m.id, name: teamLabel(m), size: subtree(m.id).length - 1 }));
+  const leads = walk(ME_ID);
+  if (!leads.length) leads.push(byId(ME_ID));
+  return leads.map((m) => ({ id: m.id, name: teamLabel(m), size: subtree(m.id).length - 1 }));
 }
 
 // Work days between two dates (Sun–Thu, Israeli work week).
@@ -116,7 +118,7 @@ export function computeDaily(teamId) {
       notStarted: mine.filter((t) => t.status === 'To Do').map((t) => `${t.key} ${t.title}`),
       openPoints: mine.reduce((s, t) => s + t.points, 0),
       commitsSinceLastDaily: git.commits.filter((c) => c.author === id && c.date >= since).map((c) => `${c.hash} ${c.message}`),
-      meetingsToday: getEvents(id, REPORT_DATE, REPORT_DATE).map((e) => `${e.start} ${e.title}`),
+      meetingsToday: getEvents(id, REPORT_DATE, REPORT_DATE).map((e) => `${e.start} ${MODE === 'live' && id !== ME_ID ? 'פגישה' : e.title}`),
     };
   });
 

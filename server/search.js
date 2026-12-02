@@ -28,7 +28,7 @@ export function search(query, type) {
   const limit = (group) => (!only ? LIMIT : only === group ? LIMIT_SINGLE : 0);
   return {
     people: match(orgMembers(), words, (p) => p.fullName, (p) => `${p.role} ${p.city} ${p.teamName ?? ''} ${(p.skills ?? []).join(' ')}`, limit('people')).map(
-      (p) => ({ id: p.id, title: p.fullName, subtitle: `${p.role} · ${p.city}` }),
+      (p) => ({ id: p.id, title: p.fullName, subtitle: [p.role, p.city].filter(Boolean).join(' · ') }),
     ),
     projects: match(projects, words, (p) => p.name, (p) => p.description, limit('projects')).map((p) => ({
       id: p.id,
