@@ -1,8 +1,9 @@
 // The graphs of a screen (a project, or the manager's home screen): which are shown, and the ones added in words.
 // A custom graph is saved as a definition (never as numbers or code) and computed from the current data.
 import { randomUUID } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { writeFileSafe } from '../core/files.js';
 import { MODE, REPORT_DATE, team, jira, git, projects, name, orgMembers } from '../core/data.js';
 
 export class WidgetError extends Error {}
@@ -293,7 +294,7 @@ function change(projectId, fn) {
   const board = { hidden: [], widgets: [], ...all[idOf(projectId)] };
   fn(board);
   all[idOf(projectId)] = board;
-  writeFileSync(file(), JSON.stringify(all, null, 2));
+  writeFileSafe(file(), JSON.stringify(all, null, 2));
 }
 
 export function dashboard(projectId) {

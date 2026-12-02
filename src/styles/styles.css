@@ -210,7 +210,8 @@ th { color: var(--muted); font-weight: 500; font-size: 14px; }
 .reports { display: flex; gap: 12px; flex-wrap: wrap; }
 .commit code { color: var(--accent2); }
 
-.orgfilter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px; }
+.orgfilter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.card > .orgfilter:last-child, form > .orgfilter:last-child { margin-bottom: 0; }
 .orgfilter select, .orgfilter button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font: inherit; cursor: pointer; }
 .orgfilter button.on { border-color: var(--accent); background: var(--accent); color: #fff; }
 .orgfilter button:disabled { opacity: .5; cursor: default; }
@@ -224,8 +225,8 @@ th { color: var(--muted); font-weight: 500; font-size: 14px; }
 .addmeeting .times label { flex: 1; min-width: 110px; }
 .addmeeting select { color-scheme: var(--scheme); }
 .addmeeting input { min-width: 0; width: 100%; color-scheme: var(--scheme); }
-.addmeeting input[dir="auto"] { direction: inherit; }
-.addmeeting .invitees { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.addmeeting .invitees { display: flex; flex-wrap: wrap; gap: 10px 28px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 14px; margin: 0; }
+.addmeeting .invitees legend { padding: 0 8px; }
 .addmeeting .invitees label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .addmeeting .invitees input { width: auto; }
 .calevent.editable { cursor: pointer; }
@@ -241,7 +242,8 @@ th { color: var(--muted); font-weight: 500; font-size: 14px; }
 .connform { display: grid; gap: 10px; }
 .connform a { color: var(--accent2); }
 .connform label { display: grid; gap: 4px; font-size: 14px; }
-.connform input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; direction: ltr; }
+.connform input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; }
+.connform input:is([type="email"], [type="password"], [type="url"], [type="date"], [type="time"], [type="number"]) { direction: ltr; }
 .connform input { color-scheme: var(--scheme); }
 .connform input:focus { border-color: var(--accent); outline: 0; }
 .orgfilter select:focus, .orgfilter button:hover { border-color: var(--accent); outline: 0; }
@@ -588,3 +590,41 @@ td a:hover { text-decoration: underline; }
 /* the squad makes the opening screen taller: scroll from the top instead of clipping it */
 .hero { justify-content: safe center; min-height: 0; overflow-y: auto; padding-top: 16px; }
 .hero > * { flex-shrink: 0; }
+
+/* "צור רעיון" (pages/agent/IdeaPage.jsx) */
+.steps { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; padding: 0; }
+.steps button { display: flex; align-items: center; gap: 8px; background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding-block: 8px; padding-inline: 10px 18px; font: inherit; font-size: 14px; cursor: pointer; }
+.steps button span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); font-size: 12px; }
+.steps button.done { color: var(--text); }
+.steps button.done span { border-color: var(--accent2); color: var(--accent2); }
+.steps button.on { border-color: var(--accent); color: var(--text); }
+.steps button.on span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.steps button:disabled { opacity: .5; cursor: default; }
+.say { margin: 0 0 14px; }
+.idea .connform label.check { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; }
+.idea .connform label.check input { width: auto; }
+.ideatask { gap: 8px; }
+.taskline { display: flex; align-items: center; gap: 10px; }
+.taskline input { flex: 1; min-width: 0; }
+.taskline .remove { background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.assignrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 4px 14px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.assignrow:last-child { border-bottom: 0; padding-bottom: 0; }
+.assignrow small { grid-column: 1 / -1; }
+@media (max-width: 700px) { .assignrow { grid-template-columns: 1fr; } }
+.ideanav { margin-top: 4px; }
+.ideanav button.main { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.ideanav button:disabled { opacity: .5; cursor: default; }
+.planweek { margin-bottom: 12px; }
+.poc { text-align: center; display: grid; gap: 8px; justify-items: center; }
+.poc h2, .poc p { margin: 0; }
+
+/* free text fields: an empty dir="auto" field resolves to left-to-right, which pushes Hebrew placeholders to the left.
+   Start from right-to-left and let whatever is typed pick the direction of each line. */
+input[dir="auto"], textarea[dir="auto"] { direction: rtl; unicode-bidi: plaintext; text-align: start; }
+
+/* dropdowns: our own arrow, so it keeps a fixed distance from the text and the edge */
+select:not([multiple]) {
+  appearance: none; padding-inline: 12px 34px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237f8bb0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: left 12px center !important;
+}

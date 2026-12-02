@@ -1,3 +1,4 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
 import Avatar from '../../components/ui/Avatar.jsx';
 import { TaskLink, linkTasks } from '../../components/projects/TaskLink.jsx';
@@ -32,12 +33,7 @@ export default function PersonPage({ id }) {
 
   useEffect(() => {
     let stale = false;
-    fetch(`/api/person/${id}${calendarQuery(id, cal)}`)
-      .then(async (r) => {
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error || `שגיאה ${r.status}`);
-        return data;
-      })
+    api('GET', `/api/person/${id}${calendarQuery(id, cal)}`)
       .then((d) => !stale && setP(d))
       .catch((e) => !stale && setError(e.message));
     return () => {

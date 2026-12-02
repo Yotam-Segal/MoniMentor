@@ -2,10 +2,11 @@
 // is linked to projects, directly or through a user project (initiative) that holds both; the agents working on
 // those projects get it as background (worldContext).
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODE, projects } from '../core/data.js';
+import { writeFileSafe } from '../core/files.js';
 import { loadInitiatives, linksOf } from '../initiatives/store.js';
 import { extractText, FileError } from './fileText.js';
 
@@ -29,7 +30,7 @@ const textPath = (file) => join(dir(), 'files', `${file.id}.extracted`);
 const load = () => (existsSync(indexFile()) ? JSON.parse(readFileSync(indexFile(), 'utf8')) : []);
 const save = (worlds) => {
   mkdirSync(join(dir(), 'files'), { recursive: true });
-  writeFileSync(indexFile(), JSON.stringify(worlds, null, 2));
+  writeFileSafe(indexFile(), JSON.stringify(worlds, null, 2));
 };
 
 const find = (worlds, id) => {
@@ -132,9 +133,10 @@ export async function addFile(worldId, fileName, buffer) {
     addedAt: new Date().toISOString(),
   };
   find(worlds, worldId).files.push(file);
+  mkdirSync(join(dir(), 'files'), { recursive: true });
+  writeFileSafe(originalPath(file), buffer);
+  writeFileSafe(textPath(file), text.slice(0, MAX_STORED_CHARS));
   save(worlds);
-  writeFileSync(originalPath(file), buffer);
-  writeFileSync(textPath(file), text.slice(0, MAX_STORED_CHARS));
   return worldPage(worldId);
 }
 
@@ -195,6 +197,13 @@ export function worldContext(projectIds = null) {
     console.error('content worlds could not be read:', err.message);
     return '';
   }
+  return render(worlds, (w) => ` (ספרינטים: ${sprintsOf.get(w).map((id) => projectRef(id).name).join(', ')})`);
+}
+
+// The same background for worlds picked by hand, before any sprint holds them.
+export const chosenWorldsContext = (worldIds) => render(load().filter((w) => worldIds.includes(w.id)));
+
+function render(worlds, note = () => '') {
   if (!worlds.length) return '';
 
   let left = CONTEXT_CHARS;
@@ -213,7 +222,7 @@ export function worldContext(projectIds = null) {
   const blocks = worlds.map((w) => {
     const [description, ...files] = parts.filter((p) => p.world === w);
     return [
-      `### עולם תוכן: ${w.name} (ספרינטים: ${sprintsOf.get(w).map((id) => projectRef(id).name).join(', ')})`,
+      `### עולם תוכן: ${w.name}${note(w)}`,
       description.text && `תיאור: ${shown(description)}`,
       ...files.map((f) => `<קובץ שם="${f.name}">\n${shown(f)}\n</קובץ>`),
     ].filter(Boolean).join('\n');

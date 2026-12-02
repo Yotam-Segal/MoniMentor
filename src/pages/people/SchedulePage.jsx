@@ -1,3 +1,4 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
 import Avatar from '../../components/ui/Avatar.jsx';
 import { STATUS_HE } from '../../charts/charts.jsx';
@@ -64,12 +65,7 @@ export default function SchedulePage({ id }) {
     setError('');
     const query = new URLSearchParams(calendarQuery(id, readCalendarPref()));
     if (week) query.set('week', week);
-    fetch(`/api/person/${id}/schedule?${query}`)
-      .then(async (r) => {
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || `שגיאה ${r.status}`);
-        return d;
-      })
+    api('GET', `/api/person/${id}/schedule?${query}`)
       .then((d) => !stale && setData(d))
       .catch((e) => !stale && setError(e.message));
     return () => {

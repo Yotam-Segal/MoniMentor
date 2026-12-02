@@ -1,3 +1,4 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
 import Markdown from '../../components/ui/Markdown.jsx';
 import DailyViz from '../../charts/DailyViz.jsx';
@@ -21,8 +22,7 @@ export default function DailyPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    fetch('/api/daily/teams')
-      .then((r) => r.json())
+    api('GET', '/api/daily/teams')
       .then((t) => {
         setTeams(t);
         if (t.length) setTeamId(t[0].id);
@@ -57,11 +57,7 @@ export default function DailyPage() {
     if (!teamId) return;
     let stale = false;
     setStats(null);
-    fetch(`/api/daily/${teamId}/stats`)
-      .then(async (r) => {
-        if (!r.ok) throw new Error(`שגיאה ${r.status}`);
-        return r.json();
-      })
+    api('GET', `/api/daily/${teamId}/stats`)
       .then((s) => !stale && setStats(s))
       .catch((e) => !stale && setError(e.message));
     return () => {

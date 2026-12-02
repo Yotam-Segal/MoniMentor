@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { writeFileSafe } from './files.js';
 
 // Ratings of model answers. Holds conversation text, so the file is git-ignored.
 const FILE = new URL('../data/feedback.json', import.meta.url);
@@ -26,6 +27,6 @@ export function saveFeedback({ id, rating, reason, question, answer }) {
       at: new Date().toISOString(),
     });
   }
-  writeFileSync(FILE, JSON.stringify(rest, null, 2));
+  writeFileSafe(FILE, JSON.stringify(rest, null, 2));
   return true;
 }

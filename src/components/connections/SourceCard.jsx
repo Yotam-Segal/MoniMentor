@@ -141,6 +141,7 @@ export default function SourceCard({ source, login, onChange }) {
               {f.label}
               <input
                 type={f.secret ? 'password' : 'text'}
+                dir="ltr"
                 autoComplete={f.secret ? 'new-password' : 'off'}
                 placeholder={f.placeholder}
                 required={f.required}

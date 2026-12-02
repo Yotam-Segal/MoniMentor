@@ -1,3 +1,4 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
 import Avatar from '../../components/ui/Avatar.jsx';
 import OrgEditor from '../../components/people/OrgEditor.jsx';
@@ -47,8 +48,7 @@ export default function OrgPage() {
   const [teamId, setTeamId] = useState(''); // '' = full org
 
   useEffect(() => {
-    fetch('/api/org')
-      .then((r) => r.json())
+    api('GET', '/api/org')
       .then(setTree)
       .catch((e) => setError(e.message));
   }, []);
@@ -58,8 +58,7 @@ export default function OrgPage() {
   const [pool, setPool] = useState([]);
   useEffect(() => {
     if (!editing) return;
-    fetch('/api/org/pool')
-      .then((r) => r.json())
+    api('GET', '/api/org/pool')
       .then(setPool)
       .catch((e) => setError(e.message));
   }, [editing]);
@@ -68,8 +67,7 @@ export default function OrgPage() {
   useEffect(() => {
     setProjects([]);
     if (!teamId) return;
-    fetch(`/api/projects?team=${teamId}`)
-      .then((r) => r.json())
+    api('GET', `/api/projects?team=${teamId}`)
       .then(setProjects)
       .catch(() => setProjects([]));
   }, [teamId, tree]); // tree: membership may have changed in edit mode

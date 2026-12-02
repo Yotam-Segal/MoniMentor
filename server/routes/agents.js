@@ -34,7 +34,9 @@ export function agentRoutes(app) {
 
   // Streams the assistant reply as plain text chunks.
   app.post('/api/chat', async (req, res) => {
-    const messages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+    // Only the recent part of a long conversation goes to the model, and empty answers are left out.
+    const messages = (Array.isArray(req.body?.messages) ? req.body.messages : []).filter((m) => String(m?.content ?? '').trim()).slice(-30);
+    while (messages[0]?.role === 'assistant') messages.shift();
     if (!messages.length) return res.status(400).json({ error: 'messages required' });
     if (!llmReady()) {
       return res.status(500).json({ error: 'ANTHROPIC_API_KEY חסר בקובץ .env' });
@@ -42,10 +44,14 @@ export function agentRoutes(app) {
 
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache');
+    // A closed page stops the answer, so no more of it is generated (or paid for).
+    const abort = new AbortController();
+    res.on('close', () => !res.writableFinished && abort.abort());
     try {
-      await streamChat(messages, (chunk) => res.write(chunk));
+      await streamChat(messages, (chunk) => res.write(chunk), abort.signal);
       res.end();
     } catch (err) {
+      if (abort.signal.aborted) return;
       console.error(err);
       if (!res.headersSent) res.status(500).json({ error: err.message });
       else res.end('\n\n[שגיאה בקבלת התשובה]');

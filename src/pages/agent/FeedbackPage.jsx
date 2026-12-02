@@ -1,3 +1,4 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
 import Markdown from '../../components/ui/Markdown.jsx';
 import { REASONS } from '../../chat/Rating.jsx';
@@ -27,11 +28,7 @@ export default function FeedbackPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch('/api/feedback')
-      .then((r) => {
-        if (!r.ok) throw new Error(`שגיאה ${r.status}`);
-        return r.json();
-      })
+    api('GET', '/api/feedback')
       .then(setItems)
       .catch((e) => setError(e.message));
   }, []);

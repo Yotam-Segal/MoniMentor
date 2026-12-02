@@ -47,6 +47,9 @@ export function ChatProvider({ children }) {
     return load(CHATS_KEY, []).find((c) => c.id === id)?.messages ?? [];
   });
   const [busy, setBusy] = useState(false);
+  const [streaming, setStreaming] = useState(false); // an answer is arriving and can be stopped
+  const abort = useRef(null);
+  const stop = () => abort.current?.abort();
 
   // Keep the active conversation saved in the history list (skipping a still-empty assistant reply).
   useEffect(() => {
@@ -159,25 +162,6 @@ export function ChatProvider({ children }) {
     }
   }
 
-  // Executive Digest agent: one-shot, non-streaming; shown as a normal assistant message.
-  async function runDigest() {
-    if (busy) return;
-    ensureChat();
-    setMessages((m) => [...m, { role: 'user', content: 'הפק סיכום שבועי להנהלה' }, { role: 'assistant', content: '' }]);
-    setBusy(true);
-    let content;
-    try {
-      const res = await fetch('/api/digest', { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || `שגיאה ${res.status}`);
-      content = data.markdown;
-    } catch (e) {
-      content = `⚠️ ${e.message}`;
-    }
-    setMessages((m) => [...m.slice(0, -1), { role: 'assistant', content }]);
-    setBusy(false);
-  }
-
   // Returns false when nothing was sent, so the composer can keep the typed text.
   function send(text) {
     const content = text.trim();
@@ -190,6 +174,9 @@ export function ChatProvider({ children }) {
   async function stream(next) {
     setMessages([...next, { role: 'assistant', content: '' }]);
     setBusy(true);
+    setStreaming(true);
+    abort.current = new AbortController();
+    const { signal } = abort.current;
 
     const patch = (fn) =>
       setMessages((m) => {
@@ -205,6 +192,7 @@ export function ChatProvider({ children }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: history }),
+        signal,
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -219,13 +207,16 @@ export function ChatProvider({ children }) {
         patch((c) => c + chunk);
       }
     } catch (e) {
-      patch(() => `⚠️ ${e.message}`);
+      // Stopped by the user: what already arrived stays.
+      if (signal.aborted) patch((c) => (c ? `${c}\n\n(התשובה נעצרה)` : '(התשובה נעצרה)'));
+      else patch(() => `⚠️ ${e.message}`);
     } finally {
       setBusy(false);
+      setStreaming(false);
     }
   }
 
-  const value = { chats, activeId, messages, busy, send, runDigest, rate, newChat, openChat, keepOnArrival, togglePin, deleteChat, deleteChats, renameChat, branchFrom };
+  const value = { chats, activeId, messages, busy, streaming, stop, send, rate, newChat, openChat, keepOnArrival, togglePin, deleteChat, deleteChats, renameChat, branchFrom };
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 }
 
@@ -272,7 +263,7 @@ export function ChatMessages() {
 }
 
 export function ChatComposer() {
-  const { send, busy } = useChat();
+  const { send, busy, streaming, stop } = useChat();
   const [input, setInput] = useState('');
   return (
     <form
@@ -283,9 +274,16 @@ export function ChatComposer() {
       }}
     >
       <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="שאל את MoniMentor…" autoFocus />
-      <button type="submit" disabled={busy || !input.trim()}>
-        שלח
-      </button>
+      {streaming ? (
+        // Separate keys: the click that stops must not turn into a click that sends.
+        <button key="stop" type="button" onClick={stop}>
+          ■ עצור
+        </button>
+      ) : (
+        <button key="send" type="submit" disabled={busy || !input.trim()}>
+          שלח
+        </button>
+      )}
     </form>
   );
 }

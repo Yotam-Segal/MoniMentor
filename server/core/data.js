@@ -1,8 +1,9 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDataset } from '../connectors/build.js';
 import { today } from '../connectors/util.js';
+import { writeFileSafe } from './files.js';
 
 const readJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const mockFile = (f) => fileURLToPath(new URL(`../data/${f}`, import.meta.url));
@@ -14,7 +15,7 @@ export const readLive = (name) => (existsSync(liveFile(name)) ? readJson(liveFil
 export const deleteLive = (name) => rmSync(liveFile(name), { force: true });
 export const writeLive = (name, value) => {
   mkdirSync(LIVE_DIR, { recursive: true });
-  writeFileSync(liveFile(name), JSON.stringify(value, null, 1));
+  writeFileSafe(liveFile(name), JSON.stringify(value, null, 1));
 };
 
 // Live bindings: they are reassigned by reload(), so read them inside functions, not at import time.
@@ -58,7 +59,7 @@ export function saveMeetingEdit(id, event) {
   const edits = readMeetingEdits();
   if (event) edits[id] = event;
   else delete edits[id];
-  writeFileSync(meetingsFile(), JSON.stringify(edits, null, 2));
+  writeFileSafe(meetingsFile(), JSON.stringify(edits, null, 2));
   reload();
 }
 
@@ -66,7 +67,7 @@ export function saveMeetingEdit(id, event) {
 const workFile = () => process.env.WORK_FILE || mockFile('work.local.json');
 export const readWork = () => ({ projects: [], tickets: [], edits: {}, ...(existsSync(workFile()) && readJson(workFile())) });
 const writeWork = (work) => {
-  writeFileSync(workFile(), JSON.stringify(work, null, 2));
+  writeFileSafe(workFile(), JSON.stringify(work, null, 2));
   reload();
 };
 
@@ -91,7 +92,7 @@ export function saveTaskEdit(task) {
 
 export const saveOrg = () => {
   if (MODE === 'live') mkdirSync(LIVE_DIR, { recursive: true });
-  writeFileSync(
+  writeFileSafe(
     orgFile(),
     JSON.stringify(Object.fromEntries(team.map((p) => [p.id, { managerId: p.managerId, teamName: p.teamName ?? null }])), null, 2),
   );

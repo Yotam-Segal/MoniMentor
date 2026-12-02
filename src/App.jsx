@@ -11,6 +11,7 @@ import TaskPage from './pages/projects/TaskPage.jsx';
 import SchedulePage from './pages/people/SchedulePage.jsx';
 import ProjectPage from './pages/projects/ProjectPage.jsx';
 import WeeklyPage from './pages/agent/WeeklyPage.jsx';
+import DigestPage from './pages/agent/DigestPage.jsx';
 import DailyPage from './pages/agent/DailyPage.jsx';
 import FeedbackPage from './pages/agent/FeedbackPage.jsx';
 import JiraAgentPage from './pages/agent/JiraAgentPage.jsx';
@@ -21,6 +22,8 @@ import ConnectionsPage from './pages/connections/ConnectionsPage.jsx';
 import SetupPage from './pages/connections/SetupPage.jsx';
 import InitiativesPage from './pages/initiatives/InitiativesPage.jsx';
 import InitiativePage from './pages/initiatives/InitiativePage.jsx';
+import IdeaPage from './pages/agent/IdeaPage.jsx';
+import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import { api, skippedSetup, setSkippedSetup } from './lib/api.js';
 
 // Tiny hash router: #/ (my desk, the landing page) , #/agent , #/daily , #/org , #/person/:id , #/project/:id
@@ -37,7 +40,7 @@ function useRoute() {
 
 const NAV = [
   { href: '#/', icon: 'desk', label: 'שולחן עבודה', match: (r) => r === '/' || r === '/work' },
-  { href: '#/agent', icon: 'agents', label: 'סוכנים', match: (r) => ['/agent', '/daily', '/weekly', '/jira-agent', '/outlook-agent', '/chats', '/schedules'].includes(r) },
+  { href: '#/agent', icon: 'agents', label: 'סוכנים', match: (r) => ['/agent', '/idea', '/daily', '/weekly', '/digest', '/jira-agent', '/outlook-agent', '/chats', '/schedules'].includes(r) },
   { href: '#/initiatives', icon: 'initiatives', label: 'פרויקטים', match: (r) => r === '/initiatives' || r.startsWith('/initiative/') },
   { href: '#/projects', icon: 'projects', label: 'ספרינטים', match: (r) => r === '/projects' || r.startsWith('/project/') },
   { href: '#/worlds', icon: 'worlds', label: 'עולמות תוכן', match: (r) => r === '/worlds' || r.startsWith('/world/') },
@@ -72,6 +75,7 @@ export default function App() {
 
   let page;
   if (route === '/agent') page = <AgentPage />;
+  else if (route === '/idea') page = <IdeaPage />;
   else if (route === '/jira-agent') page = <JiraAgentPage />;
   else if (route === '/chats') page = <ChatsPage />;
   else if (route === '/schedules') page = <SchedulesPage />;
@@ -84,6 +88,7 @@ export default function App() {
   else if (route.startsWith('/world/')) page = <WorldPage key={route} id={route.split('/')[2]} />;
   else if (route === '/weekly') page = <WeeklyPage />;
   else if (route === '/daily') page = <DailyPage />;
+  else if (route === '/digest') page = <DigestPage />;
   else if (route === '/feedback') page = <FeedbackPage />;
   else if (route === '/connections') page = <ConnectionsPage onDisconnected={disconnected} />;
   else if (route.startsWith('/schedule/')) page = <SchedulePage key={route} id={route.split('/')[2]} />;
@@ -97,7 +102,7 @@ export default function App() {
   return (
     <div className="shell">
       <SideNav items={NAV} route={route} />
-      <div className="page">{page}</div>
+      <div className="page"><ErrorBoundary key={route}>{page}</ErrorBoundary></div>
       <ChatPopup hidden={route === '/agent'} />
     </div>
   );

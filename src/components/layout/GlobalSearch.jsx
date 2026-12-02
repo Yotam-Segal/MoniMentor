@@ -112,7 +112,8 @@ export default function GlobalSearch({ onShortcut }) {
         ref={inputRef}
         type="search"
         value={query}
-        placeholder={`🔍 ${FILTERS.find((f) => f.value === type).placeholder} (Ctrl+K)`}
+        placeholder={`🔍 ${FILTERS.find((f) => f.value === type).placeholder}`}
+        title="Ctrl+K"
         aria-label="חיפוש כללי"
         onChange={(e) => {
           setQuery(e.target.value);

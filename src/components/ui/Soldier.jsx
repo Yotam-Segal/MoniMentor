@@ -8,12 +8,14 @@ export const CAST = {
   jira: { who: 'm', beret: 'navy', skin: 'b' },
   outlook: { who: 'f', beret: 'turquoise', skin: 'c' },
   daily: { who: 'm', beret: 'red', skin: 'a' },
+  digest: { who: 'm', beret: 'black', skin: 'a' },
   weekly: { who: 'f', beret: 'green', skin: 'b' },
   schedules: { who: 'm', beret: 'gray', skin: 'c' },
   chats: { who: 'm', beret: 'green', skin: 'a' },
   feedback: { who: 'f', beret: 'purple', skin: 'a' },
   assignee: { who: 'm', beret: 'brown', skin: 'c' },
   sync: { who: 'm', beret: 'orange', skin: 'b' },
+  idea: { who: 'f', beret: 'orange', skin: 'a' },
   security: { who: 'f', beret: 'black', skin: 'b' },
 };
 

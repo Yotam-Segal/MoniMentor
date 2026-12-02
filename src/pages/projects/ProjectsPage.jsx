@@ -1,3 +1,4 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
 import ProjectCard from '../../components/projects/ProjectCard.jsx';
 import { NewProject } from '../../components/projects/MockForms.jsx';
@@ -8,11 +9,7 @@ export default function ProjectsPage() {
 
   // Without a team parameter the server returns everything under the signed-in manager.
   useEffect(() => {
-    fetch('/api/projects')
-      .then((r) => {
-        if (!r.ok) throw new Error(`שגיאה ${r.status}`);
-        return r.json();
-      })
+    api('GET', '/api/projects')
       .then(setProjects)
       .catch((e) => setError(e.message));
   }, []);

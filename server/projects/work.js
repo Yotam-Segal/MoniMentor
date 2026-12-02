@@ -36,8 +36,7 @@ function titled(value, description) {
   return title;
 }
 
-export function createProject(input) {
-  needMock();
+function projectFields(input) {
   const name = titled(input.name, input.description);
   const { ownerId, start, target } = input;
   need(member(ownerId), 'צריך לבחור אחראי');
@@ -45,9 +44,18 @@ export function createProject(input) {
   need(target > start, 'תאריך היעד צריך להיות אחרי תאריך ההתחלה');
   const phase = text(input.phase) || 'תכנון';
   need(phase.length <= 40, 'שם השלב ארוך מדי');
+  return { name, description: text(input.description), ownerId, start, target, phase };
+}
+
+const saveProject = (fields) => {
   const id = `p-${randomUUID().slice(0, 8)}`;
-  saveWorkItem('projects', { id, name, description: text(input.description), ownerId, start, target, phase, created: true });
-  return { id };
+  saveWorkItem('projects', { id, ...fields, created: true });
+  return id;
+};
+
+export function createProject(input) {
+  needMock();
+  return { id: saveProject(projectFields(input)) };
 }
 
 // The checked fields of a task. `current` keeps its own assignee, type and sprint valid while editing.
@@ -70,13 +78,37 @@ const nextKey = () => {
   return `${jira.project}-${Math.max(100, ...keys.map((k) => Number(k.split('-').pop()) || 0)) + 1}`;
 };
 
+const saveTask = (fields, project) => {
+  const key = nextKey();
+  saveWorkItem('tickets', { key, ...fields, status: 'To Do', created: REPORT_DATE, project });
+  return key;
+};
+
 export function createTask(input) {
   needMock();
   need(projects.some((p) => p.id === input.project), 'ספרינט לא נמצא');
-  const fields = taskFields(input);
-  const key = nextKey();
-  saveWorkItem('tickets', { key, ...fields, status: 'To Do', created: REPORT_DATE, project: input.project });
-  return { key };
+  return { key: saveTask(taskFields(input), input.project) };
+}
+
+// A new sprint together with its tasks. Everything is checked before anything is saved.
+export function checkPlan({ sprint, tasks }) {
+  needMock();
+  const project = projectFields(sprint ?? {});
+  const checked = tasks.map((t, i) => {
+    try {
+      return taskFields(t);
+    } catch (err) {
+      if (err instanceof WorkError) throw new WorkError(`משימה ${i + 1}: ${err.message}`);
+      throw err;
+    }
+  });
+  return { project, tasks: checked };
+}
+
+export function createPlan(plan) {
+  const { project, tasks } = checkPlan(plan);
+  const id = saveProject(project);
+  return { id, keys: tasks.map((fields) => saveTask(fields, id)) };
 }
 
 const existingTask = (key) => {

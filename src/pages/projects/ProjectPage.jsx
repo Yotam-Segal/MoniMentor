@@ -1,3 +1,4 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
 import { HEALTH_LABEL, ProgressBar } from '../../components/projects/ProjectHealth.jsx';
 import { TaskLink, linkTasks } from '../../components/projects/TaskLink.jsx';
@@ -16,12 +17,7 @@ export default function ProjectPage({ id }) {
   const [version, setVersion] = useState(0); // bumped after a change in Jira
 
   useEffect(() => {
-    fetch(`/api/project/${id}`)
-      .then(async (r) => {
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || `שגיאה ${r.status}`);
-        return d;
-      })
+    api('GET', `/api/project/${id}`)
       .then(setP)
       .catch((e) => setError(e.message));
   }, [id, version]);

@@ -1,3 +1,4 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
 import Avatar from '../../components/ui/Avatar.jsx';
 import { STATUS_HE } from '../../charts/charts.jsx';
@@ -15,12 +16,7 @@ export default function TaskPage({ id }) {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    fetch(`/api/task/${id}`)
-      .then(async (r) => {
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || `שגיאה ${r.status}`);
-        return d;
-      })
+    api('GET', `/api/task/${id}`)
       .then(setT)
       .catch((e) => setError(e.message));
   }, [id, version]);

@@ -25,14 +25,14 @@ const toMessages = (messages) =>
     content: String(m.content),
   }));
 
-export async function streamChat(messages, onText) {
+export async function streamChat(messages, onText, signal) {
   const stream = getClient().messages.stream({
     model: model(),
     max_tokens: 2048,
     thinking: NO_THINKING,
     system: SYSTEM_PROMPT + teamContext() + capacityContext() + worldContext(),
     messages: toMessages(messages),
-  });
+  }, { signal });
   stream.on('text', onText);
   await stream.finalMessage();
 }
