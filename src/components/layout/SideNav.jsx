@@ -114,7 +114,7 @@ export default function SideNav({ items, route }) {
   return (
     <nav className={`nav ${collapsed ? 'collapsed' : ''}`}>
       <a className="brand" href="#/" title="לשולחן העבודה">
-        <span className="logo">M</span>
+        <img className="logo" src="/favicon.svg" alt="" width="36" height="36" />
         <span className="name">MoniMentor</span>
       </a>
       {collapsed && (

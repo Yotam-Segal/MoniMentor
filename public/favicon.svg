@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64">
+      <stop offset="0" stop-color="#5b8cff"/>
+      <stop offset="1" stop-color="#7ee0c3"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <!-- An M-shaped path whose right peak is the AI sparkle -->
+  <path d="M11 52L18 23L30 39L45 20L52 52" fill="none" stroke="#0b1020" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45 4C46.8 14 50 17.2 60 19C50 20.8 46.8 24 45 34C43.2 24 40 20.8 30 19C40 17.2 43.2 14 45 4Z" fill="#fff" stroke="url(#g)" stroke-width="5" paint-order="stroke"/>
+</svg>
