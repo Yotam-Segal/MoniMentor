@@ -1,5 +1,7 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
-import ProjectCard from '../../components/ProjectCard.jsx';
+import ProjectCard from '../../components/projects/ProjectCard.jsx';
+import { NewProject } from '../../components/projects/MockForms.jsx';
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState(null);
@@ -7,22 +9,19 @@ export default function ProjectsPage() {
 
   // Without a team parameter the server returns everything under the signed-in manager.
   useEffect(() => {
-    fetch('/api/projects')
-      .then((r) => {
-        if (!r.ok) throw new Error(`שגיאה ${r.status}`);
-        return r.json();
-      })
+    api('GET', '/api/projects')
       .then(setProjects)
       .catch((e) => setError(e.message));
   }, []);
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">פרויקטים</h1>
-      <p className="muted">כל הפרויקטים שקשורים אליך ואל הארגון שלך. לחץ על פרויקט כדי לראות את התכלול שלו.</p>
+      <h1 className="pagetitle">ספרינטים</h1>
+      <p className="muted">כל הספרינטים שקשורים אליך ואל הארגון שלך. לחץ על ספרינט כדי לראות את התכלול שלו.</p>
+      <NewProject />
       {error && <p className="err">⚠️ {error}</p>}
       {!projects && !error && <p className="muted">טוען…</p>}
-      {projects?.length === 0 && <p className="muted">אין פרויקטים להצגה.</p>}
+      {projects?.length === 0 && <p className="muted">אין ספרינטים להצגה.</p>}
       {projects?.length > 0 && (
         <div className="projgrid">
           {projects.map((p) => (

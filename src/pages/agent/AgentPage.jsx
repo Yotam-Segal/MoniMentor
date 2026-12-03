@@ -1,10 +1,13 @@
 import { ChatComposer, ChatMessages, MAX_PINNED, titleOf, useChat } from '../../chat/chat.jsx';
+import Soldier, { Squad } from '../../components/ui/Soldier.jsx';
+
+const SIDEBAR_CHATS = 4;
 
 const SUGGESTIONS = [
   'איזה צוות התעכב השבוע ולמה?',
   'הכן לי סיכום שבועי להנהלה',
   'עזור לי להתכונן לשיחת 1-on-1',
-  'מה זה צוואר בקבוק בספרינט ואיך מזהים אותו?',
+  'מה זה צוואר בקבוק באיטרציה ואיך מזהים אותו?',
 ];
 
 const timeLabel = (ts) =>
@@ -12,7 +15,7 @@ const timeLabel = (ts) =>
 
 // The agent page: history sidebar + the full-size conversation.
 export default function AgentPage() {
-  const { chats, activeId, messages, busy, send, runDigest, newChat, openChat, togglePin, deleteChat } = useChat();
+  const { chats, activeId, messages, busy, send, newChat, openChat, togglePin, deleteChat } = useChat();
   const started = messages.length > 0;
   const pinnedCount = chats.filter((c) => c.pinned).length;
   // Pinned chats come first; each group keeps its newest-first order.
@@ -24,16 +27,22 @@ export default function AgentPage() {
         <button className="newchat" onClick={newChat} disabled={busy}>
           ＋ שיחה חדשה
         </button>
+        <div className="histtitle">סוכנים</div>
+        <a className="toollink" href="#/idea"><Soldier as="idea" size={34} />צור רעיון</a>
+        <a className="toollink" href="#/jira-agent"><Soldier as="jira" size={34} />סוכן Jira</a>
+        <a className="toollink" href="#/outlook-agent"><Soldier as="outlook" size={34} />סוכן Outlook</a>
         <div className="histtitle">מסמכי תכנון</div>
-        <a className="toollink" href="#/daily">📋 מסמך דיילי</a>
-        <a className="toollink" href="#/weekly">🗓️ תכנון שבועי</a>
+        <a className="toollink" href="#/schedules"><Soldier as="schedules" size={34} />משימות מתוזמנות</a>
+        <a className="toollink" href="#/daily"><Soldier as="daily" size={34} />מסמך דיילי</a>
+        <a className="toollink" href="#/weekly"><Soldier as="weekly" size={34} />תכנון שבועי</a>
+        <a className="toollink" href="#/digest"><Soldier as="digest" size={34} />סיכום להנהלה</a>
         <div className="histtitle">היסטוריית שיחות</div>
         {chats.length === 0 && <p className="muted small">עוד אין שיחות. התחל לשאול משהו.</p>}
         <ul>
-          {orderedChats.map((c) => (
+          {orderedChats.slice(0, SIDEBAR_CHATS).map((c) => (
             <li key={c.id} className={`${c.id === activeId ? 'active' : ''} ${c.pinned ? 'pinned' : ''}`}>
               <button className="histitem" onClick={() => openChat(c.id)} disabled={busy && c.id !== activeId}>
-                <span className="t">{c.title}</span>
+                <span className="t">{c.name ?? c.title}</span>
                 <small>{timeLabel(c.updatedAt)}</small>
               </button>
               <button
@@ -52,11 +61,17 @@ export default function AgentPage() {
             </li>
           ))}
         </ul>
+        {chats.length > 0 && (
+          <a className="toollink" href="#/chats">
+            כל השיחות ({chats.length}) ←
+          </a>
+        )}
       </aside>
 
       <div className={`app ${started ? 'chatting' : ''}`}>
         {!started && (
           <section className="hero">
+            <Squad size={58} />
             <h1>
               מה קורה בצוותים שלך <em>השבוע?</em>
             </h1>
@@ -65,18 +80,42 @@ export default function AgentPage() {
               מעקב צוותים והכנה לשיחות 1-on-1.
             </p>
             <div className="tools">
+              <a className="tool" href="#/idea">
+                <Soldier as="idea" size={48} />
+                <b>צור רעיון</b>
+                <small>מרעיון לתוכנית עבודה</small>
+              </a>
+              <a className="tool" href="#/schedules">
+                <Soldier as="schedules" size={48} />
+                <b>משימות מתוזמנות</b>
+                <small>מסמכים שמופקים לבד</small>
+              </a>
+              <a className="tool" href="#/outlook-agent">
+                <Soldier as="outlook" size={48} />
+                <b>סוכן Outlook</b>
+                <small>יומן, מיילים וטיוטות</small>
+              </a>
+              <a className="tool" href="#/jira-agent">
+                <Soldier as="jira" size={48} />
+                <b>סוכן Jira</b>
+                <small>פתיחה ועריכה של משימות</small>
+              </a>
               <a className="tool" href="#/daily">
-                <b>📋 מסמך דיילי</b>
+                <Soldier as="daily" size={48} />
+                <b>מסמך דיילי</b>
                 <small>מה בתעדוף היום</small>
               </a>
               <a className="tool" href="#/weekly">
-                <b>🗓️ תכנון שבועי</b>
+                <Soldier as="weekly" size={48} />
+                <b>תכנון שבועי</b>
                 <small>התוכנית לשבוע הקרוב</small>
               </a>
+              <a className="tool" href="#/digest">
+                <Soldier as="digest" size={48} />
+                <b>סיכום להנהלה</b>
+                <small>השבוע בשפה עסקית</small>
+              </a>
             </div>
-            <button className="cta" onClick={runDigest}>
-              📊 הפק סיכום שבועי להנהלה
-            </button>
             <div className="chips">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => send(s)}>

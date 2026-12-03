@@ -1,7 +1,8 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
-import Avatar from '../../components/Avatar.jsx';
-import OrgEditor from '../../components/OrgEditor.jsx';
-import ProjectCard from '../../components/ProjectCard.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
+import OrgEditor from '../../components/people/OrgEditor.jsx';
+import ProjectCard from '../../components/projects/ProjectCard.jsx';
 
 // In edit mode (onPick set) clicking a node selects it instead of opening the person page.
 function Node({ node, onPick, selectedId }) {
@@ -47,8 +48,7 @@ export default function OrgPage() {
   const [teamId, setTeamId] = useState(''); // '' = full org
 
   useEffect(() => {
-    fetch('/api/org')
-      .then((r) => r.json())
+    api('GET', '/api/org')
       .then(setTree)
       .catch((e) => setError(e.message));
   }, []);
@@ -58,8 +58,7 @@ export default function OrgPage() {
   const [pool, setPool] = useState([]);
   useEffect(() => {
     if (!editing) return;
-    fetch('/api/org/pool')
-      .then((r) => r.json())
+    api('GET', '/api/org/pool')
       .then(setPool)
       .catch((e) => setError(e.message));
   }, [editing]);
@@ -68,8 +67,7 @@ export default function OrgPage() {
   useEffect(() => {
     setProjects([]);
     if (!teamId) return;
-    fetch(`/api/projects?team=${teamId}`)
-      .then((r) => r.json())
+    api('GET', `/api/projects?team=${teamId}`)
       .then(setProjects)
       .catch(() => setProjects([]));
   }, [teamId, tree]); // tree: membership may have changed in edit mode
@@ -80,7 +78,7 @@ export default function OrgPage() {
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">המבנה הארגוני</h1>
+      <h1 className="pagetitle">מבנה ארגוני</h1>
       {editing && <p className="muted">{'מצב עריכה: לחץ על אדם בעץ כדי לבחור אותו. השינויים נשמרים מיד.'}</p>}
       {tree && (
         <div className="orgfilter">
@@ -131,7 +129,7 @@ export default function OrgPage() {
       )}
       {focused && projects.length > 0 && (
         <div className="projects">
-          <h2>🚀 פרויקטים וחזיתות עבודה של הצוות</h2>
+          <h2>🚀 ספרינטים וחזיתות עבודה של הצוות</h2>
           <div className="projgrid">
             {projects.map((p) => (
               <ProjectCard key={p.id} project={p} />

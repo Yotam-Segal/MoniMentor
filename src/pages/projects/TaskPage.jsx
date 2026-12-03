@@ -1,7 +1,10 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
-import Avatar from '../../components/Avatar.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
 import { STATUS_HE } from '../../charts/charts.jsx';
-import { TaskLink } from '../../components/TaskLink.jsx';
+import { TaskLink } from '../../components/projects/TaskLink.jsx';
+import { ManageTask } from '../../components/projects/TaskForms.jsx';
+import { ManageMockTask } from '../../components/projects/MockForms.jsx';
 
 const TYPE_HE = { Story: 'סיפור משתמש', Task: 'משימה', Bug: 'באג' };
 const fmt = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
@@ -10,17 +13,13 @@ const statusClass = (s) => `status ${s.replace(' ', '')}`;
 export default function TaskPage({ id }) {
   const [t, setT] = useState(null);
   const [error, setError] = useState('');
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    fetch(`/api/task/${id}`)
-      .then(async (r) => {
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || `שגיאה ${r.status}`);
-        return d;
-      })
+    api('GET', `/api/task/${id}`)
       .then(setT)
       .catch((e) => setError(e.message));
-  }, [id]);
+  }, [id, version]);
 
   if (error) return <section className="wide"><p className="err">⚠️ {error}</p></section>;
   if (!t) return <section className="wide"><p className="muted">טוען…</p></section>;
@@ -39,12 +38,21 @@ export default function TaskPage({ id }) {
         <span className={statusClass(t.status)}>{STATUS_HE[t.status]}</span>
       </header>
 
+      <ManageTask taskKey={t.key} onDone={() => setVersion((v) => v + 1)} />
+      <ManageMockTask
+        taskKey={t.key}
+        onSaved={() => setVersion((v) => v + 1)}
+        onDeleted={() => {
+          window.location.hash = t.project ? `#/project/${t.project.id}` : '#/projects';
+        }}
+      />
+
       {t.status === 'Blocked' && <p className="healthtext at_risk">⛔ {t.note ?? 'המשימה חסומה'}</p>}
       {t.overdue && <p className="healthtext at_risk">⏰ המשימה באיחור (יעד {fmt(t.due)})</p>}
 
       <div className="grid2">
         <Card title="📄 תיאור">
-          <p>{t.description ?? 'אין תיאור למשימה.'}</p>
+          <p style={{ whiteSpace: 'pre-line' }}>{t.description || 'אין תיאור למשימה.'}</p>
           {t.note && t.status !== 'Blocked' && <p className="muted">הערה: {t.note}</p>}
         </Card>
         <Card title="ℹ️ פרטים">
@@ -55,9 +63,9 @@ export default function TaskPage({ id }) {
                 <Avatar person={t.assignee} size={28} /> {t.assignee.fullName}
               </a>
             </dd>
-            <dt>פרויקט</dt>
-            <dd>{t.project ? <a href={`#/project/${t.project.id}`}>{t.project.name}</a> : 'ללא פרויקט'}</dd>
             <dt>ספרינט</dt>
+            <dd>{t.project ? <a href={`#/project/${t.project.id}`}>{t.project.name}</a> : 'ללא ספרינט'}</dd>
+            <dt>איטרציה</dt>
             <dd>{t.sprint.name}{t.sprint.start && <small className="muted"> ({fmt(t.sprint.start)} – {fmt(t.sprint.end)})</small>}</dd>
             <dt>נקודות</dt>
             <dd>{t.points}</dd>
@@ -116,7 +124,7 @@ export default function TaskPage({ id }) {
       )}
 
       {t.related.length > 0 && (
-        <Card title="🔗 משימות נוספות בפרויקט">
+        <Card title="🔗 משימות נוספות בספרינט">
           <table>
             <tbody>
               {t.related.map((r) => (

@@ -1,12 +1,14 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
-import Markdown from '../../components/Markdown.jsx';
+import Markdown from '../../components/ui/Markdown.jsx';
 import DailyViz from '../../charts/DailyViz.jsx';
-import Loader from '../../components/Loader.jsx';
+import Loader from '../../components/ui/Loader.jsx';
+import Soldier from '../../components/ui/Soldier.jsx';
 
 const STEPS = [
   'אוסף משימות מ-Jira…',
   'בודק קומיטים ופגישות להיום…',
-  'מחשב קצב מול יעדי הפרויקטים…',
+  'מחשב קצב מול יעדי הספרינטים…',
   'מתעדף משימות…',
   'מנסח את מסמך הדיילי…',
 ];
@@ -20,8 +22,7 @@ export default function DailyPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    fetch('/api/daily/teams')
-      .then((r) => r.json())
+    api('GET', '/api/daily/teams')
       .then((t) => {
         setTeams(t);
         if (t.length) setTeamId(t[0].id);
@@ -56,11 +57,7 @@ export default function DailyPage() {
     if (!teamId) return;
     let stale = false;
     setStats(null);
-    fetch(`/api/daily/${teamId}/stats`)
-      .then(async (r) => {
-        if (!r.ok) throw new Error(`שגיאה ${r.status}`);
-        return r.json();
-      })
+    api('GET', `/api/daily/${teamId}/stats`)
       .then((s) => !stale && setStats(s))
       .catch((e) => !stale && setError(e.message));
     return () => {
@@ -86,9 +83,9 @@ export default function DailyPage() {
 
   return (
     <section className="wide daily">
-      <a className="back" href="#/agent">← חזרה לסוכן</a>
-      <h1 className="pagetitle">📋 מסמך דיילי</h1>
-      <p className="muted">סיכום בוקר לפגישת הדיילי: מה בתעדוף עכשיו ומה צריך לקדם כדי לעמוד ביעדי הפרויקטים.</p>
+      <a className="back" href="#/agent">← חזרה לסוכנים</a>
+      <h1 className="pagetitle withsoldier"><Soldier as="daily" size={56} />מסמך דיילי</h1>
+      <p className="muted">סיכום בוקר לפגישת הדיילי: מה בתעדוף עכשיו ומה צריך לקדם כדי לעמוד ביעדי הספרינטים.</p>
 
       <div className="orgfilter">
         <label htmlFor="dteam">צוות:</label>
@@ -113,7 +110,7 @@ export default function DailyPage() {
       {stats && <DailyViz key={teamId} stats={stats} />}
 
       <h2 className="docheading">📝 מסמך הדיילי</h2>
-      {busy && <Loader steps={STEPS} />}
+      {busy && <Loader as="daily" steps={STEPS} />}
       {error && <p className="err">⚠️ {error}</p>}
       {doc && (
         <article className="card dailydoc">

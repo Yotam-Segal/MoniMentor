@@ -1,7 +1,12 @@
+import { api } from '../../lib/api.js';
 import { useEffect, useState } from 'react';
-import Avatar from '../../components/Avatar.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
 import { STATUS_HE } from '../../charts/charts.jsx';
-import { TaskLink, linkTasks } from '../../components/TaskLink.jsx';
+import { TaskLink, linkTasks } from '../../components/projects/TaskLink.jsx';
+import NoCalendar from '../../components/people/NoCalendar.jsx';
+import AddMeeting from '../../components/people/AddMeeting.jsx';
+import EditMeeting from '../../components/people/EditMeeting.jsx';
+import { calendarQuery, readCalendarPref } from '../../lib/calendarPref.js';
 
 const HPP_KEY = 'mm.hoursPerPoint';
 const PX_PER_MIN = 1.1;
@@ -50,22 +55,23 @@ export default function SchedulePage({ id }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [hpp, setHpp] = useState(readHoursPerPoint);
+  const [version, setVersion] = useState(0);
+  const [editing, setEditing] = useState(null);
+
+  useEffect(() => setEditing(null), [id]);
 
   useEffect(() => {
     let stale = false;
     setError('');
-    fetch(`/api/person/${id}/schedule${week ? `?week=${week}` : ''}`)
-      .then(async (r) => {
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || `שגיאה ${r.status}`);
-        return d;
-      })
+    const query = new URLSearchParams(calendarQuery(id, readCalendarPref()));
+    if (week) query.set('week', week);
+    api('GET', `/api/person/${id}/schedule?${query}`)
       .then((d) => !stale && setData(d))
       .catch((e) => !stale && setError(e.message));
     return () => {
       stale = true;
     };
-  }, [id, week]);
+  }, [id, week, version]);
 
   function changeHpp(value) {
     const n = Math.min(40, Math.max(0.5, Number(value) || 0.5));
@@ -80,14 +86,34 @@ export default function SchedulePage({ id }) {
   if (error) return <section className="wide"><p className="err">⚠️ {error}</p></section>;
   if (!data) return <section className="wide"><p className="muted">טוען…</p></section>;
 
-  const { person, workday, days, capacity: cap } = data;
+  const { person, workday, days, capacity: cap, access } = data;
+  if (access.status !== 'ok') {
+    return (
+      <section className="wide person">
+        <a className="back" href={id === 'me' ? '#/' : `#/person/${person.id}`}>← חזרה לדף של {person.fullName}</a>
+        <h1 className="pagetitle">לוח זמנים וקיבולת – {person.fullName}</h1>
+        <div className="card">
+          <NoCalendar person={person} access={access} onChange={() => setVersion((v) => v + 1)} />
+        </div>
+      </section>
+    );
+  }
+  const newMeeting = () => ({
+    title: '',
+    date: days.some((d) => d.date === data.today) ? data.today : data.week.from,
+    start: '10:00',
+    end: '11:00',
+    people: [person.id],
+    attendees: [{ id: person.id, fullName: person.fullName }],
+  });
   const start = toMin(workday.start);
   const height = (toMin(workday.end) - start) * PX_PER_MIN;
   const hourMarks = [];
   for (let m = Math.ceil(start / 60) * 60; m <= toMin(workday.end); m += 60) hourMarks.push(m);
 
-  const needed = cap.openPoints * hpp;
-  const ratio = cap.freeHours ? needed / cap.freeHours : needed ? Infinity : 0;
+  // No capacity when showing the real calendar next to mock tasks.
+  const needed = cap ? cap.openPoints * hpp : 0;
+  const ratio = cap?.freeHours ? needed / cap.freeHours : needed ? Infinity : 0;
   let cumulative = 0;
 
   return (
@@ -114,11 +140,34 @@ export default function SchedulePage({ id }) {
         {week && <button type="button" onClick={() => setWeek('')}>השבוע</button>}
       </div>
 
+      {id === 'me' && <AddMeeting onSynced={() => setVersion((v) => v + 1)} />}
+
+      {data.editable && !editing && (
+        <div className="orgfilter">
+          <button type="button" onClick={() => setEditing(newMeeting())}>➕ פגישת דמה חדשה</button>
+          <span className="muted small">לחצו על פגישה כדי לערוך או למחוק אותה.</span>
+        </div>
+      )}
+      {data.editable && editing && (
+        <EditMeeting
+          key={editing.id ?? 'new'}
+          meeting={editing}
+          invitees={data.invitees}
+          onClose={() => setEditing(null)}
+          onSaved={(day) => {
+            setEditing(null);
+            // Follow a meeting that moved to another week.
+            if (day && (day < data.week.from || day > data.week.to)) setWeek(day);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
+
       <div className="stats">
         <Stat value={h(data.weekFree)} label="שעות פנויות בשבוע" />
         <Stat value={h(data.weekBusy)} label="שעות בפגישות" />
-        <Stat value={h(cap.freeHours)} label={`פנוי עד סוף ${cap.sprint}`} />
-        <Stat value={h(needed)} label={`נדרש ל-${cap.openPoints} נק׳ פתוחות`} />
+        {cap && <Stat value={h(cap.freeHours)} label={`פנוי עד סוף ${cap.sprint}`} />}
+        {cap && <Stat value={h(needed)} label={`נדרש ל-${cap.openPoints} נק׳ פתוחות`} />}
       </div>
 
       <div className="card calwrap">
@@ -145,8 +194,19 @@ export default function SchedulePage({ id }) {
                 {layout(d.events).map((e) => (
                   <div
                     key={e.id}
-                    className={`calevent ${e.type}`}
-                    title={`${e.start}–${e.end} · ${e.title}${e.with.length ? ` · עם ${e.with.join(', ')}` : ''}`}
+                    className={`calevent ${e.type} ${data.editable ? 'editable' : ''}`}
+                    title={`${e.start}–${e.end} · ${e.title}${e.with.length ? ` · עם ${e.with.join(', ')}` : ''}${e.description ? `\n${e.description}` : ''}`}
+                    {...(data.editable && {
+                      role: 'button',
+                      tabIndex: 0,
+                      // Task links inside the title keep working.
+                      onClick: (ev) => !ev.target.closest('a') && setEditing(e),
+                      onKeyDown: (ev) => {
+                        if (ev.target !== ev.currentTarget || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+                        ev.preventDefault();
+                        setEditing(e);
+                      },
+                    })}
                     style={{
                       top: (Math.max(toMin(e.start), start) - start) * PX_PER_MIN,
                       height: Math.max(16, (Math.min(toMin(e.end), toMin(workday.end)) - Math.max(toMin(e.start), start)) * PX_PER_MIN - 2),
@@ -168,7 +228,7 @@ export default function SchedulePage({ id }) {
         </div>
       </div>
 
-      <div className="card">
+      {cap && <div className="card">
         <div className="progresshead">
           <h2>⚖️ תכולה מול זמן פנוי (עד {date(cap.until, { day: 'numeric', month: 'numeric' })}, {cap.workdays} ימי עבודה)</h2>
           <label className="hpp">
@@ -186,7 +246,7 @@ export default function SchedulePage({ id }) {
           <span className={loadClass(ratio)} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
         </div>
         {cap.tasks.length === 0 ? (
-          <p className="muted">אין משימות פתוחות בספרינט.</p>
+          <p className="muted">אין משימות פתוחות באיטרציה.</p>
         ) : (
           <table>
             <thead>
@@ -201,7 +261,7 @@ export default function SchedulePage({ id }) {
                     <td><TaskLink id={t.key} /></td>
                     <td>{t.title}</td>
                     <td><span className={`status ${t.status.replace(' ', '')}`}>{STATUS_HE[t.status]}</span></td>
-                    <td>{t.due ? date(t.due, { day: 'numeric', month: 'numeric' }) : 'סוף ספרינט'}</td>
+                    <td>{t.due ? date(t.due, { day: 'numeric', month: 'numeric' }) : 'סוף איטרציה'}</td>
                     <td>{h(t.points * hpp)}</td>
                     <td>{h(cumulative)} / {h(t.freeUntilDue)}</td>
                     <td>
@@ -216,17 +276,25 @@ export default function SchedulePage({ id }) {
         <p className="muted small">
           ההערכה היא לפי נקודות הסיפור כפול השעות לנקודה, בלי להפחית עבודה שכבר נעשתה. המשימות מסודרות לפי יעד.
         </p>
-      </div>
+      </div>}
 
       {data.team.length > 0 && (
         <div className="card">
           <h2>👥 קיבולת הצוות</h2>
           <table>
             <thead>
-              <tr><th>שם</th><th>פנוי בשבוע המוצג</th><th>פנוי עד סוף הספרינט</th><th>נדרש</th><th></th></tr>
+              <tr><th>שם</th><th>פנוי בשבוע המוצג</th><th>פנוי עד סוף האיטרציה</th><th>נדרש</th><th></th></tr>
             </thead>
             <tbody>
               {data.team.map((m) => {
+                if (m.noAccess) {
+                  return (
+                    <tr key={m.id}>
+                      <td><a href={`#/schedule/${m.id}`}>{m.fullName}</a></td>
+                      <td colSpan={4} className="muted">אין גישה ליומן</td>
+                    </tr>
+                  );
+                }
                 const r = m.sprintFree ? (m.openPoints * hpp) / m.sprintFree : 0;
                 return (
                   <tr key={m.id}>

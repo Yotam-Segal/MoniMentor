@@ -1,8 +1,8 @@
-import { orgMembers, jira, git, teamContext, REPORT_DATE } from '../data.js';
-import { complete } from '../llm.js';
+import { orgMembers, jira, git, teamContext, REPORT_DATE, weekStartDate } from '../core/data.js';
+import { worldContext } from '../worlds/worlds.js';
+import { complete } from '../core/llm.js';
 
-const WEEK_START = '2026-11-06';
-const inWeek = (d) => d >= WEEK_START && d <= REPORT_DATE;
+const inWeek = (d) => d >= weekStartDate() && d <= REPORT_DATE;
 
 // Deterministic facts first – the LLM only narrates them, it does not compute them.
 export function computeStats() {
@@ -28,7 +28,7 @@ export function computeStats() {
   });
 
   return {
-    week: { from: WEEK_START, to: REPORT_DATE },
+    week: { from: weekStartDate(), to: REPORT_DATE },
     sprint: active.name,
     sprintTotalPoints: totalPoints,
     pointsByStatus: byStatus,
@@ -52,7 +52,7 @@ export async function generateDigest() {
   const stats = computeStats();
   const markdown = await complete({
     system: SYSTEM,
-    prompt: `סטטיסטיקות:\n${JSON.stringify(stats, null, 2)}${teamContext()}\n\nהפק את הסיכום השבועי.`,
+    prompt: `סטטיסטיקות:\n${JSON.stringify(stats, null, 2)}${teamContext()}${worldContext()}\n\nהפק את הסיכום השבועי.`,
     maxTokens: 2000,
   });
   return { stats, markdown, generatedAt: new Date().toISOString() };

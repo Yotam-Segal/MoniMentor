@@ -3,20 +3,20 @@
   "sprints": [
     {
       "name": "Sprint 14",
-      "start": "2026-10-26",
-      "end": "2026-11-08",
+      "start": "2026-11-16",
+      "end": "2026-11-29",
       "state": "completed"
     },
     {
       "name": "Sprint 15",
-      "start": "2026-11-09",
-      "end": "2026-11-22",
+      "start": "2026-11-30",
+      "end": "2026-12-13",
       "state": "active"
     },
     {
-      "name": "Sprint 17 – דצמבר",
-      "start": "2026-12-07",
-      "end": "2026-12-20",
+      "name": "Sprint 17 – ינואר",
+      "start": "2026-12-28",
+      "end": "2027-01-10",
       "state": "planned"
     }
   ],
@@ -29,8 +29,8 @@
       "status": "Done",
       "points": 5,
       "sprint": "Sprint 14",
-      "created": "2026-10-20",
-      "resolved": "2026-10-30",
+      "created": "2026-11-10",
+      "resolved": "2026-11-20",
       "project": "dash",
       "description": "בניית endpoint להתחברות והנפקת JWT, כולל תוקף טוקן וטיפול בשגיאות."
     },
@@ -42,9 +42,9 @@
       "status": "Done",
       "points": 3,
       "sprint": "Sprint 14",
-      "created": "2026-10-20",
-      "resolved": "2026-11-04",
-      "note": "התעכב כי ה-API של MM-101 לא היה מוכן עד 30/10",
+      "created": "2026-11-10",
+      "resolved": "2026-11-25",
+      "note": "התעכב כי ה-API של MM-101 לא היה מוכן עד 20/11",
       "project": "dash",
       "description": "מסך התחברות עם ולידציה והצגת שגיאות, מחובר ל-API האימות."
     },
@@ -56,8 +56,8 @@
       "status": "Done",
       "points": 3,
       "sprint": "Sprint 14",
-      "created": "2026-10-20",
-      "resolved": "2026-10-28",
+      "created": "2026-11-10",
+      "resolved": "2026-11-18",
       "project": "rag",
       "description": "הגדרת טבלאות למשתמשים ולמשימות והקשרים ביניהן."
     },
@@ -69,8 +69,8 @@
       "status": "Done",
       "points": 5,
       "sprint": "Sprint 14",
-      "created": "2026-10-21",
-      "resolved": "2026-10-29",
+      "created": "2026-11-11",
+      "resolved": "2026-11-19",
       "project": "infra",
       "description": "Pipeline שמריץ בנייה ובדיקות בכל push."
     },
@@ -82,8 +82,8 @@
       "status": "Done",
       "points": 3,
       "sprint": "Sprint 14",
-      "created": "2026-10-27",
-      "resolved": "2026-11-06",
+      "created": "2026-11-17",
+      "resolved": "2026-11-27",
       "project": "dash",
       "description": "כיסוי אוטומטי להתחברות תקינה, סיסמה שגויה וטוקן שפג תוקף."
     },
@@ -95,8 +95,8 @@
       "status": "Done",
       "points": 5,
       "sprint": "Sprint 14",
-      "created": "2026-10-26",
-      "resolved": "2026-11-05",
+      "created": "2026-11-16",
+      "resolved": "2026-11-26",
       "project": "infra",
       "description": "הוצאת סודות מהקוד וניהול מוצפן של מפתחות הפיתוח."
     },
@@ -108,8 +108,8 @@
       "status": "Done",
       "points": 5,
       "sprint": "Sprint 14",
-      "created": "2026-10-22",
-      "resolved": "2026-11-02",
+      "created": "2026-11-12",
+      "resolved": "2026-11-23",
       "project": "mvp",
       "description": "מסמך תכנון לחמשת הסוכנים, האחריות של כל אחד והזרימה ביניהם."
     },
@@ -121,8 +121,8 @@
       "status": "Done",
       "points": 5,
       "sprint": "Sprint 14",
-      "created": "2026-10-26",
-      "resolved": "2026-11-08",
+      "created": "2026-11-16",
+      "resolved": "2026-11-29",
       "project": "dash",
       "description": "שלד הדשבורד הראשי, תפריט וניווט בין המסכים."
     },
@@ -134,10 +134,10 @@
       "status": "Done",
       "points": 2,
       "sprint": "Sprint 14",
-      "created": "2026-11-04",
-      "resolved": "2026-11-08",
+      "created": "2026-11-25",
+      "resolved": "2026-11-29",
       "project": "dash",
-      "description": "מעבר רגרסיה על מסך ההתחברות לפני סגירת הספרינט."
+      "description": "מעבר רגרסיה על מסך ההתחברות לפני סגירת האיטרציה."
     },
     {
       "key": "MM-110",
@@ -147,9 +147,9 @@
       "status": "Done",
       "points": 5,
       "sprint": "Sprint 14",
-      "created": "2026-10-27",
-      "resolved": "2026-11-09",
-      "note": "נסגר יום אחרי סוף הספרינט",
+      "created": "2026-11-17",
+      "resolved": "2026-11-30",
+      "note": "נסגר יום אחרי סוף האיטרציה",
       "project": "mvp",
       "description": "סקריפט שמייצא כרטיסים מ-Jira למסד הנתונים המקומי."
     },
@@ -161,8 +161,8 @@
       "status": "In Progress",
       "points": 8,
       "sprint": "Sprint 15",
-      "created": "2026-11-03",
-      "due": "2026-11-16",
+      "created": "2026-11-24",
+      "due": "2026-12-07",
       "project": "mvp",
       "description": "הסוכן קורא Git diffs, מפצל לקבצים ומחלץ את המשמעות העסקית של השינוי."
     },
@@ -174,8 +174,8 @@
       "status": "In Review",
       "points": 5,
       "sprint": "Sprint 15",
-      "created": "2026-11-03",
-      "due": "2026-11-11",
+      "created": "2026-11-24",
+      "due": "2026-12-02",
       "project": "mvp",
       "description": "שליפת קומיטים ו-PRs מה-Git ושמירתם לשימוש הסוכנים."
     },
@@ -187,7 +187,7 @@
       "status": "In Progress",
       "points": 5,
       "sprint": "Sprint 15",
-      "created": "2026-11-05",
+      "created": "2026-11-26",
       "project": "dash",
       "description": "חלון צ׳אט בדשבורד שמציג את התשובה תוך כדי יצירתה."
     },
@@ -199,9 +199,9 @@
       "status": "Blocked",
       "points": 5,
       "sprint": "Sprint 15",
-      "created": "2026-11-05",
+      "created": "2026-11-26",
       "note": "חסום – ממתין לפורמט הפלט של סוכן הסיכומים",
-      "due": "2026-11-15",
+      "due": "2026-12-06",
       "project": "dash",
       "description": "מסך שמציג את הסיכום השבועי להנהלה בצורה מעוצבת."
     },
@@ -213,7 +213,7 @@
       "status": "To Do",
       "points": 5,
       "sprint": "Sprint 15",
-      "created": "2026-11-09",
+      "created": "2026-11-30",
       "project": "dash",
       "description": "בדיקות מקצה לקצה: שליחת הודעה, סטרימינג וטיפול בשגיאות."
     },
@@ -225,7 +225,7 @@
       "status": "To Do",
       "points": 3,
       "sprint": "Sprint 15",
-      "created": "2026-11-09",
+      "created": "2026-11-30",
       "project": "infra",
       "description": "בדיקת ביצועי ה-API בעומס מקבילי והגדרת ספים."
     },
@@ -237,7 +237,7 @@
       "status": "In Progress",
       "points": 8,
       "sprint": "Sprint 15",
-      "created": "2026-11-03",
+      "created": "2026-11-24",
       "project": "infra",
       "description": "מניפסטים והגדרות לסביבת staging ב-Kubernetes."
     },
@@ -249,7 +249,7 @@
       "status": "To Do",
       "points": 2,
       "sprint": "Sprint 15",
-      "created": "2026-11-10",
+      "created": "2026-12-01",
       "project": "infra",
       "description": "הרצת npm audit, הערכת הפגיעויות ועדכון התלויות."
     },
@@ -261,9 +261,9 @@
       "status": "To Do",
       "points": 8,
       "sprint": "Sprint 15",
-      "created": "2026-11-03",
+      "created": "2026-11-24",
       "project": "mvp",
-      "description": "הסוכן מזהה כרטיסים תקועים, עומסים וצווארי בקבוק בספרינט."
+      "description": "הסוכן מזהה כרטיסים תקועים, עומסים וצווארי בקבוק באיטרציה."
     },
     {
       "key": "MM-120",
@@ -273,7 +273,7 @@
       "status": "In Progress",
       "points": 2,
       "sprint": "Sprint 15",
-      "created": "2026-11-10",
+      "created": "2026-12-01",
       "project": "mvp",
       "description": "חלק מהכרטיסים מיוצאים פעמיים בהרצה חוזרת של הייצוא."
     },
@@ -285,7 +285,7 @@
       "status": "In Progress",
       "points": 3,
       "sprint": "Sprint 15",
-      "created": "2026-11-09",
+      "created": "2026-11-30",
       "project": "dash",
       "description": "מעבר ידני על כל מסכי הדשבורד ותיעוד תקלות."
     },
@@ -297,7 +297,7 @@
       "status": "In Progress",
       "points": 5,
       "sprint": "Sprint 15",
-      "created": "2026-11-04",
+      "created": "2026-11-25",
       "project": "rag",
       "description": "Pipeline שמייצר Embeddings למסמכים ולדוחות לצורך חיפוש סמנטי."
     },
@@ -309,8 +309,8 @@
       "status": "Done",
       "points": 3,
       "sprint": "Sprint 14",
-      "created": "2026-10-27",
-      "resolved": "2026-11-05",
+      "created": "2026-11-17",
+      "resolved": "2026-11-26",
       "project": "rag",
       "description": "השוואת Chroma מול FAISS והמלצה לסביבה מבודדת."
     },
@@ -322,7 +322,7 @@
       "status": "In Progress",
       "points": 5,
       "sprint": "Sprint 15",
-      "created": "2026-11-04",
+      "created": "2026-11-25",
       "project": "rag",
       "description": "API שמחזיר סיכומים קודמים לפי צוות ותאריך."
     },
@@ -334,9 +334,9 @@
       "status": "Blocked",
       "points": 3,
       "sprint": "Sprint 15",
-      "created": "2026-11-04",
+      "created": "2026-11-25",
       "note": "חסום – ממתין להרשאות מ-IT",
-      "due": "2026-11-10",
+      "due": "2026-12-01",
       "project": "infra",
       "description": "גיבוי יומי אוטומטי של מסד הנתונים ובדיקת שחזור."
     },
@@ -348,7 +348,7 @@
       "status": "To Do",
       "points": 5,
       "sprint": "Sprint 15",
-      "created": "2026-11-05",
+      "created": "2026-11-26",
       "project": "infra",
       "description": "ניטור שירותי staging והגדרת התראות על תקלות."
     },
@@ -360,7 +360,7 @@
       "status": "In Review",
       "points": 3,
       "sprint": "Sprint 15",
-      "created": "2026-11-05",
+      "created": "2026-11-26",
       "project": "infra",
       "description": "הגבלת הגישה לשרתים לפי רשתות והרשאות מאושרות."
     },
@@ -372,8 +372,8 @@
       "status": "In Progress",
       "points": 3,
       "sprint": "Sprint 15",
-      "created": "2026-11-05",
-      "due": "2026-11-16",
+      "created": "2026-11-26",
+      "due": "2026-12-07",
       "description": "עדכון תוכנית הרבעון והצגתה להנהלה."
     },
     {
@@ -384,7 +384,7 @@
       "status": "In Progress",
       "points": 2,
       "sprint": "Sprint 15",
-      "created": "2026-11-03",
+      "created": "2026-11-24",
       "description": "פתיחת משרה, ראיונות ובחירת מועמד/ת למשרת Frontend."
     },
     {
@@ -395,7 +395,7 @@
       "status": "To Do",
       "points": 3,
       "sprint": "Sprint 15",
-      "created": "2026-11-05",
+      "created": "2026-11-26",
       "project": "infra",
       "description": "הערכת צריכת המשאבים הצפויה ברבעון הבא ותוכנית הרחבה."
     },
@@ -407,8 +407,8 @@
       "status": "In Progress",
       "points": 3,
       "sprint": "Sprint 15",
-      "created": "2026-11-05",
-      "due": "2026-11-15",
+      "created": "2026-11-26",
+      "due": "2026-12-06",
       "description": "אישור תקציב שירותי הענן מול מחלקת הכספים."
     },
     {
@@ -419,8 +419,8 @@
       "status": "To Do",
       "points": 5,
       "sprint": "Sprint 15",
-      "created": "2026-11-06",
-      "due": "2026-11-19",
+      "created": "2026-11-27",
+      "due": "2026-12-10",
       "description": "החלטה אם להריץ מודל מקומי (Ollama) או להשתמש בענן בסביבה המבודדת."
     },
     {
@@ -431,8 +431,8 @@
       "status": "To Do",
       "points": 3,
       "sprint": "Sprint 15",
-      "created": "2026-11-06",
-      "due": "2026-11-26",
+      "created": "2026-11-27",
+      "due": "2026-12-17",
       "description": "הצגת מצב ה-MVP, הסיכונים ולוח הזמנים להנהלה."
     },
     {
@@ -442,8 +442,8 @@
       "type": "Task",
       "status": "To Do",
       "points": 5,
-      "sprint": "Sprint 17 – דצמבר",
-      "created": "2026-11-09",
+      "sprint": "Sprint 17 – ינואר",
+      "created": "2026-11-30",
       "project": "release",
       "description": "הקפאת קוד ומעבר רגרסיה מלא לפני השחרור."
     },
@@ -454,8 +454,8 @@
       "type": "Task",
       "status": "To Do",
       "points": 3,
-      "sprint": "Sprint 17 – דצמבר",
-      "created": "2026-11-09",
+      "sprint": "Sprint 17 – ינואר",
+      "created": "2026-11-30",
       "project": "release",
       "description": "כתיבת מדריך משתמש קצר והדרכה למנהלים."
     },
@@ -466,8 +466,8 @@
       "type": "Task",
       "status": "To Do",
       "points": 5,
-      "sprint": "Sprint 17 – דצמבר",
-      "created": "2026-11-10",
+      "sprint": "Sprint 17 – ינואר",
+      "created": "2026-12-01",
       "project": "release",
       "description": "פריסה לייצור, תוכנית מעבר ותוכנית חזרה לאחור."
     }

@@ -1,7 +1,8 @@
-import { team, teamLabel, jira, git, ME_ID, REPORT_DATE } from '../data.js';
-import { getEvents } from '../outlook.js';
-import { complete } from '../llm.js';
-import { projectsForTeam } from '../projects.js';
+import { team, teamLabel, jira, git, ME_ID, MODE, REPORT_DATE } from '../core/data.js';
+import { worldContext } from '../worlds/worlds.js';
+import { getEvents } from '../people/events.js';
+import { complete } from '../core/llm.js';
+import { projectsForTeam } from '../projects/projects.js';
 
 const byId = (id) => team.find((p) => p.id === id);
 const DAY_MS = 86400000;
@@ -13,7 +14,9 @@ const subtree = (id) => [id, ...reportsOf(id).flatMap((r) => subtree(r.id))];
 // Managers (below the signed-in user) that lead a team – the daily can be produced for each.
 export function dailyTeams() {
   const walk = (id) => reportsOf(id).flatMap((r) => (reportsOf(r.id).length ? [r, ...walk(r.id)] : []));
-  return walk(ME_ID).map((m) => ({ id: m.id, name: teamLabel(m), size: subtree(m.id).length - 1 }));
+  const leads = walk(ME_ID);
+  if (!leads.length) leads.push(byId(ME_ID));
+  return leads.map((m) => ({ id: m.id, name: teamLabel(m), size: subtree(m.id).length - 1 }));
 }
 
 // Work days between two dates (Sun–Thu, Israeli work week).
@@ -70,8 +73,8 @@ export function computeDaily(teamId) {
       if (t.status === 'Blocked') { score += 100; reasons.push(t.note ?? 'חסום'); }
       if (t.due && t.due < REPORT_DATE) { score += 80; reasons.push(`באיחור (יעד ${t.due})`); }
       else if (t.due && t.due <= addDays(REPORT_DATE, 7)) { score += 15; reasons.push(`יעד קרוב (${t.due})`); }
-      if (t.project && paceOf[t.project] && !paceOf[t.project].onPace) { score += 40; reasons.push('הפרויקט מפגר אחרי הקצב הנדרש'); }
-      if (proj?.health === 'at_risk') { score += 25; reasons.push('הפרויקט בסיכון'); }
+      if (t.project && paceOf[t.project] && !paceOf[t.project].onPace) { score += 40; reasons.push('הספרינט מפגר אחרי הקצב הנדרש'); }
+      if (proj?.health === 'at_risk') { score += 25; reasons.push('הספרינט בסיכון'); }
       if (t.status === 'In Review') { score += 20; reasons.push('ממתין לסקירה – אפשר לסגור מהר'); }
       if (t.status === 'In Progress') score += 10;
       return {
@@ -116,7 +119,7 @@ export function computeDaily(teamId) {
       notStarted: mine.filter((t) => t.status === 'To Do').map((t) => `${t.key} ${t.title}`),
       openPoints: mine.reduce((s, t) => s + t.points, 0),
       commitsSinceLastDaily: git.commits.filter((c) => c.author === id && c.date >= since).map((c) => `${c.hash} ${c.message}`),
-      meetingsToday: getEvents(id, REPORT_DATE, REPORT_DATE).map((e) => `${e.start} ${e.title}`),
+      meetingsToday: getEvents(id, REPORT_DATE, REPORT_DATE).map((e) => `${e.start} ${MODE === 'live' && id !== ME_ID ? 'פגישה' : e.title}`),
     };
   });
 
@@ -137,11 +140,11 @@ const SYSTEM = `אתה סוכן הכנת הדיילי (Daily Stand-up Agent) ש�
 פורמט Markdown בלבד – כותרות ## ורשימות עם "-" והדגשות **bold**. בלי טבלאות.
 מבנה המסמך, בדיוק:
 ## תמונת מצב
-(2–3 משפטים: ספרינט, ימי עבודה שנותרו, מצב הפרויקטים לפי הקצב הנדרש)
+(2–3 משפטים: איטרציה, ימי עבודה שנותרו, מצב הספרינטים לפי הקצב הנדרש)
 ## משימות בתעדוף עכשיו
 (עד 7 משימות מהרשימה "prioritized" לפי הסדר שלה: מפתח, כותרת, אחראי, ולמה היא דחופה)
-## מה צריך לקדם כדי לעמוד ביעדי הפרויקטים
-(לכל פרויקט שמפגר או בסיכון: כמה נקודות נשארו, מה הקצב הנדרש לעומת הקצב בפועל, ואילו משימות מ-"toAdvance" כדאי להתחיל השבוע)
+## מה צריך לקדם כדי לעמוד ביעדי הספרינטים
+(לכל ספרינט שמפגר או בסיכון: כמה נקודות נשארו, מה הקצב הנדרש לעומת הקצב בפועל, ואילו משימות מ-"toAdvance" כדאי להתחיל השבוע)
 ## לפי אדם
 (שורה לכל אדם: על מה עבד לאחרונה, על מה עובד עכשיו, חסמים, פגישות היום)
 ## שאלות והחלטות לדיילי
@@ -152,7 +155,7 @@ export async function generateDaily(teamId) {
   const stats = computeDaily(teamId);
   const markdown = await complete({
     system: SYSTEM,
-    prompt: `נתוני היום (JSON):\n${JSON.stringify(stats, null, 1)}\n\nהפק את מסמך הדיילי.`,
+    prompt: `נתוני היום (JSON):\n${JSON.stringify(stats, null, 1)}${worldContext(projectsForTeam(teamId).map((p) => p.id))}\n\nהפק את מסמך הדיילי.`,
     maxTokens: 2500,
   });
   return { stats, markdown, generatedAt: new Date().toISOString() };

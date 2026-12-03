@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MoniMentor</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Applied before the first paint, so a saved day mode doesn't flash the night colours.
+      try {
+        if (localStorage.getItem('mm.theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {
+        /* storage unavailable: night mode */
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
   </head>

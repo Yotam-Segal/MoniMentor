@@ -1,8 +1,9 @@
-import { team, teamLabel, jira, subtreeIds, REPORT_DATE } from '../data.js';
-import { getEvents, addDays, dayOfWeek } from '../outlook.js';
-import { daysBetween, WORKDAY } from '../schedule.js';
-import { projectsForTeam } from '../projects.js';
-import { complete } from '../llm.js';
+import { team, teamLabel, jira, subtreeIds, MODE, ME_ID, name, REPORT_DATE } from '../core/data.js';
+import { worldContext } from '../worlds/worlds.js';
+import { getEvents, addDays, dayOfWeek, hasCalendar } from '../people/events.js';
+import { daysBetween, WORKDAY } from '../people/availability.js';
+import { projectsForTeam } from '../projects/projects.js';
+import { complete } from '../core/llm.js';
 
 // Same assumption as the capacity screen's default.
 const HOURS_PER_POINT = 4;
@@ -35,15 +36,16 @@ export function computeWeekly(teamId) {
     const meetings = new Map();
     for (const id of memberIds) {
       for (const e of getEvents(id, date, date)) {
-        const key = `${e.start}|${e.end}|${e.title}`;
-        const m = meetings.get(key) ?? { start: e.start, end: e.end, title: e.title, attendees: [] };
+        const title = MODE === 'live' && id !== ME_ID ? 'פגישה' : e.title;
+        const key = `${e.start}|${e.end}|${title}`;
+        const m = meetings.get(key) ?? { start: e.start, end: e.end, title, attendees: [] };
         m.attendees.push(byId(id).fullName);
         meetings.set(key, m);
       }
     }
     return {
       date,
-      freeHours: sum(memberIds, (id) => calendars[id][i].freeHours),
+      freeHours: sum(memberIds.filter(hasCalendar), (id) => calendars[id][i].freeHours),
       meetings: [...meetings.values()].sort((a, b) => a.start.localeCompare(b.start)),
       due: open.filter((t) => t.due === date).map(brief),
     };
@@ -51,7 +53,8 @@ export function computeWeekly(teamId) {
 
   const people = memberIds.map((id) => {
     const mine = inScope.filter((t) => t.assignee === id);
-    const freeHours = sum(calendars[id], (d) => d.freeHours);
+    const noCalendar = !hasCalendar(id);
+    const freeHours = noCalendar ? 0 : sum(calendars[id], (d) => d.freeHours);
     const neededHours = sum(mine, (t) => t.points * HOURS_PER_POINT);
     return {
       id,
@@ -59,7 +62,8 @@ export function computeWeekly(teamId) {
       role: byId(id).role,
       freeHours,
       neededHours,
-      load: freeHours ? Math.round((neededHours / freeHours) * 100) : neededHours ? 999 : 0,
+      noCalendar,
+      load: noCalendar ? null : freeHours ? Math.round((neededHours / freeHours) * 100) : neededHours ? 999 : 0,
       tasks: mine.map((t) => `${t.key} ${t.title} (${t.status})`),
     };
   });
@@ -68,7 +72,13 @@ export function computeWeekly(teamId) {
     team: teamLabel(byId(teamId)),
     week: { from, to },
     asOf: REPORT_DATE,
-    assumptions: { workday: `${WORKDAY.start}-${WORKDAY.end}`, hoursPerPoint: HOURS_PER_POINT },
+    assumptions: {
+      workday: `${WORKDAY.start}-${WORKDAY.end}`,
+      hoursPerPoint: HOURS_PER_POINT,
+      ...(memberIds.some((id) => !hasCalendar(id)) && {
+        calendar: `אין גישה ליומן של: ${memberIds.filter((id) => !hasCalendar(id)).map(name).join(', ')}. הזמן הפנוי והעומס שלהם אינם ידועים (noCalendar) ולא נכללים בסכומים`,
+      }),
+    },
     sprint: { name: activeSprint.name, end: activeSprint.end },
     days,
     people,
@@ -90,9 +100,9 @@ const SYSTEM = `אתה סוכן התכנון השבועי (Weekly Planning Agent
 פורמט Markdown בלבד – כותרות ## ורשימות עם "-" והדגשות **bold**. בלי טבלאות.
 מבנה המסמך, בדיוק:
 ## תמונת השבוע
-(2–3 משפטים: תאריכים, מועד סיום הספרינט, העומס מול הזמן הפנוי)
+(2–3 משפטים: תאריכים, מועד סיום האיטרציה, העומס מול הזמן הפנוי)
 ## יעדים לשבוע
-(3–6 יעדים מדידים לפי יעדי משימות, חסמים ופרויקטים בסיכון)
+(3–6 יעדים מדידים לפי יעדי משימות, חסמים וספרינטים בסיכון)
 ## תכנון לפי יום
 (לכל יום: משימות שמגיע מועדן, פגישות מרכזיות – לא לפרט דיילי חוזר, ומה כדאי לקדם)
 ## עומס לפי אדם
@@ -105,7 +115,7 @@ export async function generateWeekly(teamId) {
   const stats = computeWeekly(teamId);
   const markdown = await complete({
     system: SYSTEM,
-    prompt: `נתוני השבוע הקרוב (JSON):\n${JSON.stringify(stats)}\n\nהפק את התוכנית השבועית.`,
+    prompt: `נתוני השבוע הקרוב (JSON):\n${JSON.stringify(stats)}${worldContext(stats.projects.map((p) => p.id))}\n\nהפק את התוכנית השבועית.`,
     maxTokens: 3500,
   });
   return { stats, markdown, generatedAt: new Date().toISOString() };

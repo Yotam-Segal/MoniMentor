@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ChatComposer, ChatMessages, titleOf, useChat } from './chat.jsx';
+import Soldier from '../components/ui/Soldier.jsx';
 
 // The agent as a floating companion on every page except its own.
 export default function ChatPopup({ hidden }) {
-  const { messages, busy, newChat, chats } = useChat();
+  const { messages, busy, newChat, chats, keepOnArrival } = useChat();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -18,7 +19,7 @@ export default function ChatPopup({ hidden }) {
   if (!open) {
     return (
       <button className={`chatfab ${busy ? 'busy' : ''}`} onClick={() => setOpen(true)} aria-label="פתח שיחה עם הסוכן" title="שאל את הסוכן">
-        💬
+        <Soldier size={64} mood={busy ? 'thinking' : 'talk'} />
       </button>
     );
   }
@@ -26,12 +27,13 @@ export default function ChatPopup({ hidden }) {
   return (
     <section className="chatpop" role="dialog" aria-label="שיחה עם הסוכן">
       <header>
+        <Soldier size={34} />
         <strong>{messages.length ? titleOf(messages) : 'MoniMentor'}</strong>
         <span className="actions">
           <button onClick={newChat} disabled={busy} title="שיחה חדשה" aria-label="שיחה חדשה">
             ＋
           </button>
-          <a href="#/agent" onClick={() => setOpen(false)} title="פתח בגדול בדף הסוכן" aria-label="פתח בגדול בדף הסוכן">
+          <a href="#/agent" onClick={() => { keepOnArrival(); setOpen(false); }} title="פתח בגדול בדף הסוכן" aria-label="פתח בגדול בדף הסוכן">
             ⤢
           </a>
           <button onClick={() => setOpen(false)} title="סגור" aria-label="סגור">
@@ -39,9 +41,12 @@ export default function ChatPopup({ hidden }) {
           </button>
         </span>
       </header>
-      {messages.length ? <ChatMessages /> : <p className="popempty">שאל אותי על הצוותים, המשימות והפרויקטים.</p>}
+      {messages.length ? <ChatMessages /> : <div className="popempty">
+          <Soldier size={120} mood="talk" />
+          <p>שאל אותי על הצוותים, המשימות והספרינטים.</p>
+        </div>}
       <ChatComposer />
-      <a className="popall" href="#/agent" onClick={() => setOpen(false)}>
+      <a className="popall" href="#/chats" onClick={() => setOpen(false)}>
         כל השיחות שלי{chats.length ? ` (${chats.length})` : ''} ←
       </a>
     </section>
