@@ -1,0 +1,4 @@
+/* The description keeps the line breaks it was written with. */
+.description {
+  white-space: pre-line;
+}

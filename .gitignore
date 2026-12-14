@@ -10,3 +10,7 @@ server/data/dashboards.local.json
 server/data/live/
 server/data/worlds/
 server/data/*.tmp
+
+# Over GitHub's 100MB limit
+presentation/marketing/MoniMentor-promo CUT.mp4
+presentation/‏‏MoniMentor_Pitch_v5.pptx

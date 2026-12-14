@@ -1,0 +1,12 @@
+/* Colour swatches of the burn-up legend, matching the lines of the chart. */
+.scope {
+  background: var(--warn);
+}
+
+.done {
+  background: #4cc9a0;
+}
+
+.trend {
+  background: var(--muted);
+}

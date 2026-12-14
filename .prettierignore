@@ -1,0 +1,12 @@
+# Generated, installed or not ours
+node_modules/
+dist/
+package-lock.json
+.claude/
+
+# Data the app reads and writes (mock seed, synced data, uploads): formatting is the server's business
+server/data/
+
+# Documents and the course presentation
+presentation/
+*.md

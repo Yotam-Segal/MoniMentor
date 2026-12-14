@@ -1,0 +1,10 @@
+{
+  // The project's own TypeScript (5.9), so the CSS Modules plugin in tsconfig.json loads:
+  // autocompletion and checking of class names from *.module.css files.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+
+  // Every save is formatted by Prettier with the project's .prettierrc.
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode"
+}
