@@ -11,6 +11,5 @@ server/data/live/
 server/data/worlds/
 server/data/*.tmp
 
-# Over GitHub's 100MB limit
-presentation/marketing/MoniMentor-promo CUT.mp4
-presentation/‏‏MoniMentor_Pitch_v5.pptx
+# Pitch decks, videos and images: large, and not part of the code
+presentation/
