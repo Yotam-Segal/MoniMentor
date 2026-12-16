@@ -1,0 +1,28 @@
+/* The progress bar. The component only passes the numbers, as --value and --expected (percent). */
+.progress {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+.done {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--value);
+  border-radius: 999px;
+  background: linear-gradient(270deg, var(--accent2), var(--accent));
+}
+
+/* Where the progress should be by now. */
+.expected {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  right: var(--expected);
+  width: 2px;
+  background: var(--marker);
+  opacity: 0.7;
+}

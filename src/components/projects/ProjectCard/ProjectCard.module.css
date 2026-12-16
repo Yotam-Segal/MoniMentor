@@ -1,0 +1,53 @@
+/* Tiles of sprints, used on the sprints page and in the org page's team view. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  color: var(--text) !important;
+  text-decoration: none;
+  transition: 0.15s;
+}
+
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.name {
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The people of the sprint, overlapping a little. `.avatar` is the shared Avatar component. */
+.avatars {
+  display: flex;
+}
+
+.avatars :global(.avatar) {
+  margin-inline-end: -6px;
+  box-shadow: 0 0 0 2px var(--panel);
+}

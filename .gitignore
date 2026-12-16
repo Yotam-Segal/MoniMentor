@@ -10,3 +10,6 @@ server/data/dashboards.local.json
 server/data/live/
 server/data/worlds/
 server/data/*.tmp
+
+# Pitch decks, videos and images: large, and not part of the code
+presentation/
