@@ -5,7 +5,7 @@ import type { Commit } from '@shared/types.ts';
 // The person's latest commits.
 export default function GitCard({ commits }: { commits: Commit[] }) {
   return (
-    <Card className="fullrow" title="💻 פעילות אחרונה ב-Git">
+    <Card className="fullrow" title="פעילות אחרונה ב-Git">
       <ul className="plain">
         {commits.map((c) => (
           <li key={c.hash} className="commit">

@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon.tsx';
 import { useState } from 'react';
 import type { PrioritizedTask } from '@shared/types.ts';
 import { STATUS_COLOR, STATUS_HE } from '../status.ts';
@@ -22,7 +23,7 @@ export default function PriorityList({ tasks, shown, filter, onClear }: Priority
         <h2>משימות לפי עדיפות ({shown.length})</h2>
         {filter && (
           <button className="chipclear" onClick={onClear}>
-            {filter.label} ✕
+            {filter.label} <Icon name="close" size={14} />
           </button>
         )}
       </div>
@@ -40,7 +41,7 @@ export default function PriorityList({ tasks, shown, filter, onClear }: Priority
             >
               <span
                 className="status"
-                style={{ background: STATUS_COLOR[t.status], color: '#0b1020' }}
+                style={{ background: STATUS_COLOR[t.status], color: 'var(--on-status)' }}
               >
                 {STATUS_HE[t.status]}
               </span>

@@ -6,7 +6,7 @@ import type { TaskBrief } from '@shared/types.ts';
 export default function CarriedOver({ tasks }: { tasks: TaskBrief[] }) {
   if (tasks.length === 0) return null;
   return (
-    <Card title="⚠️ נגרר לשבוע הבא (חסום או שעבר היעד)">
+    <Card title="נגרר לשבוע הבא (חסום או שעבר היעד)">
       <ul className="plain">
         {tasks.map((t) => (
           <li key={t.key}>

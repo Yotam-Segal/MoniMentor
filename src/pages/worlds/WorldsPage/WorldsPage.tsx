@@ -1,3 +1,4 @@
+import PageTitle from '@/components/ui/PageTitle.tsx';
 import { useApi } from '@/lib/hooks.ts';
 import { api } from '@/lib/api.ts';
 import PageMessage from '@/components/ui/PageMessage.tsx';
@@ -16,19 +17,19 @@ export default function WorldsPage() {
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">עולמות תוכן</h1>
+      <PageTitle icon="worlds">עולמות תוכן</PageTitle>
       <p className="muted">
         הידע שמאחורי הספרינטים. הסוכנים משתמשים בעולמות שמקושרים לספרינט כדי להחליט ולענות על שאלות.
       </p>
       <CreateByName
-        buttonLabel="➕ עולם תוכן חדש"
+        buttonLabel="עולם תוכן חדש"
         fieldLabel="שם העולם"
         placeholder="למשל: תשתיות ואבטחה"
         onCreate={handleCreate}
       />
       {!worlds && <PageMessage error={error} />}
       {worlds?.length === 0 && <p className="muted">עוד אין עולמות תוכן.</p>}
-      <div className="grid2">
+      <div className="grid2 staggered">
         {worlds?.map((w) => (
           <WorldCard key={w.id} world={w} />
         ))}

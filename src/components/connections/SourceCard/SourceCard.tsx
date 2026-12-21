@@ -59,8 +59,8 @@ export default function SourceCard({ source, login, onChange }: SourceCardProps)
       ) : (
         <ConnectForm form={FORMS[source.id]} busy={busy} onConnect={handleConnect} />
       )}
-      {error && <p className="err">⚠️ {error}</p>}
-      {microsoft && !source.configured && login?.error && <p className="err">⚠️ {login.error}</p>}
+      {error && <p className="err">{error}</p>}
+      {microsoft && !source.configured && login?.error && <p className="err">{login.error}</p>}
     </div>
   );
 }

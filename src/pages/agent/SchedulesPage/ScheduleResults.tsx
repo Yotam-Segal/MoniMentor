@@ -10,7 +10,7 @@ export default function ScheduleResults({ results }: { results: ScheduleResult[]
       {results.map((r, i) => (
         <details key={r.at} open={i === 0}>
           <summary>
-            {dateTime(r.at)} {r.ok ? '✅' : '⚠️'}{' '}
+            {dateTime(r.at)} {!r.ok && <span className="err">נכשלה</span>}{' '}
             {r.mode === 'mock' && <span className="muted">(נתוני דמה)</span>}
           </summary>
           {r.note && <p className="err small">{r.note}</p>}

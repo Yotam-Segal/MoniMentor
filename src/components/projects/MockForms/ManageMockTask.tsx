@@ -25,7 +25,7 @@ const valuesOf = (t: Ticket): EditValues => ({
   note: t.note ?? '',
 });
 
-// "✏️ עריכת המשימה" in the mock data: every field, the status, and deleting it.
+// "עריכת המשימה" in the mock data: every field, the status, and deleting it.
 export default function ManageMockTask({ taskKey, onSaved, onDeleted }: ManageMockTaskProps) {
   // Whether editing is possible at all is asked once, up front; opening the form loads the task itself.
   // A new task means a new component: the task page gives it `key={taskKey}`, so nothing carries over.
@@ -56,9 +56,9 @@ export default function ManageMockTask({ taskKey, onSaved, onDeleted }: ManageMo
     return (
       <div className="orgfilter calpick">
         <button type="button" disabled={busy} onClick={handleOpen}>
-          ✏️ עריכת המשימה
+          עריכת המשימה
         </button>
-        {error && <span className="err">⚠️ {error}</span>}
+        {error && <span className="err">{error}</span>}
       </div>
     );
   }
@@ -84,7 +84,7 @@ export default function ManageMockTask({ taskKey, onSaved, onDeleted }: ManageMo
 
   return (
     <form className="card connform addmeeting" onSubmit={handleSubmit}>
-      <h2>✏️ עריכת המשימה</h2>
+      <h2>עריכת המשימה</h2>
       <SelectField
         label="סטטוס"
         options={form.statuses.map((s) => [s, STATUS_HE[s]])}
@@ -105,7 +105,7 @@ export default function ManageMockTask({ taskKey, onSaved, onDeleted }: ManageMo
         </button>
         {!confirming && (
           <button type="button" disabled={busy} onClick={() => setConfirming(true)}>
-            🗑️ מחק
+            מחק
           </button>
         )}
       </div>
@@ -120,7 +120,7 @@ export default function ManageMockTask({ taskKey, onSaved, onDeleted }: ManageMo
           </button>
         </div>
       )}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
     </form>
   );
 }

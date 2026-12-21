@@ -25,7 +25,7 @@ export default function AgentDocument(props: AgentDocumentProps) {
     <>
       {heading && <h2 className="docheading">{heading}</h2>}
       {busy && <Loader as={as} steps={steps} />}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
       {markdown && (
         <>
           {above}

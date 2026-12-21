@@ -6,7 +6,7 @@ import type { ProjectDetail } from '@shared/types.ts';
 export default function ProjectCommits({ commits }: { commits: ProjectDetail['commits'] }) {
   if (commits.length === 0) return null;
   return (
-    <Card title="💻 פעילות אחרונה ב-Git">
+    <Card title="פעילות אחרונה ב-Git">
       <ul className="plain">
         {commits.map((c) => (
           <li key={c.hash} className="commit">

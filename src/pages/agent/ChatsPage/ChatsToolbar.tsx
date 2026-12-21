@@ -22,7 +22,7 @@ export default function ChatsToolbar(props: ChatsToolbarProps) {
       <input
         className="chatsearch"
         type="search"
-        placeholder="🔍 סינון לפי טקסט ששלחתי"
+        placeholder="סינון לפי טקסט ששלחתי"
         aria-label="סינון לפי טקסט ששלחתי"
         value={query}
         onChange={(e) => onQuery(e.target.value)}
@@ -33,13 +33,13 @@ export default function ChatsToolbar(props: ChatsToolbarProps) {
         aria-pressed={pinnedOnly}
         onClick={onPinnedOnly}
       >
-        📌 נעוצות בלבד
+        נעוצות בלבד
       </button>
       <button type="button" disabled={!shown} onClick={props.onSelectAll}>
         {all ? 'נקה בחירה' : 'בחר הכל'}
       </button>
       <button type="button" disabled={!chosen || props.busy} onClick={props.onDeleteChosen}>
-        🗑️ מחק נבחרות ({chosen})
+        מחק נבחרות ({chosen})
       </button>
       <span className="muted small">
         {shown} מתוך {total}

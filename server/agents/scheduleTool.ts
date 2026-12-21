@@ -15,7 +15,7 @@ export const scheduleTool = {
     required: ['kind', 'name', 'prompt', 'days', 'time'],
     properties: {
       kind: field(
-        'daily (stand-up document), weekly (weekly plan), digest (management summary) or custom'
+        'daily (stand-up document), weekly (weekly plan), digest (management summary), meetings (briefings for all of my meetings that day) or custom'
       ),
       name: field('Short name in Hebrew'),
       prompt: field(

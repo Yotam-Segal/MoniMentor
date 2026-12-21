@@ -23,7 +23,7 @@ export default function StepNav({ wizard }: { wizard: IdeaWizard }) {
           disabled={Boolean(problem)}
           onClick={wizard.suggestProject}
         >
-          ✨ בואו נבנה את זה
+          בואו נבנה את זה
         </button>
       )}
       {step === 0 && (
@@ -43,7 +43,7 @@ export default function StepNav({ wizard }: { wizard: IdeaWizard }) {
           disabled={problems.some(Boolean)}
           onClick={wizard.create}
         >
-          ✅ אשר וצור את התוכנית
+          אשר וצור את התוכנית
         </button>
       )}
       {problem && <span className="muted small">{problem}</span>}

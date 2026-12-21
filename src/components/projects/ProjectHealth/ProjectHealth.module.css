@@ -1,8 +1,8 @@
 /* The progress bar. The component only passes the numbers, as --value and --expected (percent). */
 .progress {
   position: relative;
-  height: 12px;
-  border-radius: 999px;
+  height: 6px;
+  border-radius: 3px;
   background: var(--track);
 }
 
@@ -12,8 +12,27 @@
   bottom: 0;
   right: 0;
   width: var(--value);
-  border-radius: 999px;
-  background: linear-gradient(270deg, var(--accent2), var(--accent));
+  border-radius: 3px;
+  background: var(--accent);
+  animation: fill var(--draw);
+}
+
+@keyframes fill {
+  from {
+    width: 0;
+  }
+}
+
+.on_track {
+  background: var(--good);
+}
+
+.watch {
+  background: var(--warn);
+}
+
+.at_risk {
+  background: var(--danger);
 }
 
 /* Where the progress should be by now. */
@@ -25,4 +44,11 @@
   width: 2px;
   background: var(--marker);
   opacity: 0.7;
+  animation: reveal 0.4s 1.4s ease-out backwards; /* once the bar is full, so the gap stands out */
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
 }

@@ -104,9 +104,19 @@ export function toEvents(items) {
     // Private meetings keep their time but not their subject, also when Graph would hand it over.
     const hidden = e.sensitivity === 'private' || e.sensitivity === 'confidential';
     const title = hidden ? 'פגישה פרטית' : e.subject || 'תפוס';
+    // Asked for only on my own calendar: the agenda and who is invited, for the meeting briefing.
+    const description = hidden ? '' : String(e.bodyPreview ?? '').trim();
+    const invited = hidden
+      ? []
+      : (e.attendees ?? []).map((a) => ({
+          name: a.emailAddress?.name ?? '',
+          email: String(a.emailAddress?.address ?? '').toLowerCase(),
+        }));
     const base = {
       title,
       type: /1[- ]?on[- ]?1|1:1|אחד על אחד/i.test(title) ? 'oneonone' : 'meeting',
+      ...(description && { description }),
+      ...(invited.length && { invited }),
     };
     const push = (date, start, end) =>
       events.push({ id: `${e.id}-${date}`, date, start, end, ...base });
@@ -140,19 +150,27 @@ export async function fetchMicrosoft(
   const me = await graph.get('/me');
   const account = String(me.mail || me.userPrincipalName || '').toLowerCase();
 
-  const range = new URLSearchParams({
+  const FIELDS = 'subject,start,end,isAllDay,isCancelled,showAs,sensitivity';
+  const range = {
     startDateTime: `${shiftDays(today(), -PAST_DAYS)}T00:00:00Z`,
     endDateTime: `${shiftDays(today(), FUTURE_DAYS)}T23:59:59Z`,
-    $select: 'subject,start,end,isAllDay,isCancelled,showAs,sensitivity',
     $top: '200',
-  });
-  const eventsOf = async (path) => toEvents(await graph.all(`${path}/calendarView?${range}`));
+  };
+  const eventsOf = async (path, fields = FIELDS) =>
+    toEvents(
+      await graph.all(`${path}/calendarView?${new URLSearchParams({ ...range, $select: fields })}`)
+    );
 
   const list = await graph.all('/me/calendars?$top=100');
   const mine =
     list.find((c) => c.isDefaultCalendar) ??
     list.find((c) => c.owner?.address?.toLowerCase() === account);
-  const own = mine ? await eventsOf(`/me/calendars/${encodeURIComponent(mine.id)}`) : [];
+  const own = mine
+    ? await eventsOf(
+        `/me/calendars/${encodeURIComponent(mine.id)}`,
+        `${FIELDS},attendees,bodyPreview`
+      )
+    : [];
 
   const calendars = [];
   const byEmail = {};
@@ -196,7 +214,7 @@ export async function mailbox(cfg, onRefreshToken) {
   const get = (path: string, headers?: Record<string, string>) =>
     graph.get(path, headers).catch((err) => {
       if (err.status === 403)
-        throw new Error('אין הרשאה לקרוא מיילים. נתקו את Microsoft במסך החיבורים והתחברו מחדש.');
+        throw new Error('אין הרשאה לקרוא מיילים. נתקו את Microsoft בהגדרות החיבורים והתחברו מחדש.');
       throw err;
     });
   return {

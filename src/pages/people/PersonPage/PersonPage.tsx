@@ -7,6 +7,7 @@ import type { PersonView } from '@shared/types.ts';
 import PersonHeader from './PersonHeader.tsx';
 import PersonStats from './PersonStats.tsx';
 import AttentionCard from './AttentionCard.tsx';
+import ReadyCard from './ReadyCard.tsx';
 import ScheduleCard from './ScheduleCard.tsx';
 import OpenTasksCard from './OpenTasksCard.tsx';
 import TeamCard from './TeamCard.tsx';
@@ -30,6 +31,7 @@ export default function PersonPage({ id }: { id: string }) {
   if (!person) return <PageStatus error={error} />;
 
   const cards = {
+    ready: person.isMe && <ReadyCard key="ready" />,
     attention: <AttentionCard key="attention" person={person} />,
     schedule: (
       <ScheduleCard

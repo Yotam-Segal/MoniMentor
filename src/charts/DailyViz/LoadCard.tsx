@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import type { PrioritizedTask } from '@shared/types.ts';
 import { STATUS_COLOR, STATUS_HE } from '../status.ts';
 import type { ActiveClass, ToggleFilter } from './DailyViz.tsx';
@@ -12,7 +13,7 @@ export default function LoadCard({ tasks, active, onToggle }: LoadCardProps) {
   return (
     <div className="card">
       <h2>עומס לפי אדם (נקודות פתוחות)</h2>
-      <div className="pbars">
+      <DrawOnView className="pbars">
         {people.map((p) => (
           <button
             key={p.id}
@@ -32,7 +33,7 @@ export default function LoadCard({ tasks, active, onToggle }: LoadCardProps) {
             <span className="pnum">{p.total}</span>
           </button>
         ))}
-      </div>
+      </DrawOnView>
     </div>
   );
 }

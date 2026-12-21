@@ -21,7 +21,7 @@ type WorldFilesProps = {
 export default function WorldFiles({ page, url, busy, reading, onAdd, onDelete }: WorldFilesProps) {
   const { files } = page.world;
   return (
-    <Card title="📎 קבצים שמסבירים את העולם">
+    <Card title="קבצים שמסבירים את העולם">
       <DropZone busy={busy} onAdd={onAdd} />
       {reading && (
         <div className="progresslog" role="status">
@@ -70,7 +70,7 @@ function DropZone({ busy, onAdd }: Pick<WorldFilesProps, 'busy' | 'onAdd'>) {
       onDrop={handleDrop}
     >
       <button type="button" disabled={busy} onClick={() => picker.current.click()}>
-        ➕ הוספת קבצים
+        הוספת קבצים
       </button>
       <small className="muted">
         או גררו לכאן. PDF, Word (docx) וקובצי טקסט, עד 10MB. קריאת PDF נעשית על ידי המודל.

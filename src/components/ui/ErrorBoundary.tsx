@@ -15,7 +15,7 @@ export default class ErrorBoundary extends Component<
     if (!this.state.failed) return this.props.children;
     return (
       <section className="wide">
-        <p className="err">⚠️ משהו השתבש במסך הזה.</p>
+        <p className="err">משהו השתבש במסך הזה.</p>
         <div className="orgfilter">
           <button type="button" onClick={() => window.location.reload()}>
             רענון

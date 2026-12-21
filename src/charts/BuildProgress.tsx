@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon.tsx';
 import { useState } from 'react';
 import { useInterval } from '@/lib/hooks.ts';
 
@@ -13,7 +14,9 @@ export default function BuildProgress({ steps }) {
           const running = i === shown.length - 1;
           return (
             <li key={i} className={running ? 'running' : ''}>
-              <span className={running ? 'spinner' : 'done'}>{running ? '' : '✓'}</span>
+              <span className={running ? 'spinner' : 'done'}>
+                {!running && <Icon name="check" />}
+              </span>
               {step}
             </li>
           );

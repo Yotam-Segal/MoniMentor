@@ -1,17 +1,21 @@
 import { Fragment } from 'react';
 import { linkTasks } from '@/components/projects/TaskLink.tsx';
 
-// Minimal markdown renderer (headings, bullets, bold) – avoids an extra dependency.
+// Minimal markdown renderer (headings, bullets, bold, links to our own screens) – avoids an extra dependency.
+// A link that leads out of the app stays plain text: the model may have read it in someone else's content.
 const inline = (text) =>
-  text
-    .split(/(\*\*[^*]+\*\*)/g)
-    .map((part, i) =>
-      part.startsWith('**') && part.endsWith('**') ? (
-        <strong key={i}>{linkTasks(part.slice(2, -2))}</strong>
-      ) : (
-        <Fragment key={i}>{linkTasks(part)}</Fragment>
-      )
-    );
+  text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(#\/[^\s)]+\))/g).map((part, i) => {
+    const link = part.match(/^\[([^\]]+)\]\((#\/[^\s)]+)\)$/);
+    if (link)
+      return (
+        <a key={i} href={link[2]}>
+          {link[1]}
+        </a>
+      );
+    if (part.startsWith('**') && part.endsWith('**'))
+      return <strong key={i}>{linkTasks(part.slice(2, -2))}</strong>;
+    return <Fragment key={i}>{linkTasks(part)}</Fragment>;
+  });
 
 export default function Markdown({ text }) {
   const blocks = [];

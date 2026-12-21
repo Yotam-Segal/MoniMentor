@@ -1,0 +1,76 @@
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 18px 24px;
+}
+
+.person {
+  display: flex;
+  gap: 12px;
+  line-height: 1.5;
+}
+
+.attention {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+  font-size: 14px;
+}
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  line-height: 1.5;
+}
+
+.task > :last-child:not(:first-child) {
+  flex-shrink: 0;
+}
+
+.pastNote {
+  padding: 6px 0;
+}
+
+.pastNote summary {
+  cursor: pointer;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 12px 0 0;
+}
+
+.followUp {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Long sprint names must not push the select over the next field. */
+.followUp select {
+  width: 100%;
+  min-width: 0;
+}
+
+.quote {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--line);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.existing {
+  margin: 0;
+}
+
+.restore {
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent2);
+  font: inherit;
+  cursor: pointer;
+}

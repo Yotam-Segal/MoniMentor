@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import type { Section } from '@/router/routes.tsx';
+import { useReady } from '@/components/schedules/ReadyProvider.tsx';
+import Icon from '@/components/ui/Icon.tsx';
 import GlobalSearch from '../GlobalSearch/GlobalSearch.tsx';
 import ThemeToggle from '../ThemeToggle.tsx';
-import { NAV } from './SideNav.store.ts';
+import { NAV, type NavItem } from './SideNav.store.ts';
+import styles from './SideNav.module.css';
 
 const KEY = 'mm.navCollapsed';
 // Without a saved choice, a narrow screen starts with icons only.
@@ -31,37 +34,6 @@ const inOrder = (items, order) => {
   return [...items].sort((a, b) => place(a) - place(b));
 };
 
-const PATHS = {
-  desk: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
-  agents:
-    'M10 5c.8 4.4 2.6 6.2 7 7-4.4.8-6.2 2.6-7 7-.8-4.4-2.6-6.2-7-7 4.4-.8 6.2-2.6 7-7ZM18 3v5M15.5 5.5h5',
-  projects: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
-  initiatives: 'M12 3l9 5-9 5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5',
-  worlds: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3.5 12h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
-  org: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
-  feedback: 'M4 5h16v11H9l-5 4ZM8 9h8M8 12h5',
-  connections: 'M9 15l6-6M10.5 6.5l1-1a4.2 4.2 0 0 1 6 6l-1 1M13.5 17.5l-1 1a4.2 4.2 0 0 1-6-6l1-1',
-  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM16 16l4.5 4.5',
-  collapse: 'M7 6l6 6-6 6M13 6l6 6-6 6',
-  expand: 'M17 6l-6 6 6 6M11 6l-6 6 6 6',
-};
-
-const Icon = ({ name }) => (
-  <svg
-    viewBox="0 0 24 24"
-    width="21"
-    height="21"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d={PATHS[name]} />
-  </svg>
-);
-
 // The side navigation. It can be narrowed to icons only, to leave the room to the screen itself.
 type SideNavProps = {
   /** The menu item of the screen on show, lit up. */
@@ -70,6 +42,9 @@ type SideNavProps = {
 
 export default function SideNav({ section }: SideNavProps) {
   const [collapsed, setCollapsed] = useState(startCollapsed);
+  const unread = useReady().ready?.unread ?? 0;
+  // The desk is where the documents wait, so its item carries their number.
+  const waiting = (item: NavItem) => (item.section === 'desk' ? unread : 0);
 
   const choose = (value) => {
     setCollapsed(value);
@@ -144,7 +119,7 @@ export default function SideNav({ section }: SideNavProps) {
           title="חיפוש (Ctrl+K)"
           aria-label="חיפוש"
         >
-          <Icon name="search" />
+          <Icon name="search" size={21} />
         </button>
       )}
       <GlobalSearch onShortcut={() => choose(false)} />
@@ -153,9 +128,10 @@ export default function SideNav({ section }: SideNavProps) {
           <a
             key={n.href}
             href={n.href}
+            data-section={n.section}
             className={`${n.section === section ? 'active' : ''} ${drag?.href === n.href ? 'dragging' : ''}`}
             title={`${collapsed ? `${n.label} · ` : ''}גררו כדי לשנות את הסדר (או Alt עם החצים)`}
-            aria-label={n.label}
+            aria-label={waiting(n) ? `${n.label}, ${waiting(n)} מסמכים חדשים` : n.label}
             draggable
             onDragStart={startDrag(n.href)}
             onDragEnter={allowDrop}
@@ -163,8 +139,13 @@ export default function SideNav({ section }: SideNavProps) {
             onDragEnd={endDrag}
             onKeyDown={nudge(n.href, i)}
           >
-            <Icon name={n.icon} />
+            <Icon name={n.icon} size={21} />
             <span className="label">{n.label}</span>
+            {waiting(n) > 0 && (
+              <span className={collapsed ? `${styles.count} ${styles.corner}` : styles.count}>
+                {waiting(n)}
+              </span>
+            )}
           </a>
         ))}
       </div>
@@ -177,7 +158,7 @@ export default function SideNav({ section }: SideNavProps) {
         title={toggleLabel}
         aria-label={toggleLabel}
       >
-        <Icon name={collapsed ? 'expand' : 'collapse'} />
+        <Icon name={collapsed ? 'unfold' : 'collapse'} size={21} />
         <span className="label">{toggleLabel}</span>
       </button>
     </nav>

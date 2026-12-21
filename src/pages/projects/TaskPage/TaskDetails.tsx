@@ -6,7 +6,7 @@ import type { TaskDetail } from '@shared/types.ts';
 // Who, where and when: assignee, sprint, iteration, points and dates.
 export default function TaskDetails({ task: t }: { task: TaskDetail }) {
   return (
-    <Card title="ℹ️ פרטים">
+    <Card title="פרטים">
       <dl className="details">
         <dt>אחראי</dt>
         <dd>

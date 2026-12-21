@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon.tsx';
 import type { TaskType } from '@shared/types.ts';
 import { TASK_TYPES, type DraftTask, type IdeaDraft } from '../IdeaPage.store.ts';
 
@@ -37,7 +38,7 @@ export default function TaskEditor({
           aria-label={`מחק משימה ${n}`}
           onClick={onRemove}
         >
-          ✕
+          <Icon name="close" />
         </button>
       </div>
       <textarea

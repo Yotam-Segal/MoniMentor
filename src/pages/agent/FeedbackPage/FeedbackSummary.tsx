@@ -13,10 +13,11 @@ export default function FeedbackSummary({ items }: { items: FeedbackItem[] }) {
   return (
     <>
       <div className="stats">
-        <Stat value={items.length} label="תשובות שדורגו" />
-        <Stat value={up} label="👍 לייקים" />
-        <Stat value={items.length - up} label="👎 דיסלייקים" />
+        <Stat tone="blue" value={items.length} label="תשובות שדורגו" />
+        <Stat tone="good" value={up} label="לייקים" />
+        <Stat tone="danger" value={items.length - up} label="דיסלייקים" />
         <Stat
+          tone="violet"
           value={items.length ? `${Math.round((up / items.length) * 100)}%` : '—'}
           label="שביעות רצון"
         />

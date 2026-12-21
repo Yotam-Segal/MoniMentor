@@ -1,10 +1,10 @@
 import Card from '@/components/ui/Card.tsx';
 import NoCalendar from '@/components/people/NoCalendar.tsx';
 import AddMeeting from '@/components/people/AddMeeting.tsx';
+import MeetingLink from '@/components/people/MeetingLink.tsx';
 import { linkTasks } from '@/components/projects/TaskLink.tsx';
 import { dateTime, weekdayDate } from '@/lib/format.ts';
 import type { ISODate, PersonEvent, PersonView } from '@shared/types.ts';
-import { EVENT_ICON } from './PersonPage.store.ts';
 
 type ScheduleCardProps = {
   person: PersonView;
@@ -16,7 +16,7 @@ type ScheduleCardProps = {
 // The coming week's meetings, day by day.
 export default function ScheduleCard({ person: p, onPickCalendar, onChange }: ScheduleCardProps) {
   return (
-    <Card title='🗓️ בלו"ז קרוב'>
+    <Card title='בלו"ז קרוב'>
       {p.isMe && p.calendar.canUseOwn && <CalendarPicker person={p} onPick={onPickCalendar} />}
       {p.isMe && <AddMeeting onSynced={onChange} />}
       {p.access.status !== 'ok' ? (
@@ -32,9 +32,11 @@ export default function ScheduleCard({ person: p, onPickCalendar, onChange }: Sc
               <span className="time">
                 {e.start}–{e.end}
               </span>
-              <span>
-                {EVENT_ICON[e.type]} {linkTasks(e.title)}
+              <span className={`eventtext ${e.type}`}>
+                {linkTasks(e.title)}
                 {e.with.length > 0 && <small className="muted"> · עם {e.with.join(', ')}</small>}
+                {/* My own Outlook shown over the mock data: the agents do not read it. */}
+                {p.isMe && !p.calendar.own && <MeetingLink id={e.id}>הכנה</MeetingLink>}
               </span>
             </div>
           ))}

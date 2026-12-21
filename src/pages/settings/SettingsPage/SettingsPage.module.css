@@ -1,0 +1,83 @@
+/* The settings screen: its tabs, and a row per setting. */
+/* Room to scroll the last buttons out from under the floating chat button. */
+.page {
+  padding-bottom: 110px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+nav.tabs a {
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+nav.tabs a:hover {
+  color: var(--text);
+}
+
+nav.tabs .current {
+  border-color: var(--section);
+  color: var(--text);
+  font-weight: var(--weight-strong);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 14px 0;
+}
+
+h2 + .row {
+  padding-top: 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.about {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.about strong {
+  font-weight: var(--weight-medium);
+}
+
+.control {
+  margin: 0;
+}
+
+.control input {
+  width: 90px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  color-scheme: var(--scheme);
+  font: inherit;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

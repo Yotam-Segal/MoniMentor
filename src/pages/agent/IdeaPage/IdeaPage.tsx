@@ -52,7 +52,7 @@ export default function IdeaPage() {
         <Card>
           <p>
             הסוכן יוצר ספרינטים ומשימות, וכרגע זה אפשרי רק בנתוני דמה. כדי להשתמש בו עברו לנתוני דמה{' '}
-            <a href="#/connections">במסך החיבורים</a>.
+            <a href="#/settings/connections">בהגדרות החיבורים</a>.
           </p>
         </Card>
       </section>
@@ -68,10 +68,10 @@ export default function IdeaPage() {
       <p className="say">{STEPS[draft.step].say}</p>
       {!options.llm && (
         <p className="err">
-          ⚠️ ANTHROPIC_API_KEY חסר בקובץ .env, ולכן אין הצעות. אפשר למלא את השלבים ידנית.
+          ANTHROPIC_API_KEY חסר בקובץ .env, ולכן אין הצעות. אפשר למלא את השלבים ידנית.
         </p>
       )}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
       {busy && <Loader as="idea" steps={busy} />}
       {!busy && (
         <>

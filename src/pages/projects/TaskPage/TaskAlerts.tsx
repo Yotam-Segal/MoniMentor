@@ -5,10 +5,8 @@ import type { TaskDetail } from '@shared/types.ts';
 export default function TaskAlerts({ task: t }: { task: TaskDetail }) {
   return (
     <>
-      {t.status === 'Blocked' && (
-        <p className="healthtext at_risk">⛔ {t.note ?? 'המשימה חסומה'}</p>
-      )}
-      {t.overdue && <p className="healthtext at_risk">⏰ המשימה באיחור (יעד {longDate(t.due)})</p>}
+      {t.status === 'Blocked' && <p className="healthtext at_risk">{t.note ?? 'המשימה חסומה'}</p>}
+      {t.overdue && <p className="healthtext at_risk">המשימה באיחור (יעד {longDate(t.due)})</p>}
     </>
   );
 }

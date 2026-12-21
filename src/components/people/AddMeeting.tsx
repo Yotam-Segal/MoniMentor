@@ -77,7 +77,7 @@ export default function AddMeeting({ onSynced }) {
             setOpen(true);
           }}
         >
-          ➕ פגישה חדשה
+          פגישה חדשה
         </button>
       </div>
     );
@@ -129,12 +129,12 @@ export default function AddMeeting({ onSynced }) {
           </span>
           <div className="orgfilter">
             <button type="button" disabled={busy} onClick={sync}>
-              {busy ? 'מסנכרן…' : '↻ סנכרן יומן'}
+              {busy ? 'מסנכרן…' : 'סנכרן יומן'}
             </button>
           </div>
         </>
       )}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
     </div>
   );
 }

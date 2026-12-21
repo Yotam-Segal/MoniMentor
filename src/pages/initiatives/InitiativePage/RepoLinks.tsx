@@ -10,10 +10,10 @@ type RepoLinksProps = LinkProps &
 // The Git repositories to tick, and the latest commits of those ticked.
 export default function RepoLinks({ repos, commits, ...link }: RepoLinksProps) {
   return (
-    <Card className="addmeeting" title="💻 פרויקטים מה-Git">
+    <Card className="addmeeting" title="פרויקטים מה-Git">
       {repos.length === 0 && (
         <p className="muted">
-          לא נמצאו מאגרים. <a href="#/connections">לחיבור GitHub</a>
+          לא נמצאו מאגרים. <a href="#/settings/connections">לחיבור GitHub</a>
         </p>
       )}
       {repos.length > 0 && (

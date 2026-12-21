@@ -30,10 +30,10 @@ export default function DigestPage() {
 
       <div className="orgfilter">
         <button type="button" className={doc ? '' : 'on'} onClick={handleGenerate} disabled={busy}>
-          {doc ? '↻ הפק מחדש' : '📊 הפק סיכום'}
+          {doc ? 'הפק מחדש' : 'הפק סיכום'}
         </button>
         {doc && <DocActions markdown={doc.markdown} />}
-        <a href="#/schedules">⏰ להפקה קבועה</a>
+        <a href="#/schedules">להפקה קבועה</a>
       </div>
 
       <AgentDocument

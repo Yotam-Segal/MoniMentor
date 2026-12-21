@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import type { ProjectDetail } from '@shared/types.ts';
 import { STATUS_COLOR } from './status.ts';
 
@@ -5,7 +6,7 @@ import { STATUS_COLOR } from './status.ts';
 export default function PeopleBars({ people }: { people: ProjectDetail['people'] }) {
   const max = Math.max(1, ...people.map((p) => p.donePoints + p.openPoints));
   return (
-    <div className="pbars">
+    <DrawOnView className="pbars">
       {people.map((p) => (
         <a key={p.id} className="prow" href={`#/person/${p.id}`}>
           <span className="pname">{p.fullName}</span>
@@ -35,6 +36,6 @@ export default function PeopleBars({ people }: { people: ProjectDetail['people']
           פתוח
         </li>
       </ul>
-    </div>
+    </DrawOnView>
   );
 }

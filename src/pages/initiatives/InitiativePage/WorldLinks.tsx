@@ -6,7 +6,7 @@ type WorldLinksProps = LinkProps & { worlds: InitiativePageData['allWorlds'] };
 
 export default function WorldLinks({ worlds, ...link }: WorldLinksProps) {
   return (
-    <Card className="addmeeting" title="🌍 עולמות תוכן">
+    <Card className="addmeeting" title="עולמות תוכן">
       {worlds.length === 0 && (
         <p className="muted">
           עוד אין עולמות תוכן. <a href="#/worlds">ליצירת עולם</a>

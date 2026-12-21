@@ -10,7 +10,7 @@ export const SERIES = [
   '#eb6263',
 ];
 /** For a category past the series colours. */
-export const OTHER = '#6b7591';
+export const OTHER = '#7c7c86';
 
 // What a measure counts, under its numbers. A count says tasks or commits by its source.
 export const UNIT: Record<string, string> = {

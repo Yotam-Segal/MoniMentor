@@ -1,3 +1,4 @@
+import Icon from './Icon.tsx';
 import { useState, type FormEvent } from 'react';
 
 export type NameDescription = { name: string; description: string };
@@ -67,7 +68,11 @@ export default function NameDescriptionForm(props: NameDescriptionFormProps) {
             בטל שינויים
           </button>
         )}
-        {justSaved && !dirty && <span className="muted small">✓ נשמר</span>}
+        {justSaved && !dirty && (
+          <span className="saved confirmed" role="status">
+            <Icon name="check" /> נשמר
+          </span>
+        )}
       </div>
     </form>
   );

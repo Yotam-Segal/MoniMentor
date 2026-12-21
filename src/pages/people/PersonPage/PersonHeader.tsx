@@ -19,7 +19,7 @@ export default function PersonHeader({ person: p }: { person: PersonView }) {
           )}
           <div className="muted small">{p.training}</div>
           <a className="schedbtn" href={`#/schedule/${p.isMe ? 'me' : p.id}`}>
-            🗓️ לוח זמנים וקיבולת
+            לוח זמנים וקיבולת
           </a>
         </div>
       </header>

@@ -1,0 +1,63 @@
+/* A proposal's details fold away once it was handled, and its outcome takes their place. */
+.details {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.5s ease-out,
+    opacity 0.35s,
+    visibility 0.5s;
+}
+
+.details > dl {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.folded {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* A margin would stay open after the fold. */
+.folded > dl {
+  margin: 0;
+}
+
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--good-bg);
+  color: var(--good-fg);
+  animation: pop 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+  60% {
+    scale: 1.2;
+  }
+}
+
+.toggle {
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--accent2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}

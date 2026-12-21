@@ -8,7 +8,7 @@ export default function FeedbackEntry({ item: f }: { item: FeedbackItem }) {
   return (
     <Card>
       <div className="muted small">
-        {f.rating === 'up' ? '👍' : '👎'} {shortDateTime(f.at)}
+        {f.rating === 'up' ? 'לייק' : 'דיסלייק'} · {shortDateTime(f.at)}
         {f.reason && ` · ${f.reason}`}
       </div>
       <p>

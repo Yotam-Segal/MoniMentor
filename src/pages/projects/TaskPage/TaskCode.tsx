@@ -6,7 +6,7 @@ type TaskCodeProps = Pick<TaskDetail, 'commits' | 'changes'>;
 // The commits that mention the task, and how much code they changed.
 export default function TaskCode({ commits, changes }: TaskCodeProps) {
   return (
-    <Card title="💻 קוד (Git)">
+    <Card title="קוד (Git)">
       {commits.length === 0 ? (
         <p className="muted">אין עדיין קומיטים למשימה.</p>
       ) : (

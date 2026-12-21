@@ -11,6 +11,7 @@ import { projectRoutes } from './routes/projects.ts';
 import { worldRoutes } from './routes/worlds.ts';
 import { reportRoutes } from './routes/reports.ts';
 import { initiativeRoutes } from './routes/initiatives.ts';
+import { meetingPrepRoutes } from './routes/meetingPrep.ts';
 import { ideaRoutes } from './routes/ideas.ts';
 
 const app = express();
@@ -46,6 +47,7 @@ orgRoutes(app);
 projectRoutes(app);
 worldRoutes(app);
 reportRoutes(app);
+meetingPrepRoutes(app);
 initiativeRoutes(app);
 ideaRoutes(app);
 

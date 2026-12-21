@@ -22,7 +22,7 @@ export function agentRoutes(app) {
     const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-30) : [];
     if (!messages.length) return res.status(400).json({ error: 'messages required' });
     if (!outlookSources().calendar)
-      return res.status(400).json({ error: 'קודם צריך לחבר יומן או Microsoft במסך החיבורים' });
+      return res.status(400).json({ error: 'קודם צריך לחבר יומן או Microsoft בהגדרות החיבורים' });
     if (!llmReady()) return res.status(500).json({ error: 'ANTHROPIC_API_KEY חסר בקובץ .env' });
     try {
       res.json(await askOutlookAgent(messages));

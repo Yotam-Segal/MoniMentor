@@ -1,3 +1,4 @@
+import Icon, { type IconName } from './Icon.tsx';
 // The soldier characters that front the agents. Each file is `who-beret-skin`:
 // who f|m, ten beret colors, skin a|b|c.
 const FILES: Record<string, string> = import.meta.glob('../../assets/soldiers/*.webp', {
@@ -20,10 +21,30 @@ export const CAST = {
   assignee: { who: 'm', beret: 'brown', skin: 'c' },
   sync: { who: 'm', beret: 'orange', skin: 'b' },
   idea: { who: 'f', beret: 'orange', skin: 'a' },
+  meeting: { who: 'm', beret: 'purple', skin: 'b' },
   security: { who: 'f', beret: 'black', skin: 'b' },
 };
 
-const MOODS = { thinking: '💭', done: '✅', idea: '💡', alert: '❗', talk: '💬' };
+// The backdrop of each beret colour.
+const BACKDROP: Record<string, string> = {
+  tan: '#ffd98f',
+  navy: '#9dc0ff',
+  turquoise: '#86e6df',
+  red: '#ffb0ac',
+  black: '#c3cbdc',
+  green: '#a6e3a1',
+  gray: '#c8d6ee',
+  purple: '#d0b8ff',
+  brown: '#f2c79c',
+  orange: '#ffc583',
+};
+
+const MOODS = {
+  thinking: 'dots',
+  done: 'check',
+  idea: 'idea',
+  alert: 'alert',
+} satisfies Record<string, IconName>;
 
 // Decorative by default: the text next to it already names the agent.
 export type SoldierProps = {
@@ -38,7 +59,7 @@ export default function Soldier({ as = 'mentor', size = 40, mood, className = ''
   return (
     <span
       className={`soldier ${size <= 44 ? 'closeup' : ''} ${mood ?? ''} ${className}`}
-      style={{ '--size': `${size}px` } as React.CSSProperties}
+      style={{ '--size': `${size}px`, '--backdrop': BACKDROP[beret] } as React.CSSProperties}
       aria-hidden="true"
     >
       <span className="face">
@@ -48,7 +69,11 @@ export default function Soldier({ as = 'mentor', size = 40, mood, className = ''
           draggable="false"
         />
       </span>
-      {mood && <span className="badge">{MOODS[mood]}</span>}
+      {mood && (
+        <span className="badge">
+          <Icon name={MOODS[mood]} size={Math.round(size * 0.3)} />
+        </span>
+      )}
     </span>
   );
 }

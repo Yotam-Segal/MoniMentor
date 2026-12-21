@@ -3,12 +3,12 @@ import Markdown from '@/components/ui/Markdown.tsx';
 import Soldier from '@/components/ui/Soldier.tsx';
 import { startDraft } from '@/lib/scheduleDraft.ts';
 import { useChat } from './ChatProvider.tsx';
-import { isError } from './chat.utils.ts';
+import { isError, withoutMark } from './chat.utils.ts';
 import Rating from './Rating.tsx';
 
 // The conversation: the user's questions, and the answers with their rating and actions.
 export default function ChatMessages() {
-  const { messages, busy } = useChat();
+  const { messages, busy, activeId, answeredId } = useChat();
   const listRef = useRef<HTMLElement>(null);
 
   // Scrolls only the message list, never the page behind it.
@@ -23,9 +23,18 @@ export default function ChatMessages() {
         <div key={i} className={`msg ${m.role}`}>
           {m.role === 'assistant' ? (
             <div className="botrow">
-              <Soldier mood={!m.content ? 'thinking' : isError(m) ? 'alert' : undefined} />
-              <div className="bubble">
-                {!m.content ? <span className="dots">...</span> : <Markdown text={m.content} />}
+              <Soldier
+                mood={!m.content ? 'thinking' : isError(m) ? 'alert' : undefined}
+                className={
+                  activeId === answeredId && i === messages.length - 1 && !isError(m) ? 'hop' : ''
+                }
+              />
+              <div className={isError(m) ? 'bubble err' : 'bubble'}>
+                {!m.content ? (
+                  <span className="dots">...</span>
+                ) : (
+                  <Markdown text={withoutMark(m.content)} />
+                )}
               </div>
             </div>
           ) : (
@@ -56,7 +65,7 @@ function AnswerActions({ index: i }: { index: number }) {
         onClick={() => branchFrom(activeId, i)}
         title="פתח שיחה חדשה שממשיכה מהתשובה הזו"
       >
-        🌿 ענף חדש מכאן
+        ענף חדש מכאן
       </button>
       {question?.role === 'user' && (
         <button
@@ -65,7 +74,7 @@ function AnswerActions({ index: i }: { index: number }) {
           onClick={() => startDraft(question.content)}
           title="קבל את זה באופן קבוע"
         >
-          ⏰ תזמן
+          תזמן
         </button>
       )}
     </>

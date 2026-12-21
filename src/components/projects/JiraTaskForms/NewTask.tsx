@@ -8,7 +8,7 @@ import { EMPTY, type JiraOptions } from './JiraTaskForms.store.ts';
 
 type NewTaskProps = { project: string; onDone: () => void };
 
-// "➕ משימה חדשה" in a Jira project. Opening the form reads the project's task types and people.
+// "משימה חדשה" in a Jira project. Opening the form reads the project's task types and people.
 export default function NewTask({ project, onDone }: NewTaskProps) {
   const writable = useWritable();
   const { busy, error, run } = useAction();
@@ -45,7 +45,7 @@ export default function NewTask({ project, onDone }: NewTaskProps) {
       {!options ? (
         <div className="orgfilter calpick">
           <button type="button" disabled={busy} onClick={handleOpen}>
-            {busy ? 'טוען…' : '➕ משימה חדשה'}
+            {busy ? 'טוען…' : 'משימה חדשה'}
           </button>
           {note && <span className="muted small">{note}</span>}
         </div>
@@ -80,7 +80,7 @@ export default function NewTask({ project, onDone }: NewTaskProps) {
           </div>
         </form>
       )}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
     </div>
   );
 }

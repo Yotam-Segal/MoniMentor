@@ -4,12 +4,12 @@ import TextAreaField from '@/components/ui/TextAreaField.tsx';
 import SelectField from '@/components/ui/SelectField.tsx';
 import { owners } from './MockForms.utils.ts';
 
-// "➕ ספרינט חדש": a new sprint in the mock data, opened once it is made.
+// "ספרינט חדש": a new sprint in the mock data, opened once it is made.
 export default function NewProject() {
   return (
     <CreateForm
-      label="➕ ספרינט חדש"
-      heading="➕ ספרינט חדש"
+      label="ספרינט חדש"
+      heading="ספרינט חדש"
       url="/api/mock/projects"
       initial={(o) => ({
         name: '',

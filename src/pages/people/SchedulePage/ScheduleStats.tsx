@@ -13,10 +13,18 @@ export default function ScheduleStats({
   const cap = s.capacity;
   return (
     <div className="stats">
-      <Stat value={hoursText(s.weekFree)} label="שעות פנויות בשבוע" />
-      <Stat value={hoursText(s.weekBusy)} label="שעות בפגישות" />
-      {cap && <Stat value={hoursText(cap.freeHours)} label={`פנוי עד סוף ${cap.sprint}`} />}
-      {cap && <Stat value={hoursText(needed)} label={`נדרש ל-${cap.openPoints} נק׳ פתוחות`} />}
+      <Stat tone="good" value={hoursText(s.weekFree)} label="שעות פנויות בשבוע" />
+      <Stat tone="blue" value={hoursText(s.weekBusy)} label="שעות בפגישות" />
+      {cap && (
+        <Stat tone="cyan" value={hoursText(cap.freeHours)} label={`פנוי עד סוף ${cap.sprint}`} />
+      )}
+      {cap && (
+        <Stat
+          tone="violet"
+          value={hoursText(needed)}
+          label={`נדרש ל-${cap.openPoints} נק׳ פתוחות`}
+        />
+      )}
     </div>
   );
 }

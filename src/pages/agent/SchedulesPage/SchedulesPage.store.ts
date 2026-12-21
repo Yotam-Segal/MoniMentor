@@ -4,6 +4,7 @@ export const KIND_LABEL: Record<ScheduleKind, string> = {
   daily: 'מסמך דיילי',
   weekly: 'תכנון שבועי',
   digest: 'סיכום הנהלה',
+  meetings: 'תדריכים לפגישות היום',
   custom: 'בקשה חופשית',
 };
 

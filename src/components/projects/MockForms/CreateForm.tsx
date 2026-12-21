@@ -93,7 +93,7 @@ export default function CreateForm({
           ביטול
         </button>
       </div>
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
     </form>
   );
 }

@@ -20,7 +20,7 @@ export default function ProjectStep({ wizard: { draft, field } }: { wizard: Idea
         </label>
       </div>
       {draft.questions.length > 0 && (
-        <Card title="❓ שאלות פתוחות שכדאי לסגור">
+        <Card title="שאלות פתוחות שכדאי לסגור">
           <ul>
             {draft.questions.map((q) => (
               <li key={q}>{q}</li>

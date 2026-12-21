@@ -11,7 +11,7 @@ type ProjectTicketsProps = { project: ProjectDetail; onChange: () => void };
 // The sprint's tasks in Jira, and the forms that add one.
 export default function ProjectTickets({ project: p, onChange }: ProjectTicketsProps) {
   return (
-    <Card title="🎫 משימות הספרינט ב-Jira">
+    <Card title="משימות הספרינט ב-Jira">
       <NewTask project={p.id} onDone={onChange} />
       <NewMockTask project={p.id} onDone={onChange} />
       <table>

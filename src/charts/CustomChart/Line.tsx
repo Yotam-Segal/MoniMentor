@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import { useState, type MouseEvent } from 'react';
 import { shortDate } from '@/lib/format.ts';
 import type { ChartPoint, ChartSpec } from '@shared/types.ts';
@@ -46,7 +47,7 @@ export default function Line({ spec, points }: LineProps) {
   const at = hover === null || hover >= points.length ? null : points[hover];
 
   return (
-    <div>
+    <DrawOnView>
       <small className="muted">
         {at
           ? `${shortDate(at.date)}: ${fmt(at.value)} ${unitOf(spec)}`
@@ -69,7 +70,14 @@ export default function Line({ spec, points }: LineProps) {
             </text>
           </g>
         ))}
-        <path d={path} fill="none" stroke={SERIES[0]} strokeWidth="2" />
+        <path
+          className="drawnline"
+          pathLength="1"
+          d={path}
+          fill="none"
+          stroke={SERIES[0]}
+          strokeWidth="2"
+        />
         {points.length === 1 && <circle cx={X(0)} cy={Y(values[0])} r="4" fill={SERIES[0]} />}
         {at && (
           <g>
@@ -108,6 +116,6 @@ export default function Line({ spec, points }: LineProps) {
         head={['תאריך', unitOf(spec)]}
         rows={points.map((p) => [shortDate(p.date), fmt(p.value)])}
       />
-    </div>
+    </DrawOnView>
   );
 }

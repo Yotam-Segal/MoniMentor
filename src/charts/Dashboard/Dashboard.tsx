@@ -100,7 +100,7 @@ export default function Dashboard({
             className={panel === 'add' ? 'on' : ''}
             onClick={toggle('add')}
           >
-            ➕ הוספת גרף
+            הוספת גרף
           </button>
           <button
             type="button"
@@ -108,7 +108,7 @@ export default function Dashboard({
             className={panel === 'choose' ? 'on' : ''}
             onClick={toggle('choose')}
           >
-            ⚙️ בחירת גרפים
+            בחירת גרפים
           </button>
         </div>
       )}
@@ -130,7 +130,7 @@ export default function Dashboard({
         <GraphChooser legend={legend} board={board} builtins={builtins} busy={busy} onShow={show} />
       )}
 
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
 
       <div className="grid2 dashgrid">
         {addedFirst && added}

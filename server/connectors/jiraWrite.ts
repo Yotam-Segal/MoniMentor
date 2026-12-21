@@ -1,5 +1,6 @@
 // Changes in Jira that the user makes from the screens. Nothing here runs by itself or from the agents.
 import { MODE, readLive } from '@server/core/data.ts';
+import type { ChangeResult } from '@shared/types.ts';
 import { getConfig } from './config.ts';
 import { refreshIssue } from './sync.ts';
 import { jiraClient, discoverFields, pointsOf, adfText } from './jira.ts';
@@ -154,27 +155,34 @@ async function update(key, body) {
   await request('PUT', `/issue/${key}`, { fields });
 }
 
+// The change already happened; a failed re-read must not look like a failed change (and invite a duplicate).
+async function done(key: string): Promise<ChangeResult> {
+  try {
+    await refreshIssue(key);
+    return { key };
+  } catch (err) {
+    console.error('[jira refresh]', err.message);
+    return { key, warning: 'השינוי נשמר ב-Jira, אבל הרענון נכשל. סנכרנו בהגדרות החיבורים.' };
+  }
+}
+
+/** Creates a task in Jira and reads it back. Only for a request the user sent by a click. */
+export const createIssue = async (body): Promise<ChangeResult> => done(await create(body));
+
+/** Whether an error is about the request (a wrong value, or Jira refusing it) and not a fault of ours. */
+export const isRefusal = (err): boolean =>
+  err instanceof InputError || (err.status >= 400 && err.status < 500);
+
 export function jiraRoutes(app) {
   const route = (fn) => async (req, res) => {
     try {
       res.json(await fn(req));
     } catch (err) {
-      const refused = err instanceof InputError || (err.status >= 400 && err.status < 500);
+      const refused = isRefusal(err);
       if (!refused) console.error(err);
       res.status(refused ? 400 : 500).json({ error: err.message });
     }
   };
-  // The change already happened; a failed re-read must not look like a failed change (and invite a duplicate).
-  const done = async (key) => {
-    try {
-      await refreshIssue(key);
-      return { key };
-    } catch (err) {
-      console.error('[jira refresh]', err.message);
-      return { key, warning: 'השינוי נשמר ב-Jira, אבל הרענון נכשל. סנכרנו במסך החיבורים.' };
-    }
-  };
-
   app.get('/api/jira/writable', (_req, res) => res.json({ writable: writable() }));
   app.get(
     '/api/jira/projects/:project/options',
@@ -182,7 +190,7 @@ export function jiraRoutes(app) {
   );
   app.post(
     '/api/jira/issues',
-    route(async (req) => done(await create(req.body ?? {})))
+    route((req) => createIssue(req.body ?? {}))
   );
   app.get(
     '/api/jira/issues/:key',

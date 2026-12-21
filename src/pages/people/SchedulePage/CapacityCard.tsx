@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import Card from '@/components/ui/Card.tsx';
 import StatusBadge from '@/components/projects/StatusBadge.tsx';
 import TaskLink from '@/components/projects/TaskLink.tsx';
@@ -27,7 +28,7 @@ export default function CapacityCard({
     <Card>
       <div className="progresshead">
         <h2>
-          ⚖️ תכולה מול זמן פנוי (עד {shortDate(cap.until)}, {cap.workdays} ימי עבודה)
+          תכולה מול זמן פנוי (עד {shortDate(cap.until)}, {cap.workdays} ימי עבודה)
         </h2>
         <label className="hpp">
           שעות עבודה לנקודה:
@@ -49,9 +50,9 @@ export default function CapacityCard({
           ? ` · חסרות ${hoursText(needed - cap.freeHours)}`
           : ` · נשארות ${hoursText(cap.freeHours - needed)}`}
       </p>
-      <div className="loadbar">
+      <DrawOnView className="loadbar">
         <span className={loadHealth(ratio)} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
-      </div>
+      </DrawOnView>
       {cap.tasks.length === 0 ? (
         <p className="muted">אין משימות פתוחות באיטרציה.</p>
       ) : (

@@ -30,7 +30,7 @@ export default function DataModeBar({ status, busy, onMode, onSync }: DataModeBa
         נתונים אמיתיים
       </button>
       <button type="button" disabled={busy || !status.anyConnected} onClick={onSync}>
-        ↻ סנכרן עכשיו
+        סנכרן עכשיו
       </button>
     </div>
   );

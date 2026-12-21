@@ -85,6 +85,8 @@ export interface CalendarEvent {
   /** Person ids. */
   people: string[];
   description?: string;
+  /** Everyone invited, as Outlook names them; only for my own real meetings. */
+  invited?: { name: string; email: string }[];
   edited?: boolean;
   created?: boolean;
   deleted?: boolean;
@@ -479,7 +481,127 @@ export interface DigestStats {
   people: unknown[];
 }
 
-export type ScheduleKind = 'daily' | 'weekly' | 'digest' | 'custom';
+// ── Preparing for a meeting ──
+
+/** What the user wrote down after a meeting. Its details are kept, so it outlives the calendar entry. */
+export interface MeetingNote {
+  meetingId: string;
+  title: string;
+  date: ISODate;
+  /** Ids of the others who were in it. */
+  people: string[];
+  text: string;
+  updatedAt: string;
+}
+
+/** The last briefing written for a meeting. */
+export interface MeetingBriefing {
+  markdown: string;
+  /** What the user said they want to get out of the meeting. */
+  focus: string;
+  generatedAt: string;
+}
+
+/** A task the agent found in a meeting's summary. It becomes a real one only when the user approves it. */
+export interface MeetingFollowUp {
+  id: string;
+  title: string;
+  description: string;
+  /** Empty when the summary does not tell, for the user to choose. */
+  projectId: string;
+  /** A person's id; empty when nobody took it on. */
+  assignee: string;
+  /** Empty when no date was agreed. */
+  due: ISODate | '';
+  /** The words of the summary it comes from. */
+  quote: string;
+  /** An open task that seems to cover it already. */
+  existingKey: string | null;
+  state: 'pending' | 'created' | 'dismissed';
+  /** The task that was created. */
+  key: string | null;
+}
+
+/** What the user approves: the task's fields, after any correction. */
+export interface FollowUpInput extends Pick<
+  MeetingFollowUp,
+  'title' | 'description' | 'projectId' | 'assignee' | 'due'
+> {
+  /** Only where `needsPoints`. */
+  points?: number;
+}
+
+/** What a task from a summary can be given. */
+export interface FollowUpOptions {
+  /** False on real data without Jira: there is nowhere to create a task. */
+  canCreate: boolean;
+  /** Mock tasks must have an assignee and points; in Jira both may be left out. */
+  needsPoints: boolean;
+  projects: NamedRef[];
+  people: Pick<Person, 'id' | 'fullName'>[];
+}
+
+/** One of my meetings in the list to choose from. */
+export interface MeetingListItem {
+  id: string;
+  date: ISODate;
+  start: ClockTime;
+  end: ClockTime;
+  title: string;
+  type: EventType;
+  /** Names of the others in it. */
+  with: string[];
+  hasNote: boolean;
+  hasBriefing: boolean;
+}
+
+/** GET /api/meeting-prep */
+export interface MeetingList {
+  upcoming: MeetingListItem[];
+  /** Latest first. */
+  past: MeetingListItem[];
+}
+
+export interface MeetingParticipant extends PersonRef {
+  teamName: string | null;
+  openTickets: number;
+  openPoints: number;
+  /** What needs attention with them and, for a manager, with their people. */
+  attention: AttentionItem[];
+  /** The last time we were in a meeting together. */
+  lastMet: ISODate | null;
+}
+
+/** GET /api/meeting-prep/:id — what the system knows about a meeting; the briefing is written from it. */
+export interface MeetingPrep {
+  meeting: MeetingListItem & { description: string };
+  today: ISODate;
+  participants: MeetingParticipant[];
+  /** Invited people the system knows nothing else about. */
+  others: string[];
+  /** The sprints it is about: named in it, or else the ones its participants work on. */
+  sprints: Pick<
+    ProjectSummary,
+    'id' | 'name' | 'target' | 'progress' | 'expectedProgress' | 'health' | 'healthText'
+  >[];
+  initiatives: NamedRef[];
+  worlds: NamedRef[];
+  /** Open tasks worth raising, most urgent first. */
+  issues: TaskBrief[];
+  /** The previous meeting of the same series, or two weeks back when there is none. */
+  since: { date: ISODate; previous: boolean };
+  /** Tasks closed since then. */
+  closed: TaskBrief[];
+  /** Summaries of earlier meetings that bear on this one, the same series first. */
+  pastNotes: (MeetingNote & { sameSeries: boolean })[];
+  note: MeetingNote | null;
+  briefing: MeetingBriefing | null;
+  /** Tasks found in the summary; null before it was searched. */
+  followUps: MeetingFollowUp[] | null;
+  followUpOptions: FollowUpOptions;
+}
+
+export type ScheduleKind = 'daily' | 'weekly' | 'digest' | 'meetings' | 'custom';
 
 /** What a scheduled task is set to: which document, for which team, on which days and at what time. */
 export interface ScheduleInput {
@@ -518,6 +640,23 @@ export interface ScheduleResult {
   note?: string;
   markdown?: string;
   error?: string;
+  /** When the user first opened it; missing until then. */
+  readAt?: string;
+}
+
+/** The latest document of one scheduled task, for the desk. */
+export interface ReadyDocument extends ScheduleResult {
+  scheduleId: string;
+  name: string;
+  teamName: string | null;
+}
+
+/** GET /api/schedules/ready */
+export interface ReadyData {
+  /** Newest first. */
+  documents: ReadyDocument[];
+  /** For the mark in the menu; 0 when the user hid the card that shows them. */
+  unread: number;
 }
 
 /** A rated answer of the chat. */

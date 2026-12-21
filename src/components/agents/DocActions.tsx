@@ -1,3 +1,4 @@
+import IconSwap from '@/components/ui/IconSwap.tsx';
 import { useState } from 'react';
 
 // "Copy" and "print" for a document an agent wrote.
@@ -16,8 +17,9 @@ export default function DocActions({ markdown }: { markdown: string }) {
 
   return (
     <>
-      <button type="button" onClick={handleCopy}>
-        {copied ? '✓ הועתק' : 'העתק'}
+      <button type="button" className={copied ? 'confirmed' : ''} onClick={handleCopy}>
+        <IconSwap off="copy" onIcon="check" on={copied} />
+        {copied ? 'הועתק' : 'העתק'}
       </button>
       <button type="button" onClick={() => window.print()}>
         הדפס

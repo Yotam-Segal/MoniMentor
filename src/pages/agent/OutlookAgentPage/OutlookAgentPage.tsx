@@ -19,13 +19,13 @@ export default function OutlookAgentPage() {
       </AgentHeader>
       {sources && !sources.calendar && (
         <p className="err">
-          קודם צריך לחבר יומן. <a href="#/connections">למסך החיבורים</a>
+          קודם צריך לחבר יומן. <a href="#/settings/connections">להגדרות החיבורים</a>
         </p>
       )}
       {sources?.calendar && !sources.mail && (
         <p className="muted">
-          📭 המיילים עוד לא זמינים: קישור היומן לא כולל אותם. כדי לקרוא מיילים צריך לחבר את
-          Microsoft ב<a href="#/connections">מסך החיבורים</a>.
+          המיילים עוד לא זמינים: קישור היומן לא כולל אותם. כדי לקרוא מיילים צריך לחבר את Microsoft ב
+          <a href="#/settings/connections">הגדרות החיבורים</a>.
         </p>
       )}
       <AgentChat

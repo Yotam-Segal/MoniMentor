@@ -4,4 +4,4 @@ import type { TaskStatus } from '@shared/types.ts';
 export const OPEN_ORDER: TaskStatus[] = ['Blocked', 'In Review', 'In Progress', 'To Do'];
 
 // The pace bars: what is needed, and what was done (green when on pace, red when behind).
-export const PACE_COLOR = { needed: 'var(--warn)', onPace: '#4cc9a0', behind: '#ff6b81' };
+export const PACE_COLOR = { needed: 'var(--warn)', onPace: 'var(--good)', behind: 'var(--danger)' };

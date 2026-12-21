@@ -9,7 +9,7 @@ const loadHealth = (load: number): Health =>
 // Each person's free time in the week against the open work of the iteration.
 export default function WeekLoad({ stats }: { stats: WeeklyStats }) {
   return (
-    <Card title="⚖️ זמן פנוי מול תכולה">
+    <Card title="זמן פנוי מול תכולה">
       <table>
         <thead>
           <tr>

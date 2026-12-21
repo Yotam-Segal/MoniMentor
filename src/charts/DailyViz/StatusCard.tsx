@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import type { PrioritizedTask, TaskStatus } from '@shared/types.ts';
 import { STATUS_COLOR, STATUS_HE } from '../status.ts';
 import type { ActiveClass } from './DailyViz.tsx';
@@ -22,7 +23,7 @@ export default function StatusCard({ tasks, activeId, active, onPick }: StatusCa
   return (
     <div className="card">
       <h2>סטטוס המשימות</h2>
-      <div className="donutwrap">
+      <DrawOnView className="donutwrap">
         <svg
           viewBox="0 0 140 140"
           className="donut"
@@ -34,6 +35,7 @@ export default function StatusCard({ tasks, activeId, active, onPick }: StatusCa
             const seg = (
               <circle
                 key={x.status}
+                className={active(`s:${x.status}`)}
                 cx="70"
                 cy="70"
                 r={R}
@@ -68,7 +70,7 @@ export default function StatusCard({ tasks, activeId, active, onPick }: StatusCa
             </li>
           ))}
         </ul>
-      </div>
+      </DrawOnView>
     </div>
   );
 }

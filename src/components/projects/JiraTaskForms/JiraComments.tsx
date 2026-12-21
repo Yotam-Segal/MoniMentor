@@ -19,7 +19,7 @@ export default function JiraComments({ comments, busy, onAdd }: JiraCommentsProp
 
   return (
     <>
-      <h3>💬 תגובות</h3>
+      <h3>תגובות</h3>
       {comments.length === 0 && <p className="muted">אין תגובות.</p>}
       <ul className="plain">
         {comments.map((c) => (

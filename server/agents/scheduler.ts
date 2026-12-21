@@ -1,6 +1,6 @@
 // Scheduled tasks (see SCHEDULING.md). A run only reads data and produces a document: the model gets no tools
 // here, so nothing a ticket says can make a scheduled run change or send anything.
-import type { SchedulesData } from '@shared/types.ts';
+import type { ReadyData, ReadyDocument, ScheduleResult, SchedulesData } from '@shared/types.ts';
 import {
   readLive,
   writeLive,
@@ -11,11 +11,13 @@ import {
   REPORT_DATE,
 } from '@server/core/data.ts';
 import { worldContext } from '@server/worlds/worlds.ts';
+import { HOME, isShown } from '@server/projects/widgets.ts';
 import { local, shiftDays } from '@server/connectors/util.ts';
 import { connectionStatus, syncAll } from '@server/connectors/sync.ts';
 import { generateDaily, dailyTeams } from './daily.ts';
 import { generateWeekly } from './weekly.ts';
 import { generateDigest } from './digest.ts';
+import { generateDayBriefings } from './dayBriefings.ts';
 import { capacityContext } from '@server/people/availability.ts';
 import { getEvents } from '@server/people/events.ts';
 import { complete, llmReady } from '@server/core/llm.ts';
@@ -24,11 +26,14 @@ export const KINDS = {
   daily: 'מסמך דיילי',
   weekly: 'תכנון שבועי',
   digest: 'סיכום הנהלה',
+  meetings: 'תדריכים לפגישות היום',
   custom: 'בקשה חופשית',
 };
 const TEAM_KINDS = ['daily', 'weekly'];
 const MAX_SCHEDULES = 10;
 const MAX_RESULTS = 30;
+/** How long a document stays on the desk. */
+const READY_DAYS = 7;
 
 export class ScheduleError extends Error {}
 const need = (cond, message) => {
@@ -106,6 +111,36 @@ export function listSchedules(): SchedulesData {
 
 export const resultsOf = (id) => (find(id), loadResults()[id] ?? []);
 
+/** The latest document of each schedule, from the last days and the current data mode. */
+export function readyDocuments(): ReadyData {
+  const results: Record<string, ScheduleResult[]> = loadResults();
+  const teams = dailyTeams();
+  const since = new Date(Date.now() - READY_DAYS * 86400000).toISOString();
+  const documents = load()
+    .flatMap((s): ReadyDocument[] => {
+      const latest = results[s.id]?.[0];
+      if (!latest || latest.mode !== MODE || latest.at < since) return [];
+      const teamName = teams.find((t) => t.id === s.teamId)?.name ?? null;
+      return [{ ...latest, scheduleId: s.id, name: s.name, teamName }];
+    })
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const unread = isShown(HOME, 'ready') ? documents.filter((d) => !d.readAt).length : 0;
+  return { documents, unread };
+}
+
+/** The user opened the document made at `at`; the older ones of the schedule are no longer news either. */
+export function markRead(id: string, at: unknown): ReadyData {
+  find(id);
+  need(typeof at === 'string', 'חסר זמן התוצר');
+  const results: Record<string, ScheduleResult[]> = loadResults();
+  const readAt = new Date().toISOString();
+  writeLive('schedule-results', {
+    ...results,
+    [id]: (results[id] ?? []).map((r) => (r.at <= at && !r.readAt ? { ...r, readAt } : r)),
+  });
+  return readyDocuments();
+}
+
 export function createSchedule(input) {
   const list = load();
   need(list.length < MAX_SCHEDULES, `אפשר להגדיר עד ${MAX_SCHEDULES} תזמונים`);
@@ -161,6 +196,7 @@ async function produce(s) {
   if (s.kind === 'daily') return (await generateDaily(s.teamId)).markdown;
   if (s.kind === 'weekly') return (await generateWeekly(s.teamId)).markdown;
   if (s.kind === 'digest') return (await generateDigest()).markdown;
+  if (s.kind === 'meetings') return generateDayBriefings();
   return complete({
     system: CUSTOM_SYSTEM,
     prompt: `הבקשה: ${s.prompt}\n${teamContext()}${capacityContext()}${myWeek()}${worldContext()}`,
@@ -186,7 +222,7 @@ export async function runSchedule(id) {
     need(llmReady(), 'ANTHROPIC_API_KEY חסר בקובץ .env');
     need(
       s.mode === MODE,
-      `התזמון נוצר על ${s.mode === 'live' ? 'נתונים אמיתיים' : 'נתוני דמה'}; עברו למצב הזה במסך החיבורים`
+      `התזמון נוצר על ${s.mode === 'live' ? 'נתונים אמיתיים' : 'נתוני דמה'}; עברו למצב הזה בהגדרות החיבורים`
     );
     need(
       !s.teamId || dailyTeams().some((t) => t.id === s.teamId),
@@ -254,6 +290,14 @@ export function scheduleRoutes(app) {
   app.get(
     '/api/schedules',
     route(() => listSchedules())
+  );
+  app.get(
+    '/api/schedules/ready',
+    route(() => readyDocuments())
+  );
+  app.put(
+    '/api/schedules/:id/read',
+    route((req) => markRead(req.params.id, req.body?.at))
   );
   app.post(
     '/api/schedules',

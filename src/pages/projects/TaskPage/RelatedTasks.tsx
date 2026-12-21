@@ -7,7 +7,7 @@ import type { TaskDetail } from '@shared/types.ts';
 export default function RelatedTasks({ tasks }: { tasks: TaskDetail['related'] }) {
   if (tasks.length === 0) return null;
   return (
-    <Card title="🔗 משימות נוספות בספרינט">
+    <Card title="משימות נוספות בספרינט">
       <table>
         <tbody>
           {tasks.map((r) => (

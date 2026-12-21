@@ -12,7 +12,7 @@ export default function Loads({ tasks, capacity }: LoadsProps) {
   if (!ids.length) return null;
   if (!capacity) return <p className="muted small">מחשב זמן פנוי…</p>;
   return (
-    <Card title="⚖️ עומס בתקופת הספרינט">
+    <Card title="עומס בתקופת הספרינט">
       <div className="scrollx">
         <table>
           <thead>

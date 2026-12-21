@@ -33,6 +33,7 @@ export const BUILTINS = [
   { id: 'risks', title: 'סיכונים וחסמים' },
 ];
 const HOME_BUILTINS = [
+  { id: 'ready', title: 'מוכן בשבילך' },
   { id: 'attention', title: 'דורש קשב עכשיו' },
   { id: 'schedule', title: 'בלו"ז קרוב' },
   { id: 'tasks', title: 'משימות פתוחות' },
@@ -451,6 +452,10 @@ export function dashboard(projectId) {
     })),
   };
 }
+
+/** Whether the user left a graph or card on the screen. */
+export const isShown = (scope: string, id: string): boolean =>
+  !readAll()[idOf(scope)]?.hidden.includes(id);
 
 export const widgetCount = (projectId) => readAll()[idOf(projectId)]?.widgets.length ?? 0;
 

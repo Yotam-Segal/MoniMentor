@@ -33,7 +33,7 @@ export default function WeeklyPage() {
           onChange={weekly.pickTeam}
         />
         <button type="button" onClick={weekly.regenerate} disabled={busy || !weekly.teamId}>
-          ↻ הפק מחדש
+          הפק מחדש
         </button>
         {doc && <DocActions markdown={doc.markdown} />}
       </div>
@@ -47,7 +47,7 @@ export default function WeeklyPage() {
       )}
 
       <AgentDocument
-        heading="📝 התוכנית לשבוע"
+        heading="התוכנית לשבוע"
         as="weekly"
         steps={WEEKLY_STEPS}
         busy={busy}
