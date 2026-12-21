@@ -8,6 +8,7 @@ Run with `npm run dev` (web on 5173, server on `API_PORT`, default 3001).
 - `npm run typecheck` (`tsc -p .`) passes.
 - `npm run format:check` passes (`npm run format` fixes it). Prettier is the only formatter: no hand formatting rules.
 - `npx vite build` passes.
+- `npm test` passes. A new or changed rule on the server gets a test next to it (`work.ts` → `work.test.ts`).
 - A change to what a screen shows is checked in the browser, not only by the compiler.
 
 ## Where code goes
@@ -23,6 +24,15 @@ src/
 ├── chat/               # the chat: provider, messages, composer, agent chat
 ├── lib/                # hooks and helpers with no UI (api, hooks, format, …)
 └── styles/             # global CSS
+server/
+├── index.ts            # the security checks, mounting the routes, the start
+├── testing.ts          # for the tests: startClean(), expectRefusal() (testing.setup.ts runs before each test file)
+├── routes/             # one file per area of the API; the only place that knows Express
+├── core/               # what every area uses: errors.ts, http.ts (route), data.ts, files.ts, llm.ts, structured.ts
+├── connectors/         # Jira, GitHub, Outlook: fetching, syncing, and the writes to Jira
+├── people/, projects/, worlds/, initiatives/  # the rules and the saved data of each area
+├── agents/             # everything that asks the model, and the scheduler
+└── data/               # the mock data, and the user's own saved files (git-ignored)
 shared/types.ts         # every type the server sends and the client reads
 ```
 
@@ -66,6 +76,29 @@ pages/{area}/{Page}/
 - Changing: `useAction()` (`busy`, `error`, `run`) with `api<T>(method, url, body)` from `lib/api.ts`.
 - `fetch` directly only where `api()` cannot do it: a streamed answer (chat, building a graph) or a file upload.
 - Keep one source for each piece of data: derive values instead of copying them into more state.
+
+## Server
+
+- A route only reads the request and calls one function: `route((req) => updateWorld(req.params.id, req.body ?? {}))`.
+  `route` (`core/http.ts`) answers with the result as JSON and turns errors into answers, so no `try/catch` in a route.
+  Only a streamed answer or a file download is written by hand, with `sendError` / `messageOf`.
+- Rules live in the area's own files, never in a route and never only on the screen.
+- A broken rule is `need(condition, 'הודעה בעברית')` (`core/errors.ts`), with `404` as a third argument when something
+  was not found. There is one error type for the user, `AppError`; do not add error classes per module.
+- The text of any other error never reaches the screen: it is logged, and the user gets a general message. So an error
+  worth showing (Jira refused, the calendar link is wrong) must be an `AppError`, or an `UpstreamError` when another
+  service answered with an error status.
+- Every call to the model goes through `core/llm.ts`, which checks the API key and makes its errors readable.
+  Call `requireLlm()` only to fail before other work starts.
+- Areas and agents may import from `core/`; `core/` never imports from an area, an agent or a route.
+  The one exception is `data.ts`, which builds the live data with `connectors/build.ts` and `connectors/util.ts`.
+- Files are saved only with `writeFileSafe`. Each saved file has a variable in `process.env` that moves it
+  (`WORK_FILE`, `WORLDS_DIR`, …): test on a copy, never on the files in `server/data`, which hold the user's records.
+  A new one is also added to `testing.setup.ts`, which moves them all to a temporary folder for the tests.
+- Tests call the area's functions on the mock data (its "today" is 2026-12-02), and never the model or a real service.
+- What the model proposes changes nothing until the user approves it.
+- The server listens on 127.0.0.1 only and refuses other hosts and origins.
+- New and touched server code gets types for its parameters, although `noImplicitAny` is still off.
 
 ## Effects and state
 

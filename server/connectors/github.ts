@@ -43,7 +43,8 @@ export async function fetchGithub(cfg) {
     try {
       list = await all(`/repos/${repo.full_name}/commits?since=${since}`);
     } catch (err) {
-      if (err.status !== 409) skipped.push(`${repo.full_name} (${err.status ?? err.message})`); // 409 = empty repository
+      if (err.upstreamStatus !== 409)
+        skipped.push(`${repo.full_name} (${err.upstreamStatus ?? err.message})`); // 409 = empty repository
       continue;
     }
     for (const c of list) {

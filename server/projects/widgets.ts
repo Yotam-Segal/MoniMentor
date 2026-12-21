@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { need } from '@server/core/errors.ts';
 import { writeFileSafe } from '@server/core/files.ts';
 import {
   MODE,
@@ -20,11 +21,6 @@ import type { ChartData, Commit, Ticket } from '@shared/types.ts';
 type ScopedCommit = Commit & { project?: string };
 type Item = Ticket | ScopedCommit;
 const isTicket = (x: Item): x is Ticket => 'key' in x;
-
-export class WidgetError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new WidgetError(message);
-};
 
 export const BUILTINS = [
   { id: 'burnup', title: 'התקדמות לאורך זמן (Burn-up)' },
@@ -427,7 +423,7 @@ const file = () =>
 const readAll = () => (existsSync(file()) ? JSON.parse(readFileSync(file(), 'utf8')) : {});
 const idOf = (projectId) => `${MODE}:${projectId}`;
 const needScope = (scope) =>
-  need(isHome(scope) || projects.some((p) => p.id === scope), 'ספרינט לא נמצא');
+  need(isHome(scope) || projects.some((p) => p.id === scope), 'ספרינט לא נמצא', 404);
 
 function change(projectId, fn) {
   needScope(projectId);

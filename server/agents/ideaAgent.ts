@@ -2,6 +2,7 @@
 // The model only proposes. Everything stays a draft in the browser until the user approves it in the last step,
 // and only then is it created (createIdeaPlan).
 import type { IdeaCapacity, IdeaOptions, TaskType } from '@shared/types.ts';
+import { need } from '@server/core/errors.ts';
 import { llmReady } from '@server/core/llm.ts';
 import { askStructured, list, object, str } from '@server/core/structured.ts';
 import { MODE, REPORT_DATE, jira, orgMembers } from '@server/core/data.ts';
@@ -21,12 +22,7 @@ import {
   updateInitiative,
 } from '@server/initiatives/initiatives.ts';
 
-export class IdeaError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new IdeaError(message);
-};
 const needMock = () => need(MODE === 'mock', 'הסוכן יוצר כרגע ספרינטים ומשימות רק בנתוני דמה');
-const needModel = () => need(llmReady(), 'ANTHROPIC_API_KEY חסר בקובץ .env');
 
 const MAX_TASKS = 40;
 const MAX_DAYS = 365;
@@ -71,7 +67,6 @@ type AssignmentsAnswer = { assignments: { task: number; person_id: string; reaso
 
 // One structured answer from the model: it is asked to call the tool exactly once.
 async function propose<T>({ name, description, schema, system, content }): Promise<T> {
-  needModel();
   const { result, answer } = await askStructured<T>({
     name,
     description,

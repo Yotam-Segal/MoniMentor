@@ -1,14 +1,10 @@
 // Changes in Jira that the user makes from the screens. Nothing here runs by itself or from the agents.
 import { MODE, readLive } from '@server/core/data.ts';
+import { need } from '@server/core/errors.ts';
 import type { ChangeResult } from '@shared/types.ts';
 import { getConfig } from './config.ts';
 import { refreshIssue } from './sync.ts';
 import { jiraClient, discoverFields, pointsOf, adfText } from './jira.ts';
-
-class InputError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new InputError(message);
-};
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]*-\d+$/;
 const PROJECT_KEY = /^[A-Z][A-Z0-9_]*$/;
@@ -104,7 +100,8 @@ async function create(body) {
 }
 
 // Fresh from Jira (the synced copy truncates long descriptions).
-export async function details(key) {
+export async function details(value: string) {
+  const key = issueKey(value);
   const { get } = client();
   const ids = await discoverFields(get);
   const wanted = [
@@ -169,60 +166,26 @@ async function done(key: string): Promise<ChangeResult> {
 /** Creates a task in Jira and reads it back. Only for a request the user sent by a click. */
 export const createIssue = async (body): Promise<ChangeResult> => done(await create(body));
 
-/** Whether an error is about the request (a wrong value, or Jira refusing it) and not a fault of ours. */
-export const isRefusal = (err): boolean =>
-  err instanceof InputError || (err.status >= 400 && err.status < 500);
+/** Changes the fields that are sent. */
+export async function updateIssue(value: string, body): Promise<ChangeResult> {
+  const key = issueKey(value);
+  await update(key, body);
+  return done(key);
+}
 
-export function jiraRoutes(app) {
-  const route = (fn) => async (req, res) => {
-    try {
-      res.json(await fn(req));
-    } catch (err) {
-      const refused = isRefusal(err);
-      if (!refused) console.error(err);
-      res.status(refused ? 400 : 500).json({ error: err.message });
-    }
-  };
-  app.get('/api/jira/writable', (_req, res) => res.json({ writable: writable() }));
-  app.get(
-    '/api/jira/projects/:project/options',
-    route((req) => createOptions(req.params.project))
-  );
-  app.post(
-    '/api/jira/issues',
-    route((req) => createIssue(req.body ?? {}))
-  );
-  app.get(
-    '/api/jira/issues/:key',
-    route((req) => details(issueKey(req.params.key)))
-  );
-  app.put(
-    '/api/jira/issues/:key',
-    route(async (req) => {
-      const key = issueKey(req.params.key);
-      await update(key, req.body ?? {});
-      return done(key);
-    })
-  );
-  app.post(
-    '/api/jira/issues/:key/transition',
-    route(async (req) => {
-      const key = issueKey(req.params.key);
-      need(/^\d+$/.test(req.body?.id), 'סטטוס לא תקין');
-      await client().request('POST', `/issue/${key}/transitions`, {
-        transition: { id: req.body.id },
-      });
-      return done(key);
-    })
-  );
-  app.post(
-    '/api/jira/issues/:key/comments',
-    route(async (req) => {
-      const key = issueKey(req.params.key);
-      const text = String(req.body?.text ?? '').trim();
-      need(text && text.length <= 10000, 'תגובה ריקה או ארוכה מדי');
-      await client().request('POST', `/issue/${key}/comment`, { body: adf(text) });
-      return { key };
-    })
-  );
+/** Moves a task to another status, by the id of one of its transitions. */
+export async function moveIssue(value: string, transition): Promise<ChangeResult> {
+  const key = issueKey(value);
+  need(/^\d+$/.test(transition), 'סטטוס לא תקין');
+  await client().request('POST', `/issue/${key}/transitions`, { transition: { id: transition } });
+  return done(key);
+}
+
+/** Adds a comment to a task. */
+export async function addComment(value: string, body): Promise<ChangeResult> {
+  const key = issueKey(value);
+  const text = String(body ?? '').trim();
+  need(text && text.length <= 10000, 'תגובה ריקה או ארוכה מדי');
+  await client().request('POST', `/issue/${key}/comment`, { body: adf(text) });
+  return { key };
 }

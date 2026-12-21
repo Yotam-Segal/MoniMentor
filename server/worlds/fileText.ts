@@ -1,12 +1,8 @@
 // Gets the text out of an uploaded file: plain text as it is, Word (.docx) unpacked here, PDF read by the model.
 import { extname } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
+import { AppError, need } from '@server/core/errors.ts';
 import { llmReady, readPdf } from '@server/core/llm.ts';
-
-export class FileError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new FileError(message);
-};
 
 const TEXT_TYPES = [
   '.txt',
@@ -63,7 +59,7 @@ function unzip(buffer, wanted) {
     }
     at += 46 + nameLength + buffer.readUInt16LE(at + 30) + buffer.readUInt16LE(at + 32);
   }
-  throw new FileError('קובץ Word לא תקין');
+  throw new AppError('קובץ Word לא תקין');
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
@@ -73,7 +69,7 @@ function docx(buffer) {
   try {
     xml = unzip(buffer, 'word/document.xml').toString('utf8');
   } catch {
-    throw new FileError('לא הצלחתי לקרוא את קובץ ה-Word');
+    throw new AppError('לא הצלחתי לקרוא את קובץ ה-Word');
   }
   return xml
     .replace(/<w:tab\/>|<\/w:tc>/g, '\t')
@@ -102,6 +98,6 @@ export async function extractText(name, buffer) {
     return await readPdf(buffer);
   } catch (err) {
     console.error(err);
-    throw new FileError('לא הצלחתי לקרוא את ה-PDF. ייתכן שהוא מוגן, ארוך מדי או פגום');
+    throw new AppError('לא הצלחתי לקרוא את ה-PDF. ייתכן שהוא מוגן, ארוך מדי או פגום');
   }
 }

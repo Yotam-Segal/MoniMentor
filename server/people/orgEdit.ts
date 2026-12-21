@@ -1,12 +1,8 @@
 import { team, ME_ID, saveOrg, subtreeIds, orgMembers } from '@server/core/data.ts';
+import { need } from '@server/core/errors.ts';
 
 const byId = (id) => team.find((p) => p.id === id);
 const inOrg = (id) => orgMembers().some((p) => p.id === id);
-
-export class OrgError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new OrgError(message);
-};
 
 // People from the general list who are not currently part of the org.
 export function pool() {

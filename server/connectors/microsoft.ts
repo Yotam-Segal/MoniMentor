@@ -1,4 +1,5 @@
 // Microsoft Graph connector: sign-in with a device code, then read-only access to calendars and mail.
+import { AppError, UpstreamError } from '@server/core/errors.ts';
 import { local, today, shiftDays } from './util.ts';
 
 const SCOPE = 'offline_access User.Read Calendars.Read Calendars.Read.Shared Mail.Read';
@@ -25,7 +26,7 @@ async function oauth(path, params) {
 }
 // Only the first line of Microsoft's description: the rest is tracing noise.
 const oauthError = (body) =>
-  new Error(
+  new AppError(
     String(body.error_description || body.error || 'שגיאת התחברות ל-Microsoft').split('\n')[0]
   );
 
@@ -51,7 +52,7 @@ export async function pollDeviceCode(clientId, flow, cancelled) {
     if (body.error === 'slow_down') wait += 5000;
     else if (body.error !== 'authorization_pending') throw oauthError(body);
   }
-  throw new Error('פג תוקף הקוד, צריך להתחיל מחדש');
+  throw new AppError('פג תוקף הקוד, צריך להתחיל מחדש');
 }
 
 async function accessToken(cfg, onRefreshToken) {
@@ -71,15 +72,13 @@ function graphClient(token) {
     const url = pathOrUrl.startsWith('http') ? pathOrUrl : `${graphBase()}${pathOrUrl}`;
     // The token is only ever sent to Graph, also when following paging links.
     if (new URL(url).origin !== new URL(graphBase()).origin)
-      throw new Error('קישור דפדוף לא צפוי מ-Microsoft');
+      throw new AppError('קישור דפדוף לא צפוי מ-Microsoft');
     const res = await fetch(url, {
       headers: { Authorization: `Bearer ${token}`, ...headers },
       signal: AbortSignal.timeout(30000),
     });
     if (!res.ok) {
-      const err: Error & { status?: number } = new Error(`Microsoft Graph → HTTP ${res.status}`);
-      err.status = res.status;
-      throw err;
+      throw new UpstreamError(`Microsoft Graph → HTTP ${res.status}`, res.status);
     }
     return res.json();
   };
@@ -194,7 +193,7 @@ export async function fetchMicrosoft(
       byEmail[email] = await eventsOf(`/users/${encodeURIComponent(email)}/calendar`);
     } catch (err) {
       // Not shared with me (or not reachable from this account).
-      if (![400, 401, 403, 404].includes(err.status)) throw err;
+      if (![400, 401, 403, 404].includes(err.upstreamStatus)) throw err;
     }
   }
 
@@ -213,8 +212,10 @@ export async function mailbox(cfg, onRefreshToken) {
   const graph = graphClient(await accessToken(cfg, onRefreshToken));
   const get = (path: string, headers?: Record<string, string>) =>
     graph.get(path, headers).catch((err) => {
-      if (err.status === 403)
-        throw new Error('אין הרשאה לקרוא מיילים. נתקו את Microsoft בהגדרות החיבורים והתחברו מחדש.');
+      if (err.upstreamStatus === 403)
+        throw new AppError(
+          'אין הרשאה לקרוא מיילים. נתקו את Microsoft בהגדרות החיבורים והתחברו מחדש.'
+        );
       throw err;
     });
   return {

@@ -1,14 +1,11 @@
-import type { Express, Request, Response } from 'express';
-import { llmReady } from '@server/core/llm.ts';
+// The API of the projects, their tasks and graphs, and the search.
+import type { Express, Request } from 'express';
+import { logUnexpected, messageOf, need } from '@server/core/errors.ts';
+import { queryText, route } from '@server/core/http.ts';
+import { llmReady, requireLlm } from '@server/core/llm.ts';
 import { taskDetail } from '@server/projects/tasks.ts';
 import { search } from '@server/core/search.ts';
-import {
-  dashboard,
-  showWidget,
-  removeWidget,
-  HOME,
-  WidgetError,
-} from '@server/projects/widgets.ts';
+import { dashboard, showWidget, removeWidget, HOME } from '@server/projects/widgets.ts';
 import { createCharts } from '@server/agents/chartAgent.ts';
 import { suggestAssignees } from '@server/agents/assigneeAgent.ts';
 import {
@@ -18,69 +15,53 @@ import {
   taskForm,
   updateTask,
   deleteTask,
-  WorkError,
 } from '@server/projects/work.ts';
 import { meId } from '@server/people/org.ts';
 import { projectsForTeam, projectDetail } from '@server/projects/projects.ts';
 
-export function projectRoutes(app: Express) {
-  const workAction = (fn: (req: Request) => unknown) => (req: Request, res: Response) => {
-    try {
-      res.json(fn(req));
-    } catch (err) {
-      if (!(err instanceof WorkError)) console.error(err);
-      res.status(err instanceof WorkError ? 400 : 500).json({ error: err.message });
-    }
-  };
-  app.post('/api/mock/suggest-assignee', async (req, res) => {
-    try {
-      if (!llmReady()) throw new WorkError('ANTHROPIC_API_KEY חסר בקובץ .env');
-      res.json(await suggestAssignees(req.body ?? {}));
-    } catch (err) {
-      if (!(err instanceof WorkError)) console.error(err);
-      res.status(err instanceof WorkError ? 400 : 500).json({ error: err.message });
-    }
-  });
-  app.get('/api/mock/options', (_req, res) => res.json(workOptions()));
+/** Adds the routes of the projects, tasks, graphs and search. */
+export function projectRoutes(app: Express): void {
+  app.post(
+    '/api/mock/suggest-assignee',
+    route((req) => suggestAssignees(req.body ?? {}))
+  );
+  app.get('/api/mock/options', route(workOptions));
   app.post(
     '/api/mock/projects',
-    workAction((req) => createProject(req.body ?? {}))
+    route((req) => createProject(req.body ?? {}))
   );
   app.post(
     '/api/mock/tasks',
-    workAction((req) => createTask(req.body ?? {}))
+    route((req) => createTask(req.body ?? {}))
   );
   app.get(
     '/api/mock/tasks/:key',
-    workAction((req) => taskForm(req.params.key))
+    route((req) => taskForm(req.params.key))
   );
   app.put(
     '/api/mock/tasks/:key',
-    workAction((req) => updateTask(req.params.key, req.body ?? {}))
+    route((req) => updateTask(req.params.key, req.body ?? {}))
   );
   app.delete(
     '/api/mock/tasks/:key',
-    workAction((req) => deleteTask(req.params.key))
+    route((req) => deleteTask(req.params.key))
   );
 
-  app.get('/api/projects', (req, res) =>
-    res.json(projectsForTeam(String(req.query.team || meId())))
+  app.get(
+    '/api/projects',
+    route((req) => projectsForTeam(queryText(req, 'team') || meId()))
   );
   // The graphs of a project screen and of the home screen. Every successful change answers with the new screen.
   function widgetRoutes(base: string, scopeOf: (req: Request) => string) {
-    const action =
-      (fn: (scope: string, req: Request) => unknown) => async (req: Request, res: Response) => {
-        try {
-          await fn(scopeOf(req), req);
-          res.json({ ...dashboard(scopeOf(req)), canCreate: llmReady() });
-        } catch (err) {
-          if (!(err instanceof WidgetError)) console.error(err);
-          res.status(err instanceof WidgetError ? 400 : 500).json({ error: err.message });
-        }
-      };
+    const board = (scope: string) => ({ ...dashboard(scope), canCreate: llmReady() });
+    const action = (change: (scope: string, req: Request) => void) =>
+      route((req) => {
+        change(scopeOf(req), req);
+        return board(scopeOf(req));
+      });
     app.get(
       base,
-      action(() => {})
+      route((req) => board(scopeOf(req)))
     );
     // Building a graph takes a while, so it answers with one JSON line per step and then the new screen (or an error).
     app.post(base, async (req, res) => {
@@ -88,12 +69,12 @@ export function projectRoutes(app: Express) {
       res.setHeader('Cache-Control', 'no-cache');
       const send = (line) => res.write(`${JSON.stringify(line)}\n`);
       try {
-        if (!llmReady()) throw new WidgetError('ANTHROPIC_API_KEY חסר בקובץ .env');
+        requireLlm();
         await createCharts(scopeOf(req), req.body?.request, (step) => send({ step }));
-        send({ board: { ...dashboard(scopeOf(req)), canCreate: true } });
+        send({ board: board(scopeOf(req)) });
       } catch (err) {
-        if (!(err instanceof WidgetError)) console.error(err);
-        send({ error: err.message });
+        logUnexpected(err);
+        send({ error: messageOf(err) });
       }
       res.end();
     });
@@ -109,18 +90,25 @@ export function projectRoutes(app: Express) {
   widgetRoutes('/api/project/:id/widgets', (req) => req.params.id);
   widgetRoutes('/api/home/widgets', () => HOME);
 
-  app.get('/api/project/:id', (req, res) => {
-    const detail = projectDetail(req.params.id);
-    if (!detail) return res.status(404).json({ error: 'ספרינט לא נמצא' });
-    res.json(detail);
-  });
-
-  app.get('/api/search', (req, res) =>
-    res.json(search(String(req.query.q ?? '').slice(0, 100), req.query.type))
+  app.get(
+    '/api/project/:id',
+    route((req) => {
+      const detail = projectDetail(req.params.id);
+      need(detail, 'ספרינט לא נמצא', 404);
+      return detail;
+    })
   );
-  app.get('/api/task/:key', (req, res) => {
-    const task = taskDetail(req.params.key);
-    if (!task) return res.status(404).json({ error: 'משימה לא נמצאה' });
-    res.json(task);
-  });
+
+  app.get(
+    '/api/search',
+    route((req) => search((queryText(req, 'q') ?? '').slice(0, 100), queryText(req, 'type')))
+  );
+  app.get(
+    '/api/task/:key',
+    route((req) => {
+      const task = taskDetail(req.params.key);
+      need(task, 'משימה לא נמצאה', 404);
+      return task;
+    })
+  );
 }

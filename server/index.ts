@@ -2,8 +2,10 @@ import 'dotenv/config';
 import express from 'express';
 import { MODE, REPORT_DATE, reload } from './core/data.ts';
 import { today } from './connectors/util.ts';
-import { jiraRoutes } from './connectors/jiraWrite.ts';
-import { scheduleRoutes, startScheduler } from './agents/scheduler.ts';
+import { logUnexpected } from './core/errors.ts';
+import { startScheduler } from './agents/scheduler.ts';
+import { jiraRoutes } from './routes/jira.ts';
+import { scheduleRoutes } from './routes/schedules.ts';
 import { connectionRoutes } from './routes/connections.ts';
 import { agentRoutes } from './routes/agents.ts';
 import { orgRoutes } from './routes/org.ts';
@@ -58,7 +60,7 @@ app.use('/api', (_req, res) =>
 app.use((err, _req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (res.headersSent) return next(err);
   const status = err.status ?? 500;
-  if (status >= 500) console.error(err);
+  if (status >= 500) logUnexpected(err);
   res
     .status(status)
     .json({ error: err.type === 'entity.too.large' ? 'התוכן גדול מדי' : 'אירעה שגיאה בשרת' });

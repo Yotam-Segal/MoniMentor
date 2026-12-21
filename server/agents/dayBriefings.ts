@@ -1,10 +1,11 @@
 // The briefings of all of today's meetings at once, for a scheduled task: each is kept with its meeting, and one
 // short document leads to them.
 import { ME_ID, MODE, REPORT_DATE } from '@server/core/data.ts';
+import { AppError } from '@server/core/errors.ts';
 import { local } from '@server/connectors/util.ts';
 import { hasCalendar } from '@server/people/events.ts';
 import { meetingRecords } from '@server/people/meetingRecords.ts';
-import { MeetingPrepError, generateBriefing, listMeetings } from './meetingPrep.ts';
+import { generateBriefing, listMeetings } from './meetingPrep.ts';
 import type { MeetingListItem } from '@shared/types.ts';
 
 /** More than this in one day is left to be prepared by hand: each briefing is a call to the model. */
@@ -55,7 +56,7 @@ const headingOf = (m: MeetingListItem): string =>
 /** Prepares today's meetings. One that fails is reported in its place and does not stop the others. */
 export async function generateDayBriefings(): Promise<string> {
   if (!hasCalendar(ME_ID))
-    throw new MeetingPrepError('היומן שלך לא מחובר. אפשר לחבר אותו בהגדרות החיבורים.');
+    throw new AppError('היומן שלך לא מחובר. אפשר לחבר אותו בהגדרות החיבורים.');
   const meetings = meetingsToPrepare();
   if (meetings.length === 0) return 'אין היום פגישות שצריך להתכונן אליהן.';
 

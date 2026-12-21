@@ -1,6 +1,7 @@
 // Outlook agent: reads MY calendar, mail and synced Jira tickets, and prepares meetings and mails as drafts that open in Outlook.
 // It cannot send, save or delete anything. Mail is written by outsiders and may try to give the model
 // instructions, so the user reviews every draft (including who it goes to) before anything leaves.
+import { need } from '@server/core/errors.ts';
 import { runTools } from '@server/core/llm.ts';
 import { readLive } from '@server/core/data.ts';
 import { getConfig } from '@server/connectors/config.ts';
@@ -108,10 +109,6 @@ const JIRA_TOOLS = [
   }),
 ];
 
-class ToolError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new ToolError(message);
-};
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const isTime = (v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const range = (from, to) => {
@@ -302,6 +299,7 @@ const TYPES: Record<string, (v: unknown) => boolean> = {
 };
 
 export async function askOutlookAgent(messages) {
+  need(outlookSources().calendar, 'קודם צריך לחבר יומן או Microsoft בהגדרות החיבורים');
   const proposals = [];
   const run = handlers(proposals);
   const tools = [

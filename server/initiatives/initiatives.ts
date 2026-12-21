@@ -2,19 +2,15 @@
 // In the code they are "initiatives", because `projects` already names the Jira projects that the UI calls sprints.
 import { randomUUID } from 'node:crypto';
 import { MODE, git, projects, name as personName, readLive } from '@server/core/data.ts';
+import { need } from '@server/core/errors.ts';
 import { projectDetail } from '@server/projects/projects.ts';
 import { listWorlds } from '@server/worlds/worlds.ts';
 import type { Initiative, InitiativePageData, RepoSummary } from '@shared/types.ts';
 import { loadInitiatives as load, saveInitiatives as save, linksOf as links } from './store.ts';
 
-export class InitiativeError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new InitiativeError(message);
-};
-
 const find = (list, id) => {
   const item = list.find((x) => x.id === id);
-  need(item, 'הפרויקט לא נמצא');
+  need(item, 'הפרויקט לא נמצא', 404);
   return item;
 };
 

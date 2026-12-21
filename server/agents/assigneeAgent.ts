@@ -1,18 +1,15 @@
 // Suggests who should take a new task. The server computes everyone's free time from the calendar and the
 // open work; the model only weighs it against the role and explains. Nothing is assigned until the user picks.
+import { need } from '@server/core/errors.ts';
 import { runTools } from '@server/core/llm.ts';
 import { MODE, REPORT_DATE, jira, projects, orgMembers } from '@server/core/data.ts';
 import { hasCalendar, addDays } from '@server/people/events.ts';
 import { daysBetween } from '@server/people/availability.ts';
 import { isDate } from '@server/people/meetings.ts';
-import { WorkError } from '@server/projects/work.ts';
 import { worldContext } from '@server/worlds/worlds.ts';
 
 const MAX_SUGGESTIONS = 3;
 const NO_SPRINT_DAYS = 14;
-const need = (cond, message) => {
-  if (!cond) throw new WorkError(message);
-};
 const round = (n) => Math.round(n * 10) / 10;
 const freeHours = (id, from, to) =>
   round(daysBetween(id, from, to).reduce((s, d) => s + d.freeHours, 0));

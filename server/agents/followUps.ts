@@ -2,6 +2,7 @@
 // A task is created only by createFollowUp, which runs when the user approves one, with the fields they approved.
 import { randomUUID } from 'node:crypto';
 import { ME_ID, MODE, jira, name } from '@server/core/data.ts';
+import { need } from '@server/core/errors.ts';
 import { askStructured, list, object, str } from '@server/core/structured.ts';
 import { safeId } from '@server/connectors/build.ts';
 import { createIssue, createOptions } from '@server/connectors/jiraWrite.ts';
@@ -9,7 +10,7 @@ import { addDays } from '@server/people/events.ts';
 import { isDate } from '@server/people/meetings.ts';
 import { meetingRecords, saveMeetingRecord } from '@server/people/meetingRecords.ts';
 import { createTask, workOptions } from '@server/projects/work.ts';
-import { MeetingPrepError, meetingPrep } from './meetingPrep.ts';
+import { meetingPrep } from './meetingPrep.ts';
 import type {
   ChangeResult,
   FollowUpInput,
@@ -17,10 +18,6 @@ import type {
   MeetingFollowUp,
   MeetingPrep,
 } from '@shared/types.ts';
-
-const need = (condition: unknown, message: string): void => {
-  if (!condition) throw new MeetingPrepError(message);
-};
 
 const MAX_FOLLOW_UPS = 20;
 const MAX_TITLE = 120;
@@ -143,7 +140,7 @@ export async function extractFollowUps(meetingId: string): Promise<MeetingPrep> 
 
 function pendingOrDismissed(meetingId: string, id: string): MeetingFollowUp {
   const followUp = savedFollowUps(meetingId).find((f) => f.id === id);
-  need(followUp, 'ההצעה לא נמצאה. רעננו את הדף.');
+  need(followUp, 'ההצעה לא נמצאה. רעננו את הדף.', 404);
   need(followUp.state !== 'created', `המשימה כבר נוצרה (${followUp.key})`);
   return followUp;
 }

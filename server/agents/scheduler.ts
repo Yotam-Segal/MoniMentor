@@ -20,7 +20,8 @@ import { generateDigest } from './digest.ts';
 import { generateDayBriefings } from './dayBriefings.ts';
 import { capacityContext } from '@server/people/availability.ts';
 import { getEvents } from '@server/people/events.ts';
-import { complete, llmReady } from '@server/core/llm.ts';
+import { complete, requireLlm } from '@server/core/llm.ts';
+import { logUnexpected, messageOf, need } from '@server/core/errors.ts';
 
 export const KINDS = {
   daily: 'מסמך דיילי',
@@ -35,17 +36,12 @@ const MAX_RESULTS = 30;
 /** How long a document stays on the desk. */
 const READY_DAYS = 7;
 
-export class ScheduleError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new ScheduleError(message);
-};
-
 const load = () => readLive('schedules') ?? [];
 const save = (list) => writeLive('schedules', list);
 const loadResults = () => readLive('schedule-results') ?? {};
 const find = (id) => {
   const schedule = load().find((s) => s.id === id);
-  need(schedule, 'התזמון לא נמצא');
+  need(schedule, 'התזמון לא נמצא', 404);
   return schedule;
 };
 const change = (id, changes) => save(load().map((s) => (s.id === id ? { ...s, ...changes } : s)));
@@ -219,7 +215,7 @@ export async function runSchedule(id) {
     error?: string;
   } = { at: new Date().toISOString(), ok: false, mode: MODE };
   try {
-    need(llmReady(), 'ANTHROPIC_API_KEY חסר בקובץ .env');
+    requireLlm();
     need(
       s.mode === MODE,
       `התזמון נוצר על ${s.mode === 'live' ? 'נתונים אמיתיים' : 'נתוני דמה'}; עברו למצב הזה בהגדרות החיבורים`
@@ -237,8 +233,8 @@ export async function runSchedule(id) {
     need(result.markdown.trim(), 'התקבלה תשובה ריקה');
     result.ok = true;
   } catch (err) {
-    if (!(err instanceof ScheduleError)) console.error('[schedule]', err.message);
-    result.error = err.message;
+    logUnexpected(err, '[schedule]');
+    result.error = messageOf(err);
   } finally {
     running.delete(id);
   }
@@ -276,47 +272,4 @@ export function startScheduler() {
   };
   setInterval(check, Number(process.env.SCHEDULER_TICK_MS) || 60000);
   check();
-}
-
-export function scheduleRoutes(app) {
-  const route = (fn) => async (req, res) => {
-    try {
-      res.json((await fn(req)) ?? listSchedules());
-    } catch (err) {
-      if (!(err instanceof ScheduleError)) console.error(err);
-      res.status(err instanceof ScheduleError ? 400 : 500).json({ error: err.message });
-    }
-  };
-  app.get(
-    '/api/schedules',
-    route(() => listSchedules())
-  );
-  app.get(
-    '/api/schedules/ready',
-    route(() => readyDocuments())
-  );
-  app.put(
-    '/api/schedules/:id/read',
-    route((req) => markRead(req.params.id, req.body?.at))
-  );
-  app.post(
-    '/api/schedules',
-    route((req) => ({ id: createSchedule(req.body) }))
-  );
-  app.put(
-    '/api/schedules/:id',
-    route((req) => updateSchedule(req.params.id, req.body))
-  );
-  app.delete(
-    '/api/schedules/:id',
-    route((req) => deleteSchedule(req.params.id))
-  );
-  app.post(
-    '/api/schedules/:id/run',
-    route((req) => runSchedule(req.params.id))
-  );
-  app.get(
-    '/api/schedules/:id/results',
-    route((req) => resultsOf(req.params.id))
-  );
 }

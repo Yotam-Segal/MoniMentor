@@ -8,6 +8,7 @@
     "server": "tsx server/index.ts",
     "web": "vite",
     "typecheck": "tsc -p .",
+    "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -30,6 +31,7 @@
     "tsx": "^4.23.16",
     "typescript": "~5.9.3",
     "typescript-plugin-css-modules": "^5.3.1",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "vitest": "^4.1.12"
   }
 }

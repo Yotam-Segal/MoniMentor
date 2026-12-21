@@ -14,6 +14,7 @@ import { getEvents, addDays, dayOfWeek, hasCalendar } from '@server/people/event
 import { daysBetween, WORKDAY } from '@server/people/availability.ts';
 import { projectsForTeam } from '@server/projects/projects.ts';
 import { complete } from '@server/core/llm.ts';
+import { requireTeam } from './daily.ts';
 
 // Same assumption as the capacity screen's default.
 const HOURS_PER_POINT = 4;
@@ -22,6 +23,7 @@ const sum = (arr, f) => Math.round(arr.reduce((s, x) => s + f(x), 0) * 100) / 10
 
 // Forward-looking view of the coming work week (the Sunday after "today", through Thursday).
 export function computeWeekly(teamId: string): WeeklyStats {
+  requireTeam(teamId);
   const from = addDays(REPORT_DATE, 7 - dayOfWeek(REPORT_DATE));
   const to = addDays(from, 4);
   const memberIds = subtreeIds(teamId);

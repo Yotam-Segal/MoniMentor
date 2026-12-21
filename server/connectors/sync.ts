@@ -12,7 +12,9 @@ import {
   setMode,
   teamEmails,
   MODE,
+  team,
 } from '@server/core/data.ts';
+import { AppError, need } from '@server/core/errors.ts';
 import { getConfig, cleanValues, saveSource, clearAll } from './config.ts';
 import { jiraClient, discoverFields, issueFields, toTicket, sprintsOf, personOf } from './jira.ts';
 
@@ -67,14 +69,12 @@ let login: MicrosoftLogin | null = null;
 export async function startMicrosoftLogin(clientId) {
   const id = String(clientId ?? '').trim();
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))
-    throw new ConnectionError(
-      'Client ID לא תקין (צריך להיות בצורת xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)'
-    );
+    throw new AppError('Client ID לא תקין (צריך להיות בצורת xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)');
   let flow;
   try {
     flow = await startDeviceCode(id);
   } catch (err) {
-    throw new ConnectionError(err.message);
+    throw new AppError(err.message);
   }
   const mine = (login = { userCode: flow.user_code, url: flow.verification_uri, error: null });
   finishLogin(mine, id, flow).catch((err) => {
@@ -107,11 +107,15 @@ export const cancelMicrosoftLogin = () => {
 
 // An address for a team member, typed in the app, used to find their calendar.
 export async function setPersonEmail(personId, value) {
+  need(
+    MODE === 'live' && team.some((p) => p.id === personId),
+    'אפשר להגדיר מייל רק לעובד בנתונים אמיתיים'
+  );
   const email = String(value ?? '')
     .trim()
     .toLowerCase();
   if (email && !/^[^\s@/?#]+@[^\s@/?#]+\.[^\s@/?#]+$/.test(email))
-    throw new ConnectionError('כתובת מייל לא תקינה');
+    throw new AppError('כתובת מייל לא תקינה');
   const all = readLive('emails') ?? {};
   if (email) all[personId] = email;
   else delete all[personId];
@@ -128,10 +132,9 @@ export async function setPersonEmail(personId, value) {
 const errors: Record<string, string> = {};
 let running = null;
 
-export class ConnectionError extends Error {}
 const sourceOf = (id) => {
   const source = SOURCES.find((s) => s.id === id);
-  if (!source) throw new ConnectionError('מקור לא מוכר');
+  need(source, 'מקור לא מוכר', 404);
   return source;
 };
 const store = (id, data) => writeLive(id, { syncedAt: new Date().toISOString(), data });
@@ -164,17 +167,25 @@ export function connectionStatus(): ConnectionStatus {
   };
 }
 
+/** Switches between the mock and the synced data. */
+export function changeMode(mode: unknown): ConnectionStatus {
+  need(mode === 'mock' || mode === 'live', 'מצב לא תקין');
+  need(mode === 'mock' || connectionStatus().canUseLive, 'קודם צריך לסנכרן לפחות מקור אחד');
+  setMode(mode);
+  return connectionStatus();
+}
+
 // The details are saved only after they were proven to work.
 export async function connect(id, values) {
-  if (id === 'microsoft') throw new ConnectionError('את Microsoft מחברים דרך כפתור ההתחברות');
+  if (id === 'microsoft') throw new AppError('את Microsoft מחברים דרך כפתור ההתחברות');
   const source = sourceOf(id);
   const clean = cleanValues(id, values);
-  if (!clean) throw new ConnectionError('חסרים פרטי חיבור');
+  if (!clean) throw new AppError('חסרים פרטי חיבור');
   let data;
   try {
     data = await source.fetch(clean);
   } catch (err) {
-    throw new ConnectionError(err.message);
+    throw new AppError(err.message);
   }
   saveSource(id, clean);
   store(id, data);

@@ -13,6 +13,7 @@ import {
   subtreeIds,
   team,
 } from '@server/core/data.ts';
+import { need } from '@server/core/errors.ts';
 import { complete } from '@server/core/llm.ts';
 import { UNASSIGNED } from '@server/connectors/build.ts';
 import { writable } from '@server/connectors/jiraWrite.ts';
@@ -36,11 +37,6 @@ import type {
   TaskBrief,
   Ticket,
 } from '@shared/types.ts';
-
-export class MeetingPrepError extends Error {}
-const need = (condition: unknown, message: string): void => {
-  if (!condition) throw new MeetingPrepError(message);
-};
 
 // How far the calendar is read, in days (the synced calendars hold the same range).
 const PAST_DAYS = 60;
@@ -70,7 +66,7 @@ function findMine(id: string): CalendarEvent {
     addDays(REPORT_DATE, -PAST_DAYS),
     addDays(REPORT_DATE, FUTURE_DAYS)
   ).find((e) => e.id === id);
-  need(meeting, 'הפגישה לא נמצאה ביומן שלך');
+  need(meeting, 'הפגישה לא נמצאה ביומן שלך', 404);
   return meeting;
 }
 
