@@ -31,7 +31,7 @@ export default function MeetingControls({
   return (
     <div className="orgfilter">
       <button type="button" onClick={() => onEdit(newMeeting(s))}>
-        ➕ פגישת דמה חדשה
+        פגישת דמה חדשה
       </button>
       <span className="muted small">לחצו על פגישה כדי לערוך או למחוק אותה.</span>
     </div>

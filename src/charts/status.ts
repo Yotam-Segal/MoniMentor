@@ -10,9 +10,9 @@ export const STATUS_HE: Record<TaskStatus, string> = {
   'To Do': 'לביצוע',
 };
 export const STATUS_COLOR: Record<TaskStatus, string> = {
-  Done: '#4cc9a0',
-  'In Review': '#a78bfa',
-  'In Progress': '#5b8cff',
-  Blocked: '#ff6b81',
-  'To Do': '#5b6890',
+  Done: 'var(--good)',
+  'In Review': 'var(--violet)',
+  'In Progress': 'var(--blue)',
+  Blocked: 'var(--danger)',
+  'To Do': 'var(--idle)',
 };

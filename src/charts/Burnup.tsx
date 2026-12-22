@@ -63,8 +63,22 @@ export default function Burnup({
         strokeDasharray="5 5"
         strokeWidth="1.5"
       />
-      <path d={line('scope')} fill="none" stroke="var(--warn)" strokeWidth="2" />
-      <path d={line('done')} fill="none" stroke={STATUS_COLOR.Done} strokeWidth="2.5" />
+      <path
+        className="drawnline"
+        pathLength="1"
+        d={line('scope')}
+        fill="none"
+        stroke="var(--warn)"
+        strokeWidth="2"
+      />
+      <path
+        className="drawnline"
+        pathLength="1"
+        d={line('done')}
+        fill="none"
+        stroke={STATUS_COLOR.Done}
+        strokeWidth="2.5"
+      />
       {ms(today) >= x0 && (
         <>
           <line

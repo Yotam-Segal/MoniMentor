@@ -23,6 +23,12 @@ export const TOOLS = {
     label: 'סוכן Outlook',
     hint: 'יומן, מיילים וטיוטות',
   },
+  meetings: {
+    href: '#/meetings',
+    soldier: 'meeting',
+    label: 'הכנה לפגישה',
+    hint: 'מה לדעת, עם מי ועל מה לדבר',
+  },
   schedules: {
     href: '#/schedules',
     soldier: 'schedules',
@@ -41,11 +47,12 @@ export const TOOLS = {
 
 // The side bar groups them; the start screen shows them in its own order.
 export const SIDEBAR_GROUPS: { title: string; tools: AgentTool[] }[] = [
-  { title: 'סוכנים', tools: [TOOLS.idea, TOOLS.jira, TOOLS.outlook] },
+  { title: 'סוכנים', tools: [TOOLS.idea, TOOLS.meetings, TOOLS.jira, TOOLS.outlook] },
   { title: 'מסמכי תכנון', tools: [TOOLS.schedules, TOOLS.daily, TOOLS.weekly, TOOLS.digest] },
 ];
 export const START_TOOLS: AgentTool[] = [
   TOOLS.idea,
+  TOOLS.meetings,
   TOOLS.schedules,
   TOOLS.outlook,
   TOOLS.jira,

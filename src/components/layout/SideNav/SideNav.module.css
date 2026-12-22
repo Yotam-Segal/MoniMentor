@@ -1,0 +1,25 @@
+/* How many new documents wait behind a menu item. */
+.count {
+  min-width: 22px;
+  margin-inline-start: auto;
+  padding: 1px 6px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* With icons only, it sits on the corner of the icon. */
+.corner {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-width: 18px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+
+a:has(> .corner) {
+  position: relative;
+}

@@ -40,9 +40,9 @@ export default function SetupPage({ onDone }: SetupPageProps) {
       <h1 className="pagetitle">ברוכים הבאים ל-MoniMentor</h1>
       <p className="muted">
         חברו את המקורות שלכם. הסנכרון רק קורא (ב-Jira אפשר גם ליצור ולערוך משימות), והפרטים נשמרים
-        במחשב הזה עד שתתנתקו. אפשר לחבר רק חלק ולהוסיף אחר כך במסך "חיבורים".
+        במחשב הזה עד שתתנתקו. אפשר לחבר רק חלק ולהוסיף אחר כך בהגדרות, בלשונית "חיבורים".
       </p>
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
       {status?.sources.map((s) => (
         <SourceCard key={s.id} source={s} login={status.microsoftLogin} onChange={setStatus} />
       ))}

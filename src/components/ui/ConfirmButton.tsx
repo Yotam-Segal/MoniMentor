@@ -24,6 +24,11 @@ export default function ConfirmButton({
 }: ConfirmButtonProps) {
   const [asking, setAsking] = useState(false);
 
+  const handleConfirm = () => {
+    setAsking(false);
+    onConfirm();
+  };
+
   if (!asking) {
     return (
       <button type="button" disabled={disabled} onClick={() => setAsking(true)}>
@@ -34,7 +39,7 @@ export default function ConfirmButton({
   return (
     <>
       {question && <Question>{question}</Question>}
-      <button type="button" disabled={disabled} onClick={onConfirm}>
+      <button type="button" disabled={disabled} onClick={handleConfirm}>
         {yesLabel}
       </button>
       <button type="button" onClick={() => setAsking(false)}>

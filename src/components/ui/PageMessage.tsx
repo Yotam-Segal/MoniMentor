@@ -1,5 +1,12 @@
-// What a page shows before its data is there: the error, or that it is loading.
+// What a page shows before its data is there: the error, or grey blocks where the content will be.
 // Inside a page: `{!data && <PageMessage error={error} />}`
 export default function PageMessage({ error }: { error?: string | null }) {
-  return error ? <p className="err">⚠️ {error}</p> : <p className="muted">טוען…</p>;
+  if (error) return <p className="err">{error}</p>;
+  return (
+    <div className="skeleton" role="status" aria-label="טוען">
+      <span />
+      <span />
+      <span />
+    </div>
+  );
 }

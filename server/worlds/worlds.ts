@@ -6,15 +6,11 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODE, projects } from '@server/core/data.ts';
+import { need } from '@server/core/errors.ts';
 import { writeFileSafe } from '@server/core/files.ts';
 import { loadInitiatives, linksOf } from '@server/initiatives/store.ts';
-import { extractText, FileError } from './fileText.ts';
+import { extractText } from './fileText.ts';
 import type { ProjectWorld, World, WorldPageData } from '@shared/types.ts';
-
-export class WorldError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new WorldError(message);
-};
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_FILES = 20;
@@ -46,7 +42,7 @@ const save = (worlds) => {
 
 const find = (worlds, id) => {
   const world = worlds.find((w) => w.id === id);
-  need(world, 'עולם התוכן לא נמצא');
+  need(world, 'עולם התוכן לא נמצא', 404);
   return world;
 };
 // Mock and real projects are different things, so each data mode keeps its own links.
@@ -156,13 +152,7 @@ export async function addFile(worldId, fileName, buffer) {
   const room = () =>
     need(find(load(), worldId).files.length < MAX_FILES, `אפשר לשמור עד ${MAX_FILES} קבצים בעולם`);
   room(); // fails before a possibly paid reading of the file
-  let text;
-  try {
-    text = await extractText(name, buffer);
-  } catch (err) {
-    if (err instanceof FileError) throw new WorldError(err.message);
-    throw err;
-  }
+  const text = await extractText(name, buffer);
   need(text.trim(), 'לא נמצא טקסט בקובץ');
 
   // Reading may take a while, so the index is loaded again before it is changed.
@@ -189,7 +179,7 @@ export async function addFile(worldId, fileName, buffer) {
 
 const findFile = (world, fileId) => {
   const file = world.files.find((f) => f.id === fileId);
-  need(file, 'הקובץ לא נמצא');
+  need(file, 'הקובץ לא נמצא', 404);
   return file;
 };
 

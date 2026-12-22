@@ -42,7 +42,7 @@ export default function NoCalendar({ person, access, onChange }) {
     return (
       <p className="muted">
         {access.isMe ? 'לא חובר יומן.' : 'אין גישה ליומן.'} כדי לראות יומנים צריך לחבר את Microsoft
-        במסך <a href="#/connections">חיבורים</a>.
+        ב<a href="#/settings/connections">הגדרות החיבורים</a>.
       </p>
     );
   }
@@ -86,18 +86,19 @@ export default function NoCalendar({ person, access, onChange }) {
               target="_blank"
               rel="noreferrer"
             >
-              ✉️ בקש הרשאה
+              בקש הרשאה
             </a>
             <button type="button" onClick={() => setEditing(true)}>
               שנה כתובת
             </button>
           </div>
           <span className="muted small">
-            נפתחת טיוטה ב-Outlook, ואתם שולחים אותה. אחרי השיתוף לחצו "סנכרן עכשיו" במסך חיבורים.
+            נפתחת טיוטה ב-Outlook, ואתם שולחים אותה. אחרי השיתוף לחצו "סנכרן עכשיו" בהגדרות
+            החיבורים.
           </span>
         </>
       )}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
     </div>
   );
 }

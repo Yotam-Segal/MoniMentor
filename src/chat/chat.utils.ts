@@ -25,6 +25,8 @@ export const titleOf = (messages: ChatMessage[]): string =>
 
 /** Error bubbles (⚠️) are display-only: never rated, never sent back to the model. */
 export const isError = (m: ChatMessage): boolean => m.content.startsWith('⚠️');
+/** The text of a message without the error mark, for showing it. */
+export const withoutMark = (content: string): string => content.replace(/^⚠️\s*/, '');
 
 /** Asks the chat endpoint, and hands each piece of the answer to `onChunk` as it arrives. */
 export async function streamChat(

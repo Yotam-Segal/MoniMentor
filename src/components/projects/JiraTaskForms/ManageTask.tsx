@@ -12,7 +12,7 @@ type ManageTaskProps = { taskKey: string; onDone: () => void };
 const valuesOf = (d: JiraIssue) =>
   Object.fromEntries(EDITABLE.map((k) => [k, String(d[k] ?? '')])) as JiraValues;
 
-// "✏️ ניהול המשימה ב-Jira": move its status, edit its fields, and comment.
+// "ניהול המשימה ב-Jira": move its status, edit its fields, and comment.
 export default function ManageTask({ taskKey, onDone }: ManageTaskProps) {
   const writable = useWritable();
   const { busy, error, run } = useAction();
@@ -41,9 +41,9 @@ export default function ManageTask({ taskKey, onDone }: ManageTaskProps) {
     return (
       <div className="orgfilter calpick">
         <button type="button" disabled={busy} onClick={() => run(load)}>
-          {busy ? 'טוען…' : '✏️ ניהול המשימה ב-Jira'}
+          {busy ? 'טוען…' : 'ניהול המשימה ב-Jira'}
         </button>
-        {error && <span className="err">⚠️ {error}</span>}
+        {error && <span className="err">{error}</span>}
       </div>
     );
   }
@@ -69,7 +69,7 @@ export default function ManageTask({ taskKey, onDone }: ManageTaskProps) {
   return (
     <div className="card">
       <div className="progresshead">
-        <h2>✏️ ניהול המשימה ב-Jira</h2>
+        <h2>ניהול המשימה ב-Jira</h2>
         <span className="orgfilter">
           <button type="button" onClick={() => setData(null)}>
             סגור
@@ -119,7 +119,7 @@ export default function ManageTask({ taskKey, onDone }: ManageTaskProps) {
       <JiraComments comments={data.comments} busy={busy} onAdd={handleComment} />
 
       {note && <p className="muted">{note}</p>}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
     </div>
   );
 }

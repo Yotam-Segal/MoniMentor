@@ -1,4 +1,6 @@
-import express from 'express';
+// The API of the content worlds, their files and their links to projects.
+import express, { type Express } from 'express';
+import { queryText, route, sendError } from '@server/core/http.ts';
 import {
   listWorlds,
   worldPage,
@@ -11,48 +13,39 @@ import {
   projectWorlds,
   setProjectWorld,
   MAX_FILE_BYTES,
-  WorldError,
 } from '@server/worlds/worlds.ts';
 
-export function worldRoutes(app) {
-  // Content worlds and their files.
-  const worldAction = (fn) => async (req, res) => {
-    try {
-      res.json(await fn(req));
-    } catch (err) {
-      if (!(err instanceof WorldError)) console.error(err);
-      res.status(err instanceof WorldError ? 400 : 500).json({ error: err.message });
-    }
-  };
+/** Adds the routes of the content worlds. */
+export function worldRoutes(app: Express): void {
   app.get(
     '/api/worlds',
-    worldAction(() => listWorlds())
+    route(() => listWorlds())
   );
   app.post(
     '/api/worlds',
-    worldAction((req) => createWorld(req.body ?? {}))
+    route((req) => createWorld(req.body ?? {}))
   );
   app.get(
     '/api/worlds/:id',
-    worldAction((req) => worldPage(req.params.id))
+    route((req) => worldPage(req.params.id))
   );
   app.put(
     '/api/worlds/:id',
-    worldAction((req) => updateWorld(req.params.id, req.body ?? {}))
+    route((req) => updateWorld(req.params.id, req.body ?? {}))
   );
   app.delete(
     '/api/worlds/:id',
-    worldAction((req) => deleteWorld(req.params.id))
+    route((req) => deleteWorld(req.params.id))
   );
   // The file is sent as the raw request body, its name in the query.
   app.post(
     '/api/worlds/:id/files',
     express.raw({ type: 'application/octet-stream', limit: MAX_FILE_BYTES }),
-    worldAction((req) => addFile(req.params.id, req.query.name, req.body))
+    route((req) => addFile(req.params.id, queryText(req, 'name'), req.body))
   );
   app.delete(
     '/api/worlds/:id/files/:file',
-    worldAction((req) => deleteFile(req.params.id, req.params.file))
+    route((req) => deleteFile(req.params.id, req.params.file))
   );
   // Always downloaded, never shown by the browser: an uploaded page must not run as part of the app.
   app.get('/api/worlds/:id/files/:file', (req, res) => {
@@ -64,19 +57,16 @@ export function worldRoutes(app) {
         'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name).replace(/'/g, '%27')}`,
       });
       res.sendFile(file.path, { dotfiles: 'allow' });
-    } catch (err) {
-      if (!(err instanceof WorldError)) console.error(err);
-      res.status(err instanceof WorldError ? 404 : 500).json({ error: err.message });
+    } catch (error) {
+      sendError(res, error);
     }
   });
   app.get(
     '/api/project/:id/worlds',
-    worldAction((req) => projectWorlds(req.params.id))
+    route((req) => projectWorlds(req.params.id))
   );
   app.put(
     '/api/project/:id/worlds/:world',
-    worldAction((req) =>
-      setProjectWorld(req.params.id, req.params.world, Boolean(req.body?.linked))
-    )
+    route((req) => setProjectWorld(req.params.id, req.params.world, Boolean(req.body?.linked)))
   );
 }

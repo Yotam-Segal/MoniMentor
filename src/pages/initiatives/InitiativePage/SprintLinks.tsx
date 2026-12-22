@@ -8,7 +8,7 @@ type SprintLinksProps = LinkProps & { sprints: InitiativePageData['allSprints'] 
 // Every sprint, to tick those of the project. A linked one shows its health and progress.
 export default function SprintLinks({ sprints, ...link }: SprintLinksProps) {
   return (
-    <Card className="addmeeting" title="🚀 ספרינטים">
+    <Card className="addmeeting" title="ספרינטים">
       {sprints.length === 0 && <p className="muted">אין ספרינטים להצגה.</p>}
       {sprints.length > 0 && (
         <fieldset className="invitees">

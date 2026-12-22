@@ -1,4 +1,6 @@
 // Shared helpers for the connectors. All connectors are read-only: they only issue GET requests.
+import { UpstreamError } from '@server/core/errors.ts';
+
 export const TZ = process.env.TZ_NAME || 'Asia/Jerusalem';
 
 const fmt = new Intl.DateTimeFormat('en-CA', {
@@ -27,12 +29,7 @@ export async function getJson(url: string, headers?: Record<string, string>) {
   if (!res.ok) {
     // Only host and path are reported: query strings and headers may carry secrets.
     const { host, pathname } = new URL(url);
-    const err: HttpError = new Error(`${host}${pathname} → HTTP ${res.status}`);
-    err.status = res.status;
-    throw err;
+    throw new UpstreamError(`${host}${pathname} → HTTP ${res.status}`, res.status);
   }
   return res.json();
 }
-
-// An Error that also carries the HTTP status of the failed request.
-export type HttpError = Error & { status?: number };

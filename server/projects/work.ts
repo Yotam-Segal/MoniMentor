@@ -10,14 +10,11 @@ import {
   saveTaskEdit,
   readWork,
 } from '@server/core/data.ts';
+import { AppError, need } from '@server/core/errors.ts';
 import { isDate } from '@server/people/meetings.ts';
 import type { Ticket } from '@shared/types.ts';
 
 // Creating projects and tasks in the mock data. Real ones live in Jira (see connectors/jiraWrite.ts).
-export class WorkError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new WorkError(message);
-};
 const needMock = () => need(MODE === 'mock', 'אפשר ליצור כאן רק בנתוני דמה');
 
 const TYPES = ['Story', 'Task', 'Bug'];
@@ -118,7 +115,7 @@ export function checkPlan({ sprint, tasks }) {
     try {
       return taskFields(t);
     } catch (err) {
-      if (err instanceof WorkError) throw new WorkError(`משימה ${i + 1}: ${err.message}`);
+      if (err instanceof AppError) throw new AppError(`משימה ${i + 1}: ${err.message}`);
       throw err;
     }
   });
@@ -133,7 +130,7 @@ export function createPlan(plan) {
 
 const existingTask = (key) => {
   const task = jira.tickets.find((t) => t.key === key);
-  need(task, 'המשימה לא נמצאה');
+  need(task, 'המשימה לא נמצאה', 404);
   return task;
 };
 

@@ -1,4 +1,5 @@
 // Outlook calendar through the "published calendar" ICS link (read-only, own calendar only).
+import { AppError } from '@server/core/errors.ts';
 import ical from 'node-ical';
 import { local, today, shiftDays } from './util.ts';
 
@@ -61,17 +62,17 @@ export function parseCalendar(ics, now = today()) {
 export async function fetchCalendar(cfg) {
   const url = cfg.url.trim().replace(/^webcal:/i, 'https:');
   if (!/^https:\/\//i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(url))
-    throw new Error('קישור היומן חייב להתחיל ב-https:// או webcal://');
+    throw new AppError('קישור היומן חייב להתחיל ב-https:// או webcal://');
   let res;
   try {
     res = await fetch(url, { signal: AbortSignal.timeout(30000) });
   } catch {
     // The link itself is a secret, so it never appears in errors.
-    throw new Error('לא ניתן להגיע לקישור היומן');
+    throw new AppError('לא ניתן להגיע לקישור היומן');
   }
-  if (!res.ok) throw new Error(`קישור היומן החזיר HTTP ${res.status}`);
+  if (!res.ok) throw new AppError(`קישור היומן החזיר HTTP ${res.status}`);
   const ics = await res.text();
   if (!ics.includes('BEGIN:VCALENDAR'))
-    throw new Error('הקישור לא מחזיר קובץ יומן (צריך את קישור ה-ICS ולא את קישור ה-HTML)');
+    throw new AppError('הקישור לא מחזיר קובץ יומן (צריך את קישור ה-ICS ולא את קישור ה-HTML)');
   return { events: parseCalendar(ics) };
 }

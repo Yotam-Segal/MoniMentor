@@ -1,6 +1,7 @@
+import type { IconName } from '@/components/ui/Icon.tsx';
 import type { Section } from '@/router/routes.tsx';
 
-export type NavItem = { section: Section; href: string; icon: string; label: string };
+export type NavItem = { section: Section; href: string; icon: IconName; label: string };
 
 // The side menu's items, in their default order (the user can drag them into another).
 export const NAV: NavItem[] = [
@@ -11,5 +12,5 @@ export const NAV: NavItem[] = [
   { section: 'worlds', href: '#/worlds', icon: 'worlds', label: 'עולמות תוכן' },
   { section: 'org', href: '#/org', icon: 'org', label: 'מבנה ארגוני' },
   { section: 'feedback', href: '#/feedback', icon: 'feedback', label: 'משוב' },
-  { section: 'connections', href: '#/connections', icon: 'connections', label: 'חיבורים' },
+  { section: 'settings', href: '#/settings', icon: 'settings', label: 'הגדרות' },
 ];

@@ -2,21 +2,21 @@ import { useState } from 'react';
 import { useApi } from '@/lib/hooks.ts';
 import { api, type HttpMethod } from '@/lib/api.ts';
 import Loader from '@/components/ui/Loader.tsx';
-import PageStatus from '@/components/ui/PageStatus.tsx';
+import PageMessage from '@/components/ui/PageMessage.tsx';
 import ConfirmButton from '@/components/ui/ConfirmButton.tsx';
 import SourceCard from '@/components/connections/SourceCard/SourceCard.tsx';
 import useLoginPolling from '@/components/connections/useLoginPolling.ts';
 import type { ConnectionStatus } from '@shared/types.ts';
 import DataModeBar from './DataModeBar.tsx';
-import { SYNC_STEPS } from './ConnectionsPage.store.ts';
+import { SYNC_STEPS } from './SettingsPage.store.ts';
 
-type ConnectionsPageProps = {
+type ConnectionsSettingsProps = {
   /** Called when the last connection was removed: the app goes back to the first-time setup. */
   onDisconnected: () => void;
 };
 
 // The sources: connect and disconnect each, choose mock or real data, and sync.
-export default function ConnectionsPage({ onDisconnected }: ConnectionsPageProps) {
+export default function ConnectionsSettings({ onDisconnected }: ConnectionsSettingsProps) {
   const {
     data: status,
     setData: setStatus,
@@ -46,11 +46,10 @@ export default function ConnectionsPage({ onDisconnected }: ConnectionsPageProps
 
   useLoginPolling(status, setStatus);
 
-  if (!status) return <PageStatus error={error} />;
+  if (!status) return <PageMessage error={error} />;
 
   return (
-    <section className="wide">
-      <h1 className="pagetitle">🔌 חיבורים</h1>
+    <>
       <p className="muted">
         הסנכרון רק קורא. שינויים ב-Jira נעשים רק כשאתם שומרים משימה. הפרטים נשמרים במחשב הזה עד
         להתנתקות.
@@ -64,7 +63,7 @@ export default function ConnectionsPage({ onDisconnected }: ConnectionsPageProps
       />
 
       {busy && <Loader as="sync" steps={SYNC_STEPS} />}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
 
       {status.sources.map((s) => (
         <SourceCard key={s.id} source={s} login={status.microsoftLogin} onChange={update} />
@@ -87,6 +86,6 @@ export default function ConnectionsPage({ onDisconnected }: ConnectionsPageProps
         בנתונים אמיתיים, הצ׳אט והסוכנים שולחים משימות, קומיטים ופגישות ל-Claude API (ענן). זה נשאר
         כך עד המעבר ל-Ollama.
       </p>
-    </section>
+    </>
   );
 }

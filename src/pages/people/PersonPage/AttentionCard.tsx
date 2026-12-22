@@ -5,8 +5,8 @@ import { SEVERITY_LABEL } from './PersonPage.store.ts';
 // Blocked, late and overloaded: the person's own, and for a manager everyone's below them.
 export default function AttentionCard({ person }: { person: PersonView }) {
   return (
-    <Card title="🔔 דורש קשב עכשיו">
-      {person.attention.length === 0 && <p className="muted">אין פריטים דחופים 🎉</p>}
+    <Card title="דורש קשב עכשיו">
+      {person.attention.length === 0 && <p className="muted">אין פריטים דחופים</p>}
       <ul className="plain">
         {person.attention.map((item, i) => (
           <li key={i} className={`att ${item.severity}`}>

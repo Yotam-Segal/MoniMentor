@@ -6,7 +6,7 @@ import { TASK_COLUMNS } from './PersonPage.store.ts';
 
 export default function OpenTasksCard({ tickets }: { tickets: Ticket[] }) {
   return (
-    <Card className="fullrow" title="✅ משימות פתוחות">
+    <Card className="fullrow" title="משימות פתוחות">
       {tickets.length === 0 && <p className="muted">אין משימות פתוחות.</p>}
       {tickets.length > 0 && (
         <table>

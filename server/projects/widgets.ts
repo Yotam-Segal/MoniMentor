@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { need } from '@server/core/errors.ts';
 import { writeFileSafe } from '@server/core/files.ts';
 import {
   MODE,
@@ -21,11 +22,6 @@ type ScopedCommit = Commit & { project?: string };
 type Item = Ticket | ScopedCommit;
 const isTicket = (x: Item): x is Ticket => 'key' in x;
 
-export class WidgetError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new WidgetError(message);
-};
-
 export const BUILTINS = [
   { id: 'burnup', title: 'התקדמות לאורך זמן (Burn-up)' },
   { id: 'status', title: 'התפלגות לפי סטטוס' },
@@ -33,6 +29,7 @@ export const BUILTINS = [
   { id: 'risks', title: 'סיכונים וחסמים' },
 ];
 const HOME_BUILTINS = [
+  { id: 'ready', title: 'מוכן בשבילך' },
   { id: 'attention', title: 'דורש קשב עכשיו' },
   { id: 'schedule', title: 'בלו"ז קרוב' },
   { id: 'tasks', title: 'משימות פתוחות' },
@@ -426,7 +423,7 @@ const file = () =>
 const readAll = () => (existsSync(file()) ? JSON.parse(readFileSync(file(), 'utf8')) : {});
 const idOf = (projectId) => `${MODE}:${projectId}`;
 const needScope = (scope) =>
-  need(isHome(scope) || projects.some((p) => p.id === scope), 'ספרינט לא נמצא');
+  need(isHome(scope) || projects.some((p) => p.id === scope), 'ספרינט לא נמצא', 404);
 
 function change(projectId, fn) {
   needScope(projectId);
@@ -451,6 +448,10 @@ export function dashboard(projectId) {
     })),
   };
 }
+
+/** Whether the user left a graph or card on the screen. */
+export const isShown = (scope: string, id: string): boolean =>
+  !readAll()[idOf(scope)]?.hidden.includes(id);
 
 export const widgetCount = (projectId) => readAll()[idOf(projectId)]?.widgets.length ?? 0;
 

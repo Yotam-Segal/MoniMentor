@@ -1,4 +1,5 @@
 // Jira Cloud connector (REST v3, email + API token). Syncing only reads; changes are in jiraWrite.ts.
+import { AppError, UpstreamError } from '@server/core/errors.ts';
 import { local, today, shiftDays } from './util.ts';
 
 const MAX_ISSUES = 2000;
@@ -30,7 +31,7 @@ export function jiraClient(cfg) {
     .replace(/\/+$/, '')
     .replace(/^(https:\/\/[^/]+\.atlassian\.net)\/.*$/i, '$1');
   if (!/^https:\/\//.test(base) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base)) {
-    throw new Error('כתובת ה-Jira חייבת להתחיל ב-https://');
+    throw new AppError('כתובת ה-Jira חייבת להתחיל ב-https://');
   }
   const auth = Buffer.from(`${cfg.email}:${cfg.token}`).toString('base64');
 
@@ -44,6 +45,8 @@ export function jiraClient(cfg) {
       },
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(30000),
+    }).catch((err) => {
+      throw new AppError('לא ניתן להגיע ל-Jira', 502, { cause: err });
     });
     const text = await res.text();
     let data = null;
@@ -55,11 +58,7 @@ export function jiraClient(cfg) {
     if (!res.ok) {
       // Jira explains refusals (missing field, no permission) in the body.
       const why = [...(data?.errorMessages ?? []), ...Object.values(data?.errors ?? {})].join('; ');
-      const err: Error & { status?: number } = new Error(
-        why || `Jira ${path.split('?')[0]} → HTTP ${res.status}`
-      );
-      err.status = res.status;
-      throw err;
+      throw new UpstreamError(why || `Jira ${path.split('?')[0]} → HTTP ${res.status}`, res.status);
     }
     return data;
   };
@@ -137,10 +136,12 @@ export async function fetchJira(cfg) {
   const { get } = jiraClient(cfg);
 
   const me = await get('/myself').catch((err) => {
-    if (err.status === 404)
-      throw new Error(`לא נמצא אתר Jira בכתובת ${new URL(cfg.baseUrl).host} – בדקו את כתובת האתר`);
-    if (err.status === 401)
-      throw new Error('Jira דחה את ההתחברות – בדקו את האימייל ואת ה-API token');
+    if (err.upstreamStatus === 404)
+      throw new AppError(
+        `לא נמצא אתר Jira בכתובת ${new URL(cfg.baseUrl).host} – בדקו את כתובת האתר`
+      );
+    if (err.upstreamStatus === 401)
+      throw new AppError('Jira דחה את ההתחברות – בדקו את האימייל ואת ה-API token');
     throw err;
   });
 
@@ -151,7 +152,7 @@ export async function fetchJira(cfg) {
     .map((s) => s.trim().toUpperCase())
     .filter(Boolean);
   if (wanted.some((k) => !/^[A-Z][A-Z0-9_]*$/.test(k)))
-    throw new Error('ספרינטים: מפתחות ספרינט מופרדים בפסיקים');
+    throw new AppError('ספרינטים: מפתחות ספרינט מופרדים בפסיקים');
   const scope = wanted.length ? `project in (${wanted.map((k) => `"${k}"`).join(',')}) AND ` : '';
   // Everything still open, plus whatever changed in the last half year.
   const jql = `${scope}(updated >= -180d OR (statusCategory != Done AND created >= -730d)) ORDER BY updated DESC`;
@@ -203,7 +204,7 @@ export async function fetchJira(cfg) {
     try {
       p = await get(`/project/${encodeURIComponent(key)}`);
     } catch (err) {
-      if (err.status !== 404) throw err;
+      if (err.upstreamStatus !== 404) throw err;
       continue;
     }
     const mine = tickets.filter((t) => t.project === p.key);

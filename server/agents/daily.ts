@@ -1,5 +1,6 @@
 import type { DailyStats, TeamOption } from '@shared/types.ts';
 import { team, teamLabel, jira, git, ME_ID, MODE, REPORT_DATE } from '@server/core/data.ts';
+import { need } from '@server/core/errors.ts';
 import { worldContext } from '@server/worlds/worlds.ts';
 import { getEvents } from '@server/people/events.ts';
 import { complete } from '@server/core/llm.ts';
@@ -21,6 +22,14 @@ export function dailyTeams(): TeamOption[] {
   return leads.map((m) => ({ id: m.id, name: teamLabel(m), size: subtree(m.id).length - 1 }));
 }
 
+/** Raises an error for a team that has no reports. */
+export const requireTeam = (teamId: string): void =>
+  need(
+    dailyTeams().some((t) => t.id === teamId),
+    'צוות לא תקין',
+    404
+  );
+
 // Work days between two dates (Sun–Thu, Israeli work week).
 function workdays(from, to) {
   let n = 0;
@@ -34,6 +43,7 @@ function workdays(from, to) {
 const VELOCITY_WINDOW_DAYS = 14;
 
 export function computeDaily(teamId: string): DailyStats {
+  requireTeam(teamId);
   const manager = byId(teamId);
   const memberIds = new Set(subtree(teamId));
   const projects = projectsForTeam(teamId);

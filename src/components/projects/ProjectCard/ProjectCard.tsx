@@ -17,7 +17,7 @@ export default function ProjectCard({ project: p }: ProjectCardProps) {
       </div>
       <small className="muted">{p.description}</small>
       <small className="muted">אחראי: {p.owner.fullName}</small>
-      <ProgressBar value={p.progress} expected={p.expectedProgress} />
+      <ProgressBar value={p.progress} expected={p.expectedProgress} health={p.health} />
       <div className={styles.meta}>
         <span>
           {p.progress}% · {p.donePoints}/{p.totalPoints} נק׳

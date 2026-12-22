@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useChat } from '@/chat/ChatProvider.tsx';
 import { MAX_PINNED, type Chat } from '@/chat/chat.store.ts';
+import { isError, withoutMark } from '@/chat/chat.utils.ts';
 import Markdown from '@/components/ui/Markdown.tsx';
 import { compactDateTime } from '@/lib/format.ts';
 import { hitOf } from './ChatsPage.utils.ts';
@@ -128,16 +129,16 @@ function ChatPreview({
       {c.messages.map((m, i) => (
         <div key={i} className={`msg ${m.role}`}>
           <div className="bubble">
-            {m.role === 'assistant' ? <Markdown text={m.content} /> : m.content}
+            {m.role === 'assistant' ? <Markdown text={withoutMark(m.content)} /> : m.content}
           </div>
-          {m.role === 'assistant' && !m.content.startsWith('⚠️') && (
+          {m.role === 'assistant' && !isError(m) && (
             <button
               type="button"
               className="branchbtn"
               disabled={busy}
               onClick={() => onBranch(c.id, i)}
             >
-              🌿 ענף חדש מכאן
+              ענף חדש מכאן
             </button>
           )}
         </div>

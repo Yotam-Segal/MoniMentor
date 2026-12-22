@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon.tsx';
 import type { Feedback } from './chat.store.ts';
 
 // Keep in sync with REASONS in server/core/feedback.ts
@@ -20,7 +21,7 @@ export default function Rating({ value, onChange }: RatingProps) {
         title="תשובה טובה"
         aria-label="לייק"
       >
-        👍
+        <Icon name="thumbUp" />
       </button>
       <button
         className={rating === 'down' ? 'on down' : ''}
@@ -29,7 +30,7 @@ export default function Rating({ value, onChange }: RatingProps) {
         title="תשובה לא טובה"
         aria-label="דיסלייק"
       >
-        👎
+        <Icon name="thumbDown" />
       </button>
       {rating === 'down' && (
         <span className="reasons">

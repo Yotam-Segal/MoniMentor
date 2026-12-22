@@ -25,8 +25,8 @@ export default function ProjectWorlds({ projectId }: { projectId: string }) {
 
   return (
     <div className="card addmeeting">
-      <h2>🌍 עולמות תוכן</h2>
-      {error && <p className="err">⚠️ {error}</p>}
+      <h2>עולמות תוכן</h2>
+      {error && <p className="err">{error}</p>}
       {worlds?.length === 0 && (
         <p className="muted">
           עוד אין עולמות תוכן. <a href="#/worlds">ליצירת עולם</a>

@@ -1,3 +1,4 @@
+import PageTitle from '@/components/ui/PageTitle.tsx';
 import { useState } from 'react';
 import { useApi } from '@/lib/hooks.ts';
 import PageMessage from '@/components/ui/PageMessage.tsx';
@@ -39,14 +40,14 @@ export default function OrgPage() {
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">מבנה ארגוני</h1>
+      <PageTitle icon="org">מבנה ארגוני</PageTitle>
       {editing && (
         <p className="muted">{'מצב עריכה: לחץ על אדם בעץ כדי לבחור אותו. השינויים נשמרים מיד.'}</p>
       )}
       {tree && (
         <div className="orgfilter">
           <button type="button" onClick={handleToggleEditing}>
-            {editing ? '✓ סיום עריכה' : '✏️ עריכת המבנה'}
+            {editing ? 'סיום עריכה' : 'עריכת המבנה'}
           </button>
         </div>
       )}
@@ -76,7 +77,7 @@ export default function OrgPage() {
       )}
       {focused && projects.length > 0 && (
         <div className="projects">
-          <h2>🚀 ספרינטים וחזיתות עבודה של הצוות</h2>
+          <h2>ספרינטים וחזיתות עבודה של הצוות</h2>
           <ProjectGrid projects={projects} />
         </div>
       )}

@@ -9,14 +9,15 @@ export default function DigestStats({ stats }: { stats: Stats }) {
     <div className="viz">
       <div className="stats">
         <Stat
+          tone="good"
           value={`${stats.pointsByStatus.Done ?? 0}/${stats.sprintTotalPoints}`}
           label={`נקודות הושלמו ב-${stats.sprint}`}
         />
-        <Stat value={stats.blocked.length} label="משימות חסומות" />
-        <Stat value={stats.weekCommitCount} label="קומיטים השבוע" />
+        <Stat tone="danger" value={stats.blocked.length} label="משימות חסומות" />
+        <Stat tone="cyan" value={stats.weekCommitCount} label="קומיטים השבוע" />
       </div>
       {stats.blocked.length > 0 && (
-        <Card title="⛔ חסומות כרגע">
+        <Card title="חסומות כרגע">
           <ul className="plain">
             {stats.blocked.map((t) => (
               <li key={t.key}>

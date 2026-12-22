@@ -8,7 +8,12 @@
     <script>
       // Applied before the first paint, so a saved day mode doesn't flash the night colours.
       try {
-        if (localStorage.getItem('mm.theme') === 'light')
+        // The same choice as in src/lib/preferences.ts; mm.theme is where it was kept before.
+        const theme =
+          JSON.parse(localStorage.getItem('mm.preferences') || '{}').theme ||
+          localStorage.getItem('mm.theme');
+        const systemLight = matchMedia('(prefers-color-scheme: light)').matches;
+        if (theme === 'light' || (theme === 'system' && systemLight))
           document.documentElement.dataset.theme = 'light';
       } catch {
         /* storage unavailable: night mode */
@@ -16,7 +21,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>

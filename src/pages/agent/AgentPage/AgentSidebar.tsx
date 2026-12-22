@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon.tsx';
 import { useChat } from '@/chat/ChatProvider.tsx';
 import { MAX_PINNED, type Chat } from '@/chat/chat.store.ts';
 import Soldier from '@/components/ui/Soldier.tsx';
@@ -13,7 +14,7 @@ export default function AgentSidebar() {
   return (
     <aside className="history" aria-label="היסטוריית שיחות">
       <button className="newchat" onClick={newChat} disabled={busy}>
-        ＋ שיחה חדשה
+        שיחה חדשה
       </button>
       {SIDEBAR_GROUPS.map((g) => (
         <SidebarGroup key={g.title} group={g} />
@@ -77,7 +78,7 @@ function HistoryItem({ chat: c }: { chat: Chat }) {
         aria-label={c.pinned ? 'בטל נעיצה' : 'נעץ שיחה'}
         title={pinTitle}
       >
-        📌
+        <Icon name="pin" />
       </button>
       <button
         className="histdel"
@@ -86,7 +87,7 @@ function HistoryItem({ chat: c }: { chat: Chat }) {
         title="מחק שיחה"
         aria-label="מחק שיחה"
       >
-        ✕
+        <Icon name="close" />
       </button>
     </li>
   );

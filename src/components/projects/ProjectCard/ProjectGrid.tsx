@@ -5,7 +5,7 @@ import styles from './ProjectCard.module.css';
 // The tiles of several sprints, as many in a row as fit.
 export default function ProjectGrid({ projects }: { projects: ProjectSummary[] }) {
   return (
-    <div className={styles.grid}>
+    <div className={`staggered ${styles.grid}`}>
       {projects.map((p) => (
         <ProjectCard key={p.id} project={p} />
       ))}

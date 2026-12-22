@@ -1,17 +1,18 @@
+import type { IconName } from '@/components/ui/Icon.tsx';
 import type { SearchResults } from '@shared/types.ts';
 
 export type SearchGroup = {
   key: keyof SearchResults;
   label: string;
-  icon: string;
+  icon: IconName;
   href: (id: string) => string;
 };
 
 // The groups of results, in the order they are shown.
 export const GROUPS: SearchGroup[] = [
-  { key: 'people', label: 'עובדים', icon: '👤', href: (id) => `#/person/${id}` },
-  { key: 'projects', label: 'ספרינטים', icon: '🚀', href: (id) => `#/project/${id}` },
-  { key: 'tasks', label: 'משימות', icon: '🎫', href: (id) => `#/task/${id}` },
+  { key: 'people', label: 'עובדים', icon: 'person', href: (id) => `#/person/${id}` },
+  { key: 'projects', label: 'ספרינטים', icon: 'projects', href: (id) => `#/project/${id}` },
+  { key: 'tasks', label: 'משימות', icon: 'task', href: (id) => `#/task/${id}` },
 ];
 
 export type SearchType = 'all' | keyof SearchResults;

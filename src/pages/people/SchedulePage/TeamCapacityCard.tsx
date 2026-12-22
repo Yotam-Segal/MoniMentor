@@ -8,7 +8,7 @@ type TeamCapacityCardProps = { team: TeamCapacity[]; hoursPerPoint: number };
 // For a manager: the free time and the load of each person who reports to them.
 export default function TeamCapacityCard({ team, hoursPerPoint }: TeamCapacityCardProps) {
   return (
-    <Card title="👥 קיבולת הצוות">
+    <Card title="קיבולת הצוות">
       <table>
         <thead>
           <tr>

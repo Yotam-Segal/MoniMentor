@@ -55,7 +55,7 @@ export default function SchedulesPage() {
         ) : (
           <div className="orgfilter">
             <button type="button" onClick={() => setEditing({})}>
-              ➕ תזמון חדש
+              תזמון חדש
             </button>
           </div>
         ))}

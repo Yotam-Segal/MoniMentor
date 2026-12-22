@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon.tsx';
 import { useState } from 'react';
 import { useChat } from './ChatProvider.tsx';
 import ChatMessages from './ChatMessages.tsx';
@@ -20,7 +21,7 @@ export default function ChatPopup({ hidden }: { hidden: boolean }) {
         aria-label="פתח שיחה עם הסוכן"
         title="שאל את הסוכן"
       >
-        <Soldier size={64} mood={busy ? 'thinking' : 'talk'} />
+        <Soldier size={64} mood={busy ? 'thinking' : undefined} />
       </button>
     );
   }
@@ -38,7 +39,7 @@ export default function ChatPopup({ hidden }: { hidden: boolean }) {
         <strong>{messages.length ? titleOf(messages) : 'MoniMentor'}</strong>
         <span className="actions">
           <button onClick={newChat} disabled={busy} title="שיחה חדשה" aria-label="שיחה חדשה">
-            ＋
+            <Icon name="plus" />
           </button>
           <a
             href="#/agent"
@@ -49,10 +50,10 @@ export default function ChatPopup({ hidden }: { hidden: boolean }) {
             title="פתח בגדול בדף הסוכן"
             aria-label="פתח בגדול בדף הסוכן"
           >
-            ⤢
+            <Icon name="expand" />
           </a>
           <button onClick={() => setOpen(false)} title="סגור" aria-label="סגור">
-            ✕
+            <Icon name="close" />
           </button>
         </span>
       </header>
@@ -60,7 +61,7 @@ export default function ChatPopup({ hidden }: { hidden: boolean }) {
         <ChatMessages />
       ) : (
         <div className="popempty">
-          <Soldier size={120} mood="talk" />
+          <Soldier size={120} />
           <p>שאל אותי על הצוותים, המשימות והספרינטים.</p>
         </div>
       )}

@@ -71,10 +71,10 @@ export default function WorldPage({ id }: { id: string }) {
   return (
     <section className="wide">
       {back}
-      <h1 className="pagetitle">🌍 {world.name}</h1>
+      <h1 className="pagetitle">{world.name}</h1>
       {errors.map((e) => (
         <p key={e} className="err">
-          ⚠️ {e}
+          {e}
         </p>
       ))}
 
@@ -100,7 +100,7 @@ export default function WorldPage({ id }: { id: string }) {
 
       <div className="orgfilter">
         <ConfirmButton
-          label="🗑️ מחק עולם תוכן"
+          label="מחק עולם תוכן"
           question="למחוק את העולם ואת הקבצים שלו? אי אפשר לשחזר."
           disabled={busy}
           onConfirm={handleDeleteWorld}

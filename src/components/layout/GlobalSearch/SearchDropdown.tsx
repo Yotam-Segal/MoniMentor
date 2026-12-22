@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon.tsx';
 import { STATUS_HE } from '@/charts/status.ts';
 import type { TaskStatus } from '@shared/types.ts';
 import { GROUPS } from './GlobalSearch.store.ts';
@@ -21,7 +22,7 @@ export default function SearchDropdown({ search, onPick }: SearchDropdownProps) 
   const { results, flat, failed, active, setActive } = search;
   return (
     <div className="searchdrop">
-      {failed && <p className="err">⚠️ החיפוש נכשל</p>}
+      {failed && <p className="err">החיפוש נכשל</p>}
       {!failed && flat.length === 0 && <p className="muted">לא נמצאו תוצאות.</p>}
       {!failed &&
         GROUPS.filter((g) => results?.[g.key].length).map((g) => (
@@ -37,7 +38,7 @@ export default function SearchDropdown({ search, onPick }: SearchDropdownProps) 
                   onMouseEnter={() => setActive(index)}
                   onClick={onPick}
                 >
-                  <span>{g.icon}</span>
+                  <Icon name={g.icon} />
                   <span className="txt">
                     <b>{r.title}</b>
                     <small>{hebrewStatus(r.subtitle)}</small>

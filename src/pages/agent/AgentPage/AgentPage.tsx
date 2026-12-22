@@ -21,10 +21,10 @@ export default function AgentPage() {
               <strong>{titleOf(messages)}</strong>
               <span className="actions">
                 <button onClick={newChat} disabled={busy}>
-                  ＋ שיחה חדשה
+                  שיחה חדשה
                 </button>
                 <button onClick={() => deleteChat(activeId)} disabled={busy}>
-                  🗑️ נקה שיחה
+                  נקה שיחה
                 </button>
               </span>
             </div>

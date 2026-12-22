@@ -59,7 +59,7 @@ export default function EditMeeting({ meeting, invitees, onClose, onSaved }) {
       }}
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
-      <h2>{isNew ? '➕ פגישת דמה חדשה' : '✏️ עריכת פגישה'}</h2>
+      <h2>{isNew ? 'פגישת דמה חדשה' : 'עריכת פגישה'}</h2>
       {field('title', 'נושא', 'text', { dir: 'auto', maxLength: 120, autoFocus: true })}
       <div className="times">
         {field('date', 'תאריך', 'date')}
@@ -94,7 +94,7 @@ export default function EditMeeting({ meeting, invitees, onClose, onSaved }) {
         )}
         {!isNew && !confirming && (
           <button type="button" disabled={busy} onClick={() => setConfirming(true)}>
-            🗑️ מחק
+            מחק
           </button>
         )}
       </div>
@@ -112,7 +112,7 @@ export default function EditMeeting({ meeting, invitees, onClose, onSaved }) {
           </button>
         </div>
       )}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
     </form>
   );
 }

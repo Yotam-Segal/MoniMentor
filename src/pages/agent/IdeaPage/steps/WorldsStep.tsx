@@ -11,7 +11,7 @@ export default function WorldsStep({ wizard }: { wizard: IdeaWizard }) {
 
   return (
     <>
-      <Card className="addmeeting" title="🌍 עולמות תוכן קיימים">
+      <Card className="addmeeting" title="עולמות תוכן קיימים">
         {options.worlds.length === 0 && (
           <p className="muted">עוד אין עולמות תוכן. אפשר לפתוח חדש כאן למטה.</p>
         )}
@@ -26,7 +26,7 @@ export default function WorldsStep({ wizard }: { wizard: IdeaWizard }) {
                   onChange={(e) => toggleWorld(w.id, e.target.checked)}
                 />
                 {w.name}
-                {draft.suggestedWorlds.includes(w.id) && <small className="muted">✨ מומלץ</small>}
+                {draft.suggestedWorlds.includes(w.id) && <small className="muted">מומלץ</small>}
               </label>
             ))}
           </fieldset>

@@ -61,7 +61,7 @@ export default function IdeaPlan({ draft, people, worlds = [] }: IdeaPlanProps) 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(markdown());
-      setCopied('✓ הועתק');
+      setCopied('הועתק');
     } catch {
       setCopied('ההעתקה נכשלה');
     }
@@ -71,7 +71,7 @@ export default function IdeaPlan({ draft, people, worlds = [] }: IdeaPlanProps) 
     <>
       {created && (
         <div className="card">
-          <h2>🎉 התוכנית נוצרה במערכת</h2>
+          <h2>התוכנית נוצרה במערכת</h2>
           <p>
             <a className="worldlink" href={`#/initiative/${created.initiativeId}`}>
               לפרויקט ←
@@ -91,15 +91,15 @@ export default function IdeaPlan({ draft, people, worlds = [] }: IdeaPlanProps) 
       )}
 
       <div className="card">
-        <h2>📋 {project.name}</h2>
+        <h2>{project.name}</h2>
         {project.description && <p dir="auto">{project.description}</p>}
         {project.goal && (
           <p dir="auto">
-            🎯 <b>מטרת ה-POC:</b> {project.goal}
+            <b>מטרת ה-POC:</b> {project.goal}
           </p>
         )}
         <p className="small">
-          🚀 <b>{sprint.name}</b> · {fmtDate(sprint.start)} – {fmtDate(sprint.target)} · אחראי:{' '}
+          <b>{sprint.name}</b> · {fmtDate(sprint.start)} – {fmtDate(sprint.target)} · אחראי:{' '}
           {person(sprint.ownerId)}
         </p>
         <p className="small muted">
@@ -110,7 +110,7 @@ export default function IdeaPlan({ draft, people, worlds = [] }: IdeaPlanProps) 
       </div>
 
       <div className="card">
-        <h2>🗓️ לוח הזמנים</h2>
+        <h2>לוח הזמנים</h2>
         {[...weeks].map(([week, list]) => (
           <div key={week} className="planweek">
             <div className="dayhead">שבוע {week + 1}</div>
@@ -135,21 +135,25 @@ export default function IdeaPlan({ draft, people, worlds = [] }: IdeaPlanProps) 
         ))}
         <div className="orgfilter">
           <button type="button" onClick={copy}>
-            📄 העתק את התוכנית
+            העתק את התוכנית
           </button>
-          {copied && <span className="muted small">{copied}</span>}
+          {copied && (
+            <span className={copied === 'הועתק' ? 'saved confirmed' : 'err'} role="status">
+              {copied}
+            </span>
+          )}
         </div>
       </div>
 
       {created && (
         <div className="card poc">
-          <h2>🛠️ השלב הבא: POC</h2>
+          <h2>השלב הבא: POC</h2>
           <p className="muted">
             בהמשך תוכלו ליצור כאן מוקאפ משלכם, ולהעביר אותו לבית תוכנה שיביא אותו למציאות.
           </p>
           {/* Not wired up yet. */}
           <button type="button" className="cta">
-            🚀 יצירת POC
+            יצירת POC
           </button>
           <small className="muted">בקרוב</small>
         </div>

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { writeFileSafe } from './files.ts';
 
 // Ratings of model answers. Holds conversation text, so the file is git-ignored.
-const FILE = new URL('../data/feedback.json', import.meta.url);
+const FILE = process.env.FEEDBACK_FILE || new URL('../data/feedback.json', import.meta.url);
 const MAX_TEXT = 8000;
 export const REASONS = ['לא מדויק', 'לא רלוונטי', 'ארוך מדי', 'חסר מידע', 'אחר'];
 

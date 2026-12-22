@@ -22,7 +22,7 @@ export default function ChatComposer() {
       {streaming ? (
         // Separate keys: the click that stops must not turn into a click that sends.
         <button key="stop" type="button" onClick={stop}>
-          ■ עצור
+          עצור
         </button>
       ) : (
         <button key="send" type="submit" disabled={busy || !input.trim()}>

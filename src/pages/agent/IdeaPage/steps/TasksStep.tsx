@@ -17,7 +17,7 @@ export default function TasksStep({ wizard }: { wizard: IdeaWizard }) {
       <div className="orgfilter">
         {options.llm && (
           <button type="button" onClick={wizard.suggestTasks}>
-            ✨ {tasks.length ? 'הצע משימות מחדש (מחליף את הרשימה)' : 'הצע משימות'}
+            {tasks.length ? 'הצע משימות מחדש (מחליף את הרשימה)' : 'הצע משימות'}
           </button>
         )}
         <label>
@@ -48,7 +48,7 @@ export default function TasksStep({ wizard }: { wizard: IdeaWizard }) {
       ))}
       <div className="orgfilter">
         <button type="button" disabled={tasks.length >= MAX_TASKS} onClick={handleAdd}>
-          ➕ הוסף משימה
+          הוסף משימה
         </button>
       </div>
     </>

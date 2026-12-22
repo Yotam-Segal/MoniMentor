@@ -1,14 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { MODE, calendar, recurring, team, saveMeetingEdit } from '@server/core/data.ts';
+import { need } from '@server/core/errors.ts';
 import type { CalendarEvent } from '@shared/types.ts';
 import { dayOfWeek } from './events.ts';
 import { WORKDAY } from './availability.ts';
 
 // Editing the simulated calendar. Real calendars are read-only here: they are changed in Outlook.
-export class MeetingError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new MeetingError(message);
-};
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -31,7 +28,7 @@ const needMock = () =>
 
 const existing = (id: string): CalendarEvent => {
   const meeting = findMeeting(id);
-  need(meeting, 'הפגישה לא נמצאה');
+  need(meeting, 'הפגישה לא נמצאה', 404);
   return meeting;
 };
 

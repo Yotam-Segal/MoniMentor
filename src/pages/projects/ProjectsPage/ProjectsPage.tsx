@@ -1,3 +1,4 @@
+import PageTitle from '@/components/ui/PageTitle.tsx';
 import { useApi } from '@/lib/hooks.ts';
 import ProjectGrid from '@/components/projects/ProjectCard/ProjectGrid.tsx';
 import NewProject from '@/components/projects/MockForms/NewProject.tsx';
@@ -11,7 +12,7 @@ export default function ProjectsPage() {
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">ספרינטים</h1>
+      <PageTitle icon="projects">ספרינטים</PageTitle>
       <p className="muted">
         כל הספרינטים שקשורים אליך ואל הארגון שלך. לחץ על ספרינט כדי לראות את התכלול שלו.
       </p>

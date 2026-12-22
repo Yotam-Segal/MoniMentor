@@ -4,7 +4,7 @@
 }
 
 .done {
-  background: #4cc9a0;
+  background: var(--good);
 }
 
 .trend {

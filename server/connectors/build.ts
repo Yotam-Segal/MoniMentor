@@ -3,7 +3,8 @@ import { shiftDays } from './util.ts';
 import type { Dataset, Person } from '@shared/types.ts';
 
 export const UNASSIGNED = 'unassigned';
-const safeId = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, '-');
+/** The id a source's account gets in the app. */
+export const safeId = (s: unknown): string => String(s).replace(/[^A-Za-z0-9_-]/g, '-');
 const norm = (s) =>
   String(s ?? '')
     .toLowerCase()

@@ -11,7 +11,7 @@ type WorldSprintsProps = {
 export default function WorldSprints({ page, busy, onLink }: WorldSprintsProps) {
   const linked = page.world.projects;
   return (
-    <Card className="addmeeting" title="🚀 ספרינטים מקושרים">
+    <Card className="addmeeting" title="ספרינטים מקושרים">
       <fieldset className="invitees">
         <legend>הסוכנים של הספרינטים המסומנים ישתמשו בעולם הזה</legend>
         {page.allProjects.map((p) => (

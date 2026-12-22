@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import Card from '@/components/ui/Card.tsx';
 import Dashboard from '@/charts/Dashboard/Dashboard.tsx';
 import Burnup from '@/charts/Burnup.tsx';
@@ -20,12 +21,12 @@ export default function ProjectCharts({ project: p, version }: ProjectChartsProp
       builtins={{
         burnup: <BurnupCard key="burnup" project={p} />,
         status: (
-          <Card key="status" title="📊 התפלגות לפי סטטוס">
+          <Card key="status" title="התפלגות לפי סטטוס">
             <StatusBar byStatus={p.byStatus} />
           </Card>
         ),
         people: (
-          <Card key="people" title="👥 האנשים בספרינט">
+          <Card key="people" title="האנשים בספרינט">
             <PeopleBars people={p.people} />
           </Card>
         ),
@@ -37,8 +38,10 @@ export default function ProjectCharts({ project: p, version }: ProjectChartsProp
 
 function BurnupCard({ project: p }: { project: ProjectDetail }) {
   return (
-    <Card title="📈 התקדמות לאורך זמן (Burn-up)">
-      <Burnup data={p.burnup} start={p.start} target={p.target} today={p.today} />
+    <Card title="התקדמות לאורך זמן (Burn-up)">
+      <DrawOnView>
+        <Burnup data={p.burnup} start={p.start} target={p.target} today={p.today} />
+      </DrawOnView>
       <ul className="legend">
         <li>
           <i className={styles.scope} />
@@ -59,8 +62,8 @@ function BurnupCard({ project: p }: { project: ProjectDetail }) {
 
 function RisksCard({ risks }: { risks: ProjectDetail['risks'] }) {
   return (
-    <Card title="⚠️ סיכונים וחסמים">
-      {risks.length === 0 && <p className="muted">אין חסמים 🎉</p>}
+    <Card title="סיכונים וחסמים">
+      {risks.length === 0 && <p className="muted">אין חסמים</p>}
       <ul className="plain">
         {risks.map((r) => (
           <li key={r.key} className="att high">

@@ -1,6 +1,7 @@
 // Jira agent: reads the user's projects and PROPOSES changes. It has no way to write: every proposal is a
 // request the user sees and approves, and the browser then sends it to the ordinary /api/jira routes.
 // This matters because task text comes from Jira and may try to give the model instructions.
+import { need } from '@server/core/errors.ts';
 import { runTools } from '@server/core/llm.ts';
 import { readLive, name, jira, projects, REPORT_DATE } from '@server/core/data.ts';
 import { worldContext } from '@server/worlds/worlds.ts';
@@ -70,11 +71,6 @@ export const TOOLS = [
   }),
   scheduleTool,
 ];
-
-class ToolError extends Error {}
-const need = (cond, message) => {
-  if (!cond) throw new ToolError(message);
-};
 
 const knownProject = (key) => {
   need(
@@ -253,9 +249,8 @@ function handlers(proposals) {
   };
 }
 
-export const jiraAgentReady = writable;
-
 export async function askJiraAgent(messages) {
+  need(writable(), 'הסוכן עובד רק בנתונים אמיתיים, כש-Jira מחובר');
   const proposals = [];
   const run = handlers(proposals);
   const reply = await runTools({

@@ -1,19 +1,34 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { teamContext } from './data.ts';
-import { capacityContext } from '@server/people/availability.ts';
-import { worldContext } from '@server/worlds/worlds.ts';
+import { AppError, need } from './errors.ts';
 
 // LLM layer is isolated here so it can later be swapped for Ollama/Qwen (see PRD).
-const SYSTEM_PROMPT = `אתה MoniMentor – עוזר AI למנהלים בכירים בחברות פיתוח.
-אתה עוזר להבין סטטוס צוותים, התקדמות ב-Jira וב-Git, להכין סיכומי הנהלה ושיחות 1-on-1.
-ענה תמיד בעברית, בקצרה ובשפה ניהולית ברורה. אל תמציא עובדות;
-אם חסר מידע, אמור זאת והצע מה ניתן לעשות.
-אם מבקשים לקבל משהו באופן קבוע (למשל כל בוקר), אמור שאינך יוצר תזמון בעצמך, ושאפשר ללחוץ "⏰ תזמן" מתחת לתשובה ולבחור ימים ושעה.`;
-
 let client;
-const getClient = () => (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }));
+const getClient = () => {
+  requireLlm();
+  return (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }));
+};
 const model = () => process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 export const llmReady = () => Boolean(process.env.ANTHROPIC_API_KEY);
+/** Every call checks this by itself; call it directly only to fail before other work starts. */
+export const requireLlm = (): void => need(llmReady(), 'ANTHROPIC_API_KEY חסר בקובץ .env');
+
+// The API explains its errors in English JSON, so the user gets a sentence instead and the log keeps the original.
+function readableError(err: unknown): unknown {
+  if (!(err instanceof Anthropic.APIError) || err instanceof Anthropic.APIUserAbortError)
+    return err;
+  const { status } = err;
+  let message = 'Claude החזיר שגיאה. נסו שוב.';
+  if (err instanceof Anthropic.APIConnectionError)
+    message = 'לא ניתן להגיע ל-Claude. בדקו את החיבור לאינטרנט.';
+  else if (status === 401 || status === 403)
+    message = 'Claude דחה את ההתחברות. בדקו את ANTHROPIC_API_KEY בקובץ .env';
+  else if (status === 429 || status >= 500) message = 'Claude עמוס כרגע. נסו שוב בעוד רגע.';
+  return new AppError(message, 502, { cause: err });
+}
+const readable = <T>(call: Promise<T>): Promise<T> =>
+  call.catch((err) => {
+    throw readableError(err);
+  });
 
 // The model thinks by default and thinking tokens count against max_tokens, which cut visible answers short.
 // There are no tool calls here, so thinking is turned off.
@@ -25,30 +40,46 @@ const toMessages = (messages) =>
     content: String(m.content),
   }));
 
-export async function streamChat(messages, onText, signal) {
+type StreamRequest = {
+  system: string;
+  messages: { role: string; content: string }[];
+  /** Gets every piece of the answer as it arrives. */
+  onText: (text: string) => void;
+  signal: AbortSignal;
+};
+
+/** An answer in text, handed over while it is being written. */
+export async function streamText({
+  system,
+  messages,
+  onText,
+  signal,
+}: StreamRequest): Promise<void> {
   const stream = getClient().messages.stream(
     {
       model: model(),
       max_tokens: 2048,
       thinking: NO_THINKING,
-      system: SYSTEM_PROMPT + teamContext() + capacityContext() + worldContext(),
+      system,
       messages: toMessages(messages),
     },
     { signal }
   );
   stream.on('text', onText);
-  await stream.finalMessage();
+  await readable(stream.finalMessage());
 }
 
 // One-shot completion for agents. `system` replaces the chat persona.
 export async function complete({ system, prompt, maxTokens = 2000 }) {
-  const res = await getClient().messages.create({
-    model: model(),
-    max_tokens: maxTokens,
-    thinking: NO_THINKING,
-    system,
-    messages: [{ role: 'user', content: prompt }],
-  });
+  const res = await readable<Anthropic.Message>(
+    getClient().messages.create({
+      model: model(),
+      max_tokens: maxTokens,
+      thinking: NO_THINKING,
+      system,
+      messages: [{ role: 'user', content: prompt }],
+    })
+  );
   return res.content
     .filter((b) => b.type === 'text')
     .map((b) => b.text)
@@ -112,14 +143,16 @@ export async function runTools({ system, tools, messages, execute }) {
   const conversation = toMessages(messages);
   const said = [];
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    const res = await createWithFallback({
-      model: model(),
-      max_tokens: 8000,
-      thinking: NO_THINKING,
-      system,
-      tools,
-      messages: conversation,
-    });
+    const res = await readable(
+      createWithFallback({
+        model: model(),
+        max_tokens: 8000,
+        thinking: NO_THINKING,
+        system,
+        tools,
+        messages: conversation,
+      })
+    );
     if (res.stop_reason === 'refusal') return 'לא אוכל לעזור בבקשה הזו.';
     said.push(
       ...res.content.filter((b) => b.type === 'text' && b.text.trim()).map((b) => b.text.trim())

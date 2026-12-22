@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import type { SprintPace } from '@shared/types.ts';
 import type { ActiveClass, ToggleFilter } from './DailyViz.tsx';
 import { PACE_COLOR } from './DailyViz.store.ts';
@@ -13,7 +14,7 @@ export default function PaceCard({ projects, active, onToggle }: PaceCardProps) 
   return (
     <div className="card">
       <h2>קצב מול יעדי הספרינטים (נקודות ליום עבודה)</h2>
-      <div className="pace">
+      <DrawOnView className="pace">
         {projects.map((p) => (
           <button
             key={p.id}
@@ -45,7 +46,7 @@ export default function PaceCard({ projects, active, onToggle }: PaceCardProps) 
             </span>
           </button>
         ))}
-      </div>
+      </DrawOnView>
     </div>
   );
 }

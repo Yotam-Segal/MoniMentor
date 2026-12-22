@@ -55,7 +55,7 @@ export default function OrgEditor({ tree, pool, selectedId, onSelect, onChange }
 
   return (
     <div className="orgedit">
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
 
       <div className="card">
         <h2>עריכת אדם</h2>

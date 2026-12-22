@@ -49,8 +49,8 @@ export default function InitiativePage({ id }: { id: string }) {
   return (
     <section className="wide">
       {back}
-      <h1 className="pagetitle">🗂️ {x.name}</h1>
-      {error && <p className="err">⚠️ {error}</p>}
+      <h1 className="pagetitle">{x.name}</h1>
+      {error && <p className="err">{error}</p>}
 
       <NameDescriptionForm
         title="פרטי הפרויקט"
@@ -77,7 +77,7 @@ export default function InitiativePage({ id }: { id: string }) {
 
       <div className="orgfilter">
         <ConfirmButton
-          label="🗑️ מחק פרויקט"
+          label="מחק פרויקט"
           question="למחוק את הפרויקט? הספרינטים, העולמות והמאגרים עצמם לא יימחקו."
           disabled={busy}
           onConfirm={handleDelete}

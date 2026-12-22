@@ -9,7 +9,10 @@ const initials = (name: string): string =>
     .map((w) => w[0])
     .join('');
 
-const hue = (s: string): number => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+// Ids that differ by one letter still get colours far apart; one lightness keeps the white initials readable.
+const GOLDEN_ANGLE = 137.5;
+const hue = (s: string): number =>
+  ([...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7) * GOLDEN_ANGLE) % 360;
 
 // Any object with these fields will do, so a full Person or a PersonRef from the API both fit.
 type AvatarProps = {
@@ -27,7 +30,7 @@ export default function Avatar({ person, size = 56 }: AvatarProps) {
       className="avatar"
       style={{
         ...style,
-        background: `linear-gradient(135deg, hsl(${h} 70% 55%), hsl(${(h + 50) % 360} 70% 45%))`,
+        background: `oklch(0.53 0.15 ${h})`,
       }}
       aria-label={person.fullName}
     >

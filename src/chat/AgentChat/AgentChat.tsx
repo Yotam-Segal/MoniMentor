@@ -60,7 +60,7 @@ export default function AgentChat({
       );
       update((m) => [...m, { role: 'assistant', content: reply, proposals }]);
     } catch (e) {
-      update((m) => [...m, { role: 'assistant', content: `⚠️ ${e.message}`, error: true }]);
+      update((m) => [...m, { role: 'assistant', content: e.message, error: true }]);
     } finally {
       setBusy(false);
     }
@@ -117,7 +117,7 @@ export default function AgentChat({
               {m.role === 'assistant' ? (
                 <div className="botrow">
                   <Soldier as={agent} mood={moodOf(m)} />
-                  <div className="bubble">
+                  <div className={m.error ? 'bubble err' : 'bubble'}>
                     <Markdown text={m.content} />
                   </div>
                 </div>

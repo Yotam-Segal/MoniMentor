@@ -1,6 +1,7 @@
 // Turns a sentence into a graph definition. The model never sees or writes numbers: it only picks what to
 // show, and the server computes it (widgets.ts).
 import { runTools } from '@server/core/llm.ts';
+import { need } from '@server/core/errors.ts';
 import { REPORT_DATE, ME_ID, projects, name } from '@server/core/data.ts';
 import {
   HOME,
@@ -13,7 +14,6 @@ import {
   addWidgets,
   widgetCount,
   taskCount,
-  WidgetError,
 } from '@server/projects/widgets.ts';
 import { worldContext } from '@server/worlds/worlds.ts';
 
@@ -101,9 +101,9 @@ const CHART_HE = { bar: 'עמודות', donut: 'דונאט', line: 'קו', stat:
 // `report` is told about every step as it happens, so the screen shows real progress.
 export async function createCharts(projectId, text, report: (step: string) => void = () => {}) {
   const project = projects.find((p) => p.id === projectId);
-  if (!project && projectId !== HOME) throw new WidgetError('ספרינט לא נמצא');
+  need(project || projectId === HOME, 'ספרינט לא נמצא', 404);
   const request = typeof text === 'string' ? text.trim() : '';
-  if (!request || request.length > 300) throw new WidgetError('כתבו במשפט מה להציג (עד 300 תווים)');
+  need(request && request.length <= 300, 'כתבו במשפט מה להציג (עד 300 תווים)');
   widgetCount(projectId); // fails early when the saved file is unreadable, before paying for a model call
 
   report(`נאספו הנתונים (${taskCount(projectId)} משימות)`);
@@ -129,7 +129,7 @@ export async function createCharts(projectId, text, report: (step: string) => vo
       return 'Saved.';
     },
   });
-  if (!specs.length) throw new WidgetError(answer || 'לא הצלחתי לבנות גרף מהבקשה. נסו לנסח אחרת.');
+  need(specs.length, answer || 'לא הצלחתי לבנות גרף מהבקשה. נסו לנסח אחרת.');
   report('מחשב את הנתונים ושומר בתצוגה');
   addWidgets(projectId, request, specs);
 }

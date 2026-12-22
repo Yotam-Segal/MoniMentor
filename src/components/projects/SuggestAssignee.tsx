@@ -41,7 +41,7 @@ export default function SuggestAssignee({ task, onPick }) {
           disabled={busy || !task.title.trim() || task.points === ''}
           onClick={ask}
         >
-          ✨ {result ? 'הצע שוב' : 'הצע לי אחראי'}
+          {result ? 'הצע שוב' : 'הצע לי אחראי'}
         </button>
         {result && !busy && (
           <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -60,7 +60,7 @@ export default function SuggestAssignee({ task, onPick }) {
           </ol>
         </div>
       )}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
       {result && !busy && open && (
         <>
           <small className="muted">
@@ -99,7 +99,7 @@ export default function SuggestAssignee({ task, onPick }) {
                       setOpen(false);
                     }}
                   >
-                    {task.assignee === s.id ? '✓ נבחר' : 'בחר'}
+                    {task.assignee === s.id ? 'נבחר' : 'בחר'}
                   </button>
                 </div>
               </div>

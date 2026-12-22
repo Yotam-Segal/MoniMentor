@@ -1,7 +1,7 @@
 import type { HttpMethod } from '@/lib/api.ts';
 
 // What the card says once a proposal was handled.
-export const STATE_LABEL = { done: '✅ בוצע', rejected: 'בוטל', opened: 'נפתח ב-Outlook' };
+export const STATE_LABEL = { done: 'בוצע', rejected: 'בוטל', opened: 'נפתח ב-Outlook' };
 
 /**
  * An action the agent proposes. Either a `link` (a draft that opens in Outlook) or a `request` that changes

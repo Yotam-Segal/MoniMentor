@@ -4,12 +4,12 @@ import TaskFields from './TaskFields.tsx';
 
 type NewMockTaskProps = { project: string; onDone: () => void };
 
-// "➕ משימה חדשה" in a sprint of the mock data, with a suggestion of who fits it.
+// "משימה חדשה" in a sprint of the mock data, with a suggestion of who fits it.
 export default function NewMockTask({ project, onDone }: NewMockTaskProps) {
   return (
     <CreateForm
-      label="➕ משימה חדשה"
-      heading="➕ משימה חדשה"
+      label="משימה חדשה"
+      heading="משימה חדשה"
       url="/api/mock/tasks"
       initial={(o) => ({
         project,

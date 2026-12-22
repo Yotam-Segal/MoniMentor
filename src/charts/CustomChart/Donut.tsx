@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import type { ChartGroup, ChartSpec } from '@shared/types.ts';
 import { colorOf, fmt, labelOf, unitOf } from './CustomChart.utils.ts';
 import ItemName from './ItemName.tsx';
@@ -13,7 +14,7 @@ export default function Donut({ spec, groups }: DonutProps) {
   const percent = (g: ChartGroup) => Math.round((g.value / total) * 100);
   let before = 0;
   return (
-    <div className="cdonut">
+    <DrawOnView className="cdonut">
       <svg viewBox="0 0 160 160" role="img" aria-label={spec.title}>
         {groups.map((g) => {
           const length = (g.value / total) * C;
@@ -51,6 +52,6 @@ export default function Donut({ spec, groups }: DonutProps) {
           </li>
         ))}
       </ul>
-    </div>
+    </DrawOnView>
   );
 }

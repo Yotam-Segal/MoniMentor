@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '@/lib/api.ts';
+import { useReady } from '@/components/schedules/ReadyProvider.tsx';
 import { dateTime } from '@/lib/format.ts';
 import ConfirmButton from '@/components/ui/ConfirmButton.tsx';
 import type { DataMode, ScheduledTask, ScheduleResult } from '@shared/types.ts';
@@ -27,7 +28,14 @@ export default function ScheduledTaskCard({
   const [results, setResults] = useState<ScheduleResult[] | null>(null); // shown when not null
   const [running, setRunning] = useState(false);
 
-  const loadResults = async () => setResults(await api('GET', `/api/schedules/${s.id}/results`));
+  const { markRead } = useReady();
+
+  const loadResults = async () => {
+    const loaded = await api<ScheduleResult[]>('GET', `/api/schedules/${s.id}/results`);
+    setResults(loaded);
+    // The newest one opens by itself, so it was seen here.
+    if (loaded[0] && !loaded[0].readAt) await markRead(s.id, loaded[0].at);
+  };
   const handleRun = () => {
     setRunning(true);
     act(async () => {
@@ -64,13 +72,13 @@ export default function ScheduledTaskCard({
       {s.prompt && <p dir="auto">{s.prompt}</p>}
       <div className="muted small">
         {s.last
-          ? `הרצה אחרונה: ${dateTime(s.last.at)} ${s.last.ok ? '✅' : '⚠️ נכשלה'}`
+          ? `הרצה אחרונה: ${dateTime(s.last.at)} · ${s.last.ok ? 'הצליחה' : 'נכשלה'}`
           : 'עוד לא רץ'}
       </div>
 
       <div className="orgfilter">
         <button type="button" disabled={busy || s.running} onClick={handleRun}>
-          {running || s.running ? 'מפיק…' : '▶ הרץ עכשיו'}
+          {running || s.running ? 'מפיק…' : 'הרץ עכשיו'}
         </button>
         <button type="button" onClick={handleResults}>
           {results ? 'הסתר תוצרים' : 'תוצרים'}

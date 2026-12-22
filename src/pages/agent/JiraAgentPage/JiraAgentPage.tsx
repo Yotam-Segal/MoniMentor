@@ -17,7 +17,8 @@ export default function JiraAgentPage() {
       </AgentHeader>
       {ready === false && (
         <p className="err">
-          הסוכן עובד רק בנתונים אמיתיים, כש-Jira מחובר. <a href="#/connections">למסך החיבורים</a>
+          הסוכן עובד רק בנתונים אמיתיים, כש-Jira מחובר.{' '}
+          <a href="#/settings/connections">להגדרות החיבורים</a>
         </p>
       )}
       <AgentChat

@@ -5,7 +5,7 @@ import type { PublicPerson } from '@shared/types.ts';
 // The people who report to this person.
 export default function TeamCard({ reports }: { reports: PublicPerson[] }) {
   return (
-    <Card className="fullrow" title="👥 הצוות">
+    <Card className="fullrow" title="הצוות">
       <div className="reports">
         {reports.map((r) => (
           <a key={r.id} className="orgnode" href={`#/person/${r.id}`}>

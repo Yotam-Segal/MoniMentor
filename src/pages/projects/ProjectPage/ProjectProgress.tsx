@@ -13,7 +13,7 @@ export default function ProjectProgress({ project: p }: { project: ProjectDetail
           {p.expectedProgress}%
         </span>
       </div>
-      <ProgressBar value={p.progress} expected={p.expectedProgress} />
+      <ProgressBar value={p.progress} expected={p.expectedProgress} health={p.health} />
     </Card>
   );
 }

@@ -1,0 +1,32 @@
+.ready {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ready summary {
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.ready summary > * {
+  margin-inline-end: 8px;
+}
+
+.unread {
+  font-weight: var(--weight-strong);
+}
+
+.new {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  font-size: 12px;
+}
+
+/* A long document scrolls inside the card, and the rest of the desk stays in reach. */
+.document {
+  max-height: 420px;
+  margin-top: 8px;
+  overflow-y: auto;
+}

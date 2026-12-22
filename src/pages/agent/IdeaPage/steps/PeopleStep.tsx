@@ -13,7 +13,7 @@ export default function PeopleStep({ wizard }: { wizard: IdeaWizard }) {
       {options.llm && (
         <div className="orgfilter">
           <button type="button" onClick={wizard.suggestPeople}>
-            ✨ {assigned ? 'חלק מחדש (מחליף את הבחירות)' : 'הצע חלוקה'}
+            {assigned ? 'חלק מחדש (מחליף את הבחירות)' : 'הצע חלוקה'}
           </button>
         </div>
       )}
@@ -32,7 +32,7 @@ export default function PeopleStep({ wizard }: { wizard: IdeaWizard }) {
               <option value="">בחרו אחראי…</option>
               <PersonOptions people={options.people} />
             </select>
-            {t.reason && <small className="muted">✨ {t.reason}</small>}
+            {t.reason && <small className="muted">{t.reason}</small>}
           </div>
         ))}
       </div>

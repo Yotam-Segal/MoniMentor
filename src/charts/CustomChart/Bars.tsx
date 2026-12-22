@@ -1,3 +1,4 @@
+import DrawOnView from '@/components/ui/DrawOnView.tsx';
 import type { ChartGroup, ChartSpec } from '@shared/types.ts';
 import { STATUS_COLOR } from '../status.ts';
 import { SERIES } from './CustomChart.store.ts';
@@ -14,7 +15,7 @@ export default function Bars({ spec, groups }: BarsProps) {
   // One measure is one colour; statuses keep the colours they have everywhere in the app.
   const single = (g: ChartGroup) => (g.status ? STATUS_COLOR[g.status] : SERIES[0]);
   return (
-    <div className="cbars">
+    <DrawOnView className="cbars">
       <small className="muted">{unitOf(spec)}</small>
       {groups.map((g) => (
         <div key={g.key} className="crow">
@@ -55,6 +56,6 @@ export default function Bars({ spec, groups }: BarsProps) {
           />
         </>
       )}
-    </div>
+    </DrawOnView>
   );
 }

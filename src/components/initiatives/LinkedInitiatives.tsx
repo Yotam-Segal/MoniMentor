@@ -7,8 +7,8 @@ export default function LinkedInitiatives({ query }: { query: string }) {
 
   return (
     <div className="card">
-      <h2>🗂️ פרויקטים מקושרים</h2>
-      {error && <p className="err">⚠️ {error}</p>}
+      <h2>פרויקטים מקושרים</h2>
+      {error && <p className="err">{error}</p>}
       {list?.length === 0 && (
         <p className="muted">
           לא מקושר לפרויקט. <a href="#/initiatives">למסך הפרויקטים</a>

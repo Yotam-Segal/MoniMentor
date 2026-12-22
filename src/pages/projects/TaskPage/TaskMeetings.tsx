@@ -6,7 +6,7 @@ import type { TaskDetail } from '@shared/types.ts';
 export default function TaskMeetings({ meetings }: { meetings: TaskDetail['meetings'] }) {
   if (meetings.length === 0) return null;
   return (
-    <Card title="🗓️ פגישות על המשימה">
+    <Card title="פגישות על המשימה">
       <ul className="plain">
         {meetings.map((m) => (
           <li key={m.id}>

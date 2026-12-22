@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon.tsx';
 import { STEPS } from './IdeaPage.store.ts';
 import { missing } from './IdeaPage.utils.ts';
 import type { IdeaWizard } from './useIdeaWizard.ts';
@@ -21,7 +22,7 @@ export default function StepsBar({ wizard: { draft, busy, go } }: { wizard: Idea
             disabled={blocked(i)}
             onClick={() => go(i)}
           >
-            <span>{i < step ? '✓' : i + 1}</span>
+            <span>{i < step ? <Icon name="check" size={14} /> : i + 1}</span>
             {s.title}
           </button>
         </li>

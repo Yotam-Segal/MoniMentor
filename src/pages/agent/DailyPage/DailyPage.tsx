@@ -30,7 +30,7 @@ export default function DailyPage() {
           onChange={daily.pickTeam}
         />
         <button type="button" onClick={daily.regenerate} disabled={busy || !daily.teamId}>
-          ↻ הפק מחדש
+          הפק מחדש
         </button>
         {doc && <DocActions markdown={doc.markdown} />}
       </div>
@@ -38,7 +38,7 @@ export default function DailyPage() {
       {daily.stats && <DailyViz key={daily.teamId} stats={daily.stats} />}
 
       <AgentDocument
-        heading="📝 מסמך הדיילי"
+        heading="מסמך הדיילי"
         as="daily"
         steps={DAILY_STEPS}
         busy={busy}

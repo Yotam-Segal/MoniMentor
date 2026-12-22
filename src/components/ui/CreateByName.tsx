@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useAction } from '@/lib/hooks.ts';
 
 type CreateByNameProps = {
-  /** The button that opens the form, e.g. "➕ פרויקט חדש". */
+  /** The button that opens the form, e.g. "פרויקט חדש". */
   buttonLabel: string;
   fieldLabel: string;
   placeholder?: string;
@@ -59,7 +59,7 @@ export default function CreateByName({
           </div>
         </form>
       )}
-      {error && <p className="err">⚠️ {error}</p>}
+      {error && <p className="err">{error}</p>}
     </>
   );
 }

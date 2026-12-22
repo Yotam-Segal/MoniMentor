@@ -31,6 +31,7 @@ function useChatState() {
   });
   const [busy, setBusy] = useState(false);
   const [streaming, setStreaming] = useState(false); // an answer is arriving and can be stopped
+  const [answeredId, setAnsweredId] = useState<string | null>(null); // the chat whose answer just arrived in full
   const abort = useRef<AbortController | null>(null);
   const stop = () => abort.current?.abort();
 
@@ -86,6 +87,7 @@ function useChatState() {
 
   function openChat(id: string) {
     if (busy || id === activeId) return;
+    setAnsweredId(null);
     setActiveId(id);
     setMessages(chats.find((c) => c.id === id)?.messages ?? []);
   }
@@ -178,6 +180,7 @@ function useChatState() {
     record(id, next);
     setBusy(true);
     setStreaming(true);
+    setAnsweredId(null);
     abort.current = new AbortController();
     const { signal } = abort.current;
 
@@ -195,6 +198,7 @@ function useChatState() {
 
     try {
       await streamChat(next, signal, (chunk) => patch((c) => c + chunk));
+      setAnsweredId(id);
     } catch (e) {
       // Stopped by the user: what already arrived stays.
       if (signal.aborted) patch((c) => (c ? `${c}\n\n${STOPPED}` : STOPPED));
@@ -212,6 +216,7 @@ function useChatState() {
     messages,
     busy,
     streaming,
+    answeredId,
     stop,
     send,
     rate,

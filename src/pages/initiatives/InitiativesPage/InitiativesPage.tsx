@@ -1,3 +1,4 @@
+import PageTitle from '@/components/ui/PageTitle.tsx';
 import { useApi } from '@/lib/hooks.ts';
 import { api } from '@/lib/api.ts';
 import PageMessage from '@/components/ui/PageMessage.tsx';
@@ -18,12 +19,12 @@ export default function InitiativesPage() {
 
   return (
     <section className="wide">
-      <h1 className="pagetitle">פרויקטים</h1>
+      <PageTitle icon="initiatives">פרויקטים</PageTitle>
       <p className="muted">כל פרויקט מחבר בין ספרינטים, עולמות תוכן ומאגרי Git.</p>
-      <CreateByName buttonLabel="➕ פרויקט חדש" fieldLabel="שם הפרויקט" onCreate={handleCreate} />
+      <CreateByName buttonLabel="פרויקט חדש" fieldLabel="שם הפרויקט" onCreate={handleCreate} />
       {!list && <PageMessage error={error} />}
       {list?.length === 0 && <p className="muted">עוד אין פרויקטים.</p>}
-      <div className="grid2">
+      <div className="grid2 staggered">
         {list?.map((x) => (
           <InitiativeCard key={x.id} initiative={x} />
         ))}
