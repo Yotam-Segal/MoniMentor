@@ -15,7 +15,10 @@ import {
   name,
   orgMembers,
 } from '@server/core/data.ts';
-import type { ChartData, Commit, Ticket } from '@shared/types.ts';
+import { loadInitiatives, linksOf } from '@server/initiatives/store.ts';
+import { day, addDays, weekOf } from '@server/projects/dates.ts';
+import { checkUsageSpec, computeUsage, isUsage } from '@server/projects/usage.ts';
+import type { ChartData, ChartSpec, Commit, Ticket } from '@shared/types.ts';
 
 // A commit seen from a screen: it also knows the project of its ticket.
 type ScopedCommit = Commit & { project?: string };
@@ -36,11 +39,126 @@ const HOME_BUILTINS = [
   { id: 'team', title: 'הצוות' },
   { id: 'git', title: 'פעילות אחרונה ב-Git' },
 ];
-// The scope of the home screen: everything of the signed-in manager and the people under them. Any other scope is
-// a project id.
+// The scope of the home screen: everything of the signed-in manager and the people under them. The scope of a
+// project of the user ("initiative") is everything of its linked sprints and repositories. Any other scope is a
+// sprint id.
 export const HOME = '@home';
+const INITIATIVE_PREFIX = '@initiative:';
+export const initiativeScope = (id: string): string => INITIATIVE_PREFIX + id;
 const isHome = (scope) => scope === HOME;
-const builtinsOf = (scope) => (isHome(scope) ? HOME_BUILTINS : BUILTINS);
+const initiativeIdOf = (scope: string): string | null =>
+  scope.startsWith(INITIATIVE_PREFIX) ? scope.slice(INITIATIVE_PREFIX.length) : null;
+// These screens hold several sprints, so a graph there can also be grouped and filtered by sprint (the "project").
+const spansSprints = (scope) => isHome(scope) || initiativeIdOf(scope) !== null;
+
+// The graphs a project shows before the user adds any: each is a definition, computed like an added one.
+const INITIATIVE_BUILTINS: { id: string; input: Record<string, unknown> }[] = [
+  {
+    id: 'burndown',
+    input: {
+      title: 'נקודות שנותרו לאורך זמן (Burn-down)',
+      chart: 'line',
+      measure: 'remaining_points',
+      group_by: 'created',
+    },
+  },
+  {
+    id: 'status',
+    input: {
+      title: 'התפלגות המשימות לפי סטטוס',
+      chart: 'donut',
+      measure: 'count',
+      group_by: 'status',
+    },
+  },
+  {
+    id: 'sprints',
+    input: {
+      title: 'משימות בכל ספרינט, לפי סטטוס',
+      chart: 'bar',
+      measure: 'count',
+      group_by: 'project',
+      split_by: 'status',
+    },
+  },
+  {
+    id: 'people',
+    input: {
+      title: 'נקודות פתוחות לכל עובד',
+      chart: 'bar',
+      measure: 'points',
+      group_by: 'assignee',
+      status: 'To Do,In Progress,In Review,Blocked',
+    },
+  },
+  {
+    id: 'commits',
+    input: {
+      title: 'פעילות קוד לאורך זמן (קומיטים)',
+      chart: 'line',
+      source: 'commits',
+      measure: 'count',
+      group_by: 'date',
+    },
+  },
+];
+// Shown once a Matomo site is linked to the project.
+const USAGE_BUILTINS: typeof INITIATIVE_BUILTINS = [
+  {
+    id: 'visitors',
+    input: {
+      title: 'משתמשים ייחודיים בכל שבוע (השבוע הנוכחי חלקי)',
+      chart: 'bar',
+      source: 'visits',
+      measure: 'unique_visitors',
+      group_by: 'date',
+    },
+  },
+  {
+    id: 'visits',
+    input: {
+      title: 'ביקורים במערכת לפי יום',
+      chart: 'line',
+      source: 'visits',
+      measure: 'visits',
+      group_by: 'date',
+      interval: 'day',
+    },
+  },
+  {
+    id: 'screens',
+    input: {
+      title: 'צפיות לפי מסך',
+      chart: 'bar',
+      source: 'pages',
+      measure: 'pageviews',
+      group_by: 'page',
+    },
+  },
+  {
+    id: 'events',
+    input: {
+      title: 'פעולות של משתמשים',
+      chart: 'bar',
+      source: 'events',
+      measure: 'events',
+      group_by: 'action',
+    },
+  },
+];
+const builtinsOf = (scope) => {
+  if (isHome(scope)) return HOME_BUILTINS;
+  if (!initiativeIdOf(scope)) return BUILTINS;
+  return initiativeOf(scope)?.siteIds.length
+    ? // The unique visitors lead the screen; the other usage graphs follow the development ones.
+      [
+        { id: 'week', title: 'שימוש במערכת השבוע' },
+        USAGE_BUILTINS[0],
+        ...INITIATIVE_BUILTINS,
+        ...USAGE_BUILTINS.slice(1),
+      ]
+    : INITIATIVE_BUILTINS;
+};
 const NO_PROJECT = 'none';
 const projectName = (id) => projects.find((p) => p.id === id)?.name ?? 'ללא ספרינט';
 const MAX_WIDGETS = 20;
@@ -70,9 +188,6 @@ export const SOURCES = {
 export const CHARTS = ['bar', 'donut', 'line', 'stat', 'list'];
 export const SPLITS = ['none', 'status', 'assignee', 'type'];
 
-const day = (d) => Date.parse(`${d}T12:00:00Z`);
-const addDays = (d, n) => new Date(day(d) + n * 86400000).toISOString().slice(0, 10);
-const weekOf = (d) => addDays(d, -new Date(day(d)).getUTCDay());
 const list = (v) =>
   String(v ?? '')
     .split(',')
@@ -80,7 +195,25 @@ const list = (v) =>
     .filter(Boolean);
 
 const orgIds = () => new Set(orgMembers().map((p) => p.id));
+
+/** The project of the user behind an initiative scope, with what is linked to it; null for any other scope. */
+export function initiativeOf(scope: string) {
+  const id = initiativeIdOf(scope);
+  const item = id && loadInitiatives().find((x) => x.id === id);
+  if (!item) return null;
+  const { sprints, repos, sites } = linksOf(item);
+  return {
+    name: item.name as string,
+    description: (item.description ?? '') as string,
+    sprintIds: sprints.filter((sprintId) => projects.some((p) => p.id === sprintId)) as string[],
+    repos: repos as string[],
+    siteIds: sites as string[],
+  };
+}
+
 const tasksOf = (scope: string): Ticket[] => {
+  const initiative = initiativeOf(scope);
+  if (initiative) return jira.tickets.filter((t) => initiative.sprintIds.includes(t.project));
   if (!isHome(scope)) return jira.tickets.filter((t) => t.project === scope);
   const ids = orgIds();
   return jira.tickets
@@ -88,6 +221,13 @@ const tasksOf = (scope: string): Ticket[] => {
     .map((t) => ({ ...t, project: t.project || NO_PROJECT }));
 };
 const commitsOf = (scope: string): ScopedCommit[] => {
+  const initiative = initiativeOf(scope);
+  if (initiative) {
+    const projectOf = new Map(tasksOf(scope).map((t) => [t.key, t.project]));
+    return git.commits
+      .filter((c) => projectOf.has(c.ticket) || initiative.repos.includes(c.repo))
+      .map((c) => ({ ...c, project: projectOf.get(c.ticket) || NO_PROJECT }));
+  }
   if (!isHome(scope)) {
     const keys = new Set(tasksOf(scope).map((t) => t.key));
     return git.commits.filter((c) => keys.has(c.ticket));
@@ -112,14 +252,15 @@ export function vocabulary(projectId) {
     ]).map(name),
     types: unique(tasks.map((t) => t.type)),
     sprints: unique([...jira.sprints.map((s) => s.name), ...tasks.map((t) => t.sprint)]),
-    projects: isHome(projectId)
+    projects: spansSprints(projectId)
       ? unique([...tasks, ...commitsOf(projectId)].map((x) => projectName(x.project)))
       : [],
   };
 }
 
 // Checks a definition and returns it in its saved form. The messages go back to the model.
-export function checkSpec(projectId, input) {
+export function checkSpec(projectId, input): ChartSpec {
+  if (isUsage(input.source)) return checkUsageSpec(initiativeOf(projectId)?.siteIds ?? [], input);
   const title = String(input.title ?? '').trim();
   need(title && title.length <= 100, 'title is required, up to 100 characters');
   const {
@@ -136,8 +277,8 @@ export function checkSpec(projectId, input) {
   const src = SOURCES[source];
   need(src, 'source must be tasks or commits');
   need(src.measures.includes(measure), `measure for ${source} must be one of ${src.measures}`);
-  const groups = isHome(projectId) ? [...src.groups, 'project'] : src.groups;
-  const splits = isHome(projectId) ? [...SPLITS, 'project'] : SPLITS;
+  const groups = spansSprints(projectId) ? [...src.groups, 'project'] : src.groups;
+  const splits = spansSprints(projectId) ? [...SPLITS, 'project'] : SPLITS;
   need(groups.includes(group), `group_by for ${source} must be one of ${groups}`);
   need(splits.includes(split), `split_by must be one of ${splits}`);
   const byDate = src.dates.includes(group);
@@ -172,7 +313,7 @@ export function checkSpec(projectId, input) {
   const type = pick(input.type, vocab.types, 'type');
   const sprint = pick(input.sprint, vocab.sprints, 'sprint');
   const assignee = pick(input.assignee, vocab.people, 'person');
-  const project = isHome(projectId) ? pick(input.project, vocab.projects, 'project') : '';
+  const project = spansSprints(projectId) ? pick(input.project, vocab.projects, 'project') : '';
   if (source === 'commits')
     need(
       !status && !type && !sprint && overdue === 'any',
@@ -383,6 +524,7 @@ function series(projectId, spec, items) {
 }
 
 export function computeWidget(projectId, spec): ChartData {
+  if (isUsage(spec.source)) return computeUsage(initiativeOf(projectId)?.siteIds ?? [], spec);
   const items = filtered(projectId, spec);
   if (spec.chart === 'stat') return { value: measureOf(items, spec.measure), count: items.length };
   if (spec.chart === 'line')
@@ -422,8 +564,11 @@ const file = () =>
   fileURLToPath(new URL('../data/dashboards.local.json', import.meta.url));
 const readAll = () => (existsSync(file()) ? JSON.parse(readFileSync(file(), 'utf8')) : {});
 const idOf = (projectId) => `${MODE}:${projectId}`;
-const needScope = (scope) =>
+/** Fails when the screen behind the scope does not exist. */
+export const needScope = (scope: string): void => {
+  if (initiativeIdOf(scope)) return void need(initiativeOf(scope), 'הפרויקט לא נמצא', 404);
   need(isHome(scope) || projects.some((p) => p.id === scope), 'ספרינט לא נמצא', 404);
+};
 
 function change(projectId, fn) {
   needScope(projectId);
@@ -434,13 +579,35 @@ function change(projectId, fn) {
   writeFileSafe(file(), JSON.stringify(all, null, 2));
 }
 
+function initiativeBuiltin(scope: string, input: Record<string, unknown>) {
+  const spec: ChartSpec = checkSpec(scope, {
+    source: 'tasks',
+    split_by: 'none',
+    interval: 'week',
+    date_field: 'created',
+    overdue: 'any',
+    last_days: 0,
+    ...input,
+  });
+  return { spec, data: computeWidget(scope, spec) };
+}
+
 export function dashboard(projectId) {
   needScope(projectId);
   const board = { hidden: [], widgets: [], ...readAll()[idOf(projectId)] };
   const visible = (id) => !board.hidden.includes(id);
   return {
     today: REPORT_DATE,
-    builtins: builtinsOf(projectId).map((b) => ({ ...b, visible: visible(b.id) })),
+    builtins: builtinsOf(projectId).map((b) => {
+      // A project's own graphs are definitions too: they carry their data, the other screens draw theirs by id.
+      const shown = 'input' in b ? initiativeBuiltin(projectId, b.input) : null;
+      return {
+        id: b.id,
+        title: shown?.spec.title ?? (b as { title: string }).title,
+        visible: visible(b.id),
+        ...shown,
+      };
+    }),
     widgets: board.widgets.map((w) => ({
       ...w,
       visible: visible(w.id),

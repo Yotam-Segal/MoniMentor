@@ -23,4 +23,13 @@ export const UNIT: Record<string, string> = {
   deletions: 'שורות שנמחקו',
   lines_changed: 'שורות ששונו',
   files: 'קבצים',
+  visits: 'ביקורים',
+  unique_visitors: 'משתמשים ייחודיים',
+  daily_visitors: 'משתמשים ביום, בממוצע',
+  visit_minutes: 'דקות לביקור, בממוצע',
+  bounce_rate: '% ביקורים שעזבו מיד',
+  pageviews: 'צפיות',
+  page_seconds: 'שניות במסך, בממוצע',
+  load_seconds: 'שניות טעינה, בממוצע',
+  events: 'פעולות',
 };

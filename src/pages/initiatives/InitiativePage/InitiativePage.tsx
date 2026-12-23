@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useApi, useAction } from '@/lib/hooks.ts';
 import { api } from '@/lib/api.ts';
 import BackLink from '@/components/ui/BackLink.tsx';
@@ -8,14 +9,17 @@ import type { InitiativePageData } from '@shared/types.ts';
 import SprintLinks from './SprintLinks.tsx';
 import WorldLinks from './WorldLinks.tsx';
 import RepoLinks from './RepoLinks.tsx';
+import SiteLinks from './SiteLinks.tsx';
+import InitiativeCharts from './InitiativeCharts.tsx';
 
-export type LinkKind = 'sprints' | 'worlds' | 'repos';
+export type LinkKind = 'sprints' | 'worlds' | 'repos' | 'sites';
 
-// One project: its name and description, and which sprints, content worlds and repositories belong to it.
+// One project: its name and description, and which sprints, content worlds, repositories and Matomo sites belong to it.
 export default function InitiativePage({ id }: { id: string }) {
   const url = `/api/initiatives/${id}`;
   const { data: page, setData: setPage, error: loadError } = useApi<InitiativePageData>(url);
   const { busy, error: actionError, run } = useAction();
+  const [linksVersion, setLinksVersion] = useState(0); // bumped when a link changes; the graphs follow it
   const error = actionError || loadError;
 
   const back = <BackLink href="#/initiatives" label="חזרה לפרויקטים" />;
@@ -26,6 +30,7 @@ export default function InitiativePage({ id }: { id: string }) {
     sprints: x.sprints.map((s) => s.id),
     worlds: x.worlds.map((w) => w.id),
     repos: x.repos,
+    sites: x.sites,
   };
 
   const handleSave = (values: NameDescription) =>
@@ -39,6 +44,7 @@ export default function InitiativePage({ id }: { id: string }) {
     run(async () => {
       const rest = linked[kind].filter((v) => v !== value);
       setPage(await api('PUT', url, { [kind]: on ? [...rest, value] : rest }));
+      setLinksVersion((v) => v + 1);
     });
   const handleDelete = () =>
     run(async () => {
@@ -51,6 +57,8 @@ export default function InitiativePage({ id }: { id: string }) {
       {back}
       <h1 className="pagetitle">{x.name}</h1>
       {error && <p className="err">{error}</p>}
+
+      <InitiativeCharts id={x.id} version={linksVersion} usage={page.usage} />
 
       <NameDescriptionForm
         title="פרטי הפרויקט"
@@ -74,6 +82,8 @@ export default function InitiativePage({ id }: { id: string }) {
         busy={busy}
         onLink={handleLink}
       />
+
+      <SiteLinks sites={page.allSites} linked={linked.sites} busy={busy} onLink={handleLink} />
 
       <div className="orgfilter">
         <ConfirmButton

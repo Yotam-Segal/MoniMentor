@@ -1,0 +1,5 @@
+/* The row of numbers inside a card, without the lines it has at the top of a page. */
+.numbers {
+  margin-bottom: 0;
+  border: 0;
+}

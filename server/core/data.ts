@@ -15,6 +15,7 @@ import type {
   RecurringMeeting,
   Sprint,
   Ticket,
+  UsageData,
   WorkEdits,
 } from '@shared/types.ts';
 
@@ -44,6 +45,7 @@ export let recurring: RecurringMeeting[];
 export let ME_ID: string;
 export let REPORT_DATE: ISODate;
 export let calendarIds: Set<string> | null;
+export let usage: UsageData;
 export const name = (id: string): string => team.find((p) => p.id === id)?.fullName ?? id;
 
 // `team` is the whole pool of people. Someone is in the org when they are ME or report (indirectly) to ME.
@@ -187,6 +189,11 @@ export function reload() {
     ME_ID,
     calendarIds = null,
   } = MODE === 'live' ? liveDataset() : mockDataset());
+  // Matomo has no connector yet, so only the mock data has usage.
+  usage =
+    MODE === 'live'
+      ? { sites: [], visits: [], pages: [], events: [], weeks: [] }
+      : readJson<UsageData>(mockFile('matomo.json'));
   // Mock data is anchored to this date (latest commit), not the wall clock.
   REPORT_DATE = MODE === 'live' ? today() : '2026-12-02';
   if (MODE === 'mock') {
