@@ -38,7 +38,7 @@ export default function SetupPage({ onDone }: SetupPageProps) {
   return (
     <section className="setup">
       <Squad members={WELCOME_SQUAD} size={68} />
-      <h1 className="pagetitle">ברוכים הבאים ל-MoniMentor</h1>
+      <h1 className="pagetitle">ברוכים הבאים לבינה</h1>
       <p className="muted">
         חברו את המקורות שלכם. הסנכרון רק קורא (ב-Jira אפשר גם ליצור ולערוך משימות), והפרטים נשמרים
         במחשב הזה עד שתתנתקו. אפשר לחבר רק חלק ולהוסיף אחר כך בהגדרות, בלשונית "חיבורים".

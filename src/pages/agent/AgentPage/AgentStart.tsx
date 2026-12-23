@@ -9,8 +9,8 @@ export default function AgentStart() {
     <section className="hero">
       <h1>מה קורה בצוותים שלך השבוע?</h1>
       <p>
-        עוזר AI למנהלים שמחבר בין Git ו-Jira, ומתרגם עבודה טכנית לתמונה עסקית – סיכומי הנהלה, מעקב
-        צוותים והכנה לשיחות 1-on-1.
+        אני בינבוט, עוזר AI למנהלים שמחבר בין Git ו-Jira, ומתרגם עבודה טכנית לתמונה עסקית – סיכומי
+        הנהלה, מעקב צוותים והכנה לשיחות 1-on-1.
       </p>
       {/* Only where the side bar, which lists the same agents, is hidden: narrow screens. */}
       <div className="tools narrowonly">

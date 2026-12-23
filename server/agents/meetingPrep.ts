@@ -336,7 +336,7 @@ export function saveNote(id: string, input: unknown): MeetingPrep {
   return meetingPrep(id);
 }
 
-const SYSTEM = `אתה סוכן ההכנה לפגישות (Meeting Prep Agent) של MoniMentor.
+const SYSTEM = `אתה סוכן ההכנה לפגישות (Meeting Prep Agent) של מערכת בינה.
 תפקידך: להכין את המנהל לפגישה אחת, במסמך שנקרא תוך שתי דקות, בעברית פשוטה וישירה.
 פורמט Markdown בלבד – כותרות ## ורשימות עם "-" והדגשות **bold**. בלי טבלאות ובלי תתי-רשימות.
 מבנה המסמך, בדיוק:

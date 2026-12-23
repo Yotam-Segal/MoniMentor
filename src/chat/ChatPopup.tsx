@@ -18,8 +18,8 @@ export default function ChatPopup({ hidden }: { hidden: boolean }) {
       <button
         className={`chatfab ${busy ? 'busy' : ''}`}
         onClick={() => setOpen(true)}
-        aria-label="פתח שיחה עם הסוכן"
-        title="שאל את הסוכן"
+        aria-label="פתח שיחה עם בינבוט"
+        title="שאל את בינבוט"
       >
         <Soldier size={64} mood={busy ? 'thinking' : undefined} />
       </button>
@@ -31,12 +31,12 @@ export default function ChatPopup({ hidden }: { hidden: boolean }) {
     <section
       className="chatpop"
       role="dialog"
-      aria-label="שיחה עם הסוכן"
+      aria-label="שיחה עם בינבוט"
       onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
     >
       <header>
         <Soldier size={34} />
-        <strong>{messages.length ? titleOf(messages) : 'MoniMentor'}</strong>
+        <strong>{messages.length ? titleOf(messages) : 'בינבוט'}</strong>
         <span className="actions">
           <button onClick={newChat} disabled={busy} title="שיחה חדשה" aria-label="שיחה חדשה">
             <Icon name="plus" />
@@ -47,8 +47,8 @@ export default function ChatPopup({ hidden }: { hidden: boolean }) {
               keepOnArrival();
               setOpen(false);
             }}
-            title="פתח בגדול בדף הסוכן"
-            aria-label="פתח בגדול בדף הסוכן"
+            title="פתח בגדול בדף הסוכנים"
+            aria-label="פתח בגדול בדף הסוכנים"
           >
             <Icon name="expand" />
           </a>

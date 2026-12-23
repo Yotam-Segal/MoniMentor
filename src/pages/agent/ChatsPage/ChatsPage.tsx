@@ -89,7 +89,7 @@ export default function ChatsPage() {
         </div>
       )}
       {busy && (
-        <p className="muted small">הסוכן עונה כרגע; פתיחה, מחיקה וענף חדש יתאפשרו כשיסיים.</p>
+        <p className="muted small">בינבוט עונה כרגע; פתיחה, מחיקה וענף חדש יתאפשרו כשיסיים.</p>
       )}
 
       {chats.length === 0 && <p className="muted">עוד אין שיחות.</p>}
