@@ -1,6 +1,6 @@
-# MoniMentor – how the code is written
+# Bina (בינה) – how the code is written
 
-An AI assistant for managers: Vite + React 18 in `src/`, Express in `server/`, types shared by both in `shared/`.
+An AI assistant for managers; its main chat bot is Binbot (בינבוט): Vite + React 18 in `src/`, Express in `server/`, types shared by both in `shared/`.
 Run with `npm run dev` (web on 5173, server on `API_PORT`, default 3001).
 
 ## Checks before calling a change done

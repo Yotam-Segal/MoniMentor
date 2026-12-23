@@ -1,16 +1,13 @@
 import 'dotenv/config';
 import express from 'express';
-import { installSystemTrust } from './core/trust.ts';
 import { MODE, REPORT_DATE, reload } from './core/data.ts';
-
-// Trust the machine's certificate store, so internal/self-signed servers work in a closed network.
-installSystemTrust();
 import { today } from './connectors/util.ts';
 import { logUnexpected } from './core/errors.ts';
 import { startScheduler } from './agents/scheduler.ts';
 import { jiraRoutes } from './routes/jira.ts';
 import { scheduleRoutes } from './routes/schedules.ts';
 import { connectionRoutes } from './routes/connections.ts';
+import { modelRoutes } from './routes/model.ts';
 import { agentRoutes } from './routes/agents.ts';
 import { orgRoutes } from './routes/org.ts';
 import { projectRoutes } from './routes/projects.ts';
@@ -48,6 +45,7 @@ app.use((_req, _res, next) => {
 connectionRoutes(app);
 jiraRoutes(app);
 scheduleRoutes(app);
+modelRoutes(app);
 agentRoutes(app);
 orgRoutes(app);
 projectRoutes(app);
@@ -74,6 +72,6 @@ app.use((err, _req: express.Request, res: express.Response, next: express.NextFu
 const port = Number(process.env.API_PORT) || 3001;
 // Local machine only: there is no authentication, and live mode holds real data.
 app.listen(port, '127.0.0.1', () => {
-  console.log(`MoniMentor server on http://localhost:${port}`);
+  console.log(`Bina server on http://localhost:${port}`);
   startScheduler();
 });

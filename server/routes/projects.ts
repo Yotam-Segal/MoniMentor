@@ -5,7 +5,13 @@ import { queryText, route } from '@server/core/http.ts';
 import { llmReady, requireLlm } from '@server/core/llm.ts';
 import { taskDetail } from '@server/projects/tasks.ts';
 import { search } from '@server/core/search.ts';
-import { dashboard, showWidget, removeWidget, HOME } from '@server/projects/widgets.ts';
+import {
+  dashboard,
+  showWidget,
+  removeWidget,
+  HOME,
+  initiativeScope,
+} from '@server/projects/widgets.ts';
 import { createCharts } from '@server/agents/chartAgent.ts';
 import { suggestAssignees } from '@server/agents/assigneeAgent.ts';
 import {
@@ -51,7 +57,7 @@ export function projectRoutes(app: Express): void {
     '/api/projects',
     route((req) => projectsForTeam(queryText(req, 'team') || meId()))
   );
-  // The graphs of a project screen and of the home screen. Every successful change answers with the new screen.
+  // The graphs of a sprint screen, a project screen and of the home screen. Every successful change answers with the new screen.
   function widgetRoutes(base: string, scopeOf: (req: Request) => string) {
     const board = (scope: string) => ({ ...dashboard(scope), canCreate: llmReady() });
     const action = (change: (scope: string, req: Request) => void) =>
@@ -89,6 +95,7 @@ export function projectRoutes(app: Express): void {
   }
   widgetRoutes('/api/project/:id/widgets', (req) => req.params.id);
   widgetRoutes('/api/home/widgets', () => HOME);
+  widgetRoutes('/api/initiatives/:id/widgets', (req) => initiativeScope(req.params.id));
 
   app.get(
     '/api/project/:id',

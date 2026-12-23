@@ -1,44 +1,30 @@
 import type { ReactNode } from 'react';
-import type { SourceId } from '@shared/types.ts';
+import type { JiraKind, SourceId } from '@shared/types.ts';
 
 export type FormField = {
   key: string;
   label: string;
   placeholder?: string;
-  /** Pre-filled value (e.g. the organization's default link); the user can change it. */
-  default?: string;
   /** Typed as a password and never filled in by the browser. */
   secret?: boolean;
   required?: boolean;
-  /** A fixed choice instead of a text box (e.g. cloud vs on-prem). The first option is the default. */
-  options?: { value: string; label: string }[];
 };
 
-export type SourceForm = { help: ReactNode; fields: FormField[] };
-
-// Cloud vs on-prem (Server/Data Center), offered by Jira and Confluence.
-const DEPLOYMENT: FormField = {
-  key: 'deployment',
-  label: 'סוג התקנה',
-  options: [
-    { value: 'cloud', label: 'ענן (Atlassian Cloud)' },
-    { value: 'server', label: 'ארגוני / מקומי (Server / Data Center)' },
-  ],
+export type SourceForm = {
+  help: ReactNode;
+  fields: FormField[];
 };
 
-// A PEM with the organization's root CA, so a self-signed / internal certificate is trusted in a closed network.
-const CA_CERT: FormField = {
-  key: 'caCertPath',
-  label: 'קובץ אישור CA (לרשת סגורה — לא חובה)',
-  placeholder: 'C:\\certs\\root-ca.pem',
-};
+export const JIRA_KINDS: { id: JiraKind; label: string }[] = [
+  { id: 'cloud', label: 'Jira Cloud (atlassian.net)' },
+  { id: 'organization', label: 'Jira ארגוני (ברשת של הארגון)' },
+];
 
-// What each source asks for to connect, and where to get it.
-export const FORMS: Record<SourceId, SourceForm> = {
-  jira: {
+export const JIRA_FORMS: Record<JiraKind, SourceForm> = {
+  cloud: {
     help: (
       <>
-        בענן: טוקן יוצרים ב-
+        טוקן יוצרים ב-
         <a
           href="https://id.atlassian.com/manage-profile/security/api-tokens"
           target="_blank"
@@ -46,94 +32,135 @@ export const FORMS: Record<SourceId, SourceForm> = {
         >
           Atlassian API tokens
         </a>
-        . בהתקנה ארגונית (Server/Data Center): Personal Access Token מתוך הפרופיל ב-Jira, בלי
-        אימייל.
+        .
       </>
     ),
     fields: [
-      DEPLOYMENT,
       {
         key: 'baseUrl',
         label: 'כתובת האתר',
-        default: 'https://jirashahar.idf/',
+        placeholder: 'https://your-company.atlassian.net',
         required: true,
       },
-      { key: 'email', label: 'אימייל (ל-Jira Cloud בלבד)' },
-      { key: 'token', label: 'API token / Personal Access Token', secret: true, required: true },
+      { key: 'email', label: 'אימייל', required: true },
+      { key: 'token', label: 'API token', secret: true, required: true },
       {
         key: 'projects',
         label: 'מפתחות ספרינט (לא חובה, מופרדים בפסיקים)',
         placeholder: 'ABC,XYZ',
       },
-      CA_CERT,
     ],
   },
-  git: {
+  organization: {
+    help: 'ההתחברות היא עם משתמש ה-Windows שלכם. אם היא לא עובדת, צרו ב-Jira טוקן אישי (פרופיל ← Personal Access Tokens) והזינו אותו כאן.',
+    fields: [
+      {
+        key: 'baseUrl',
+        label: 'כתובת האתר',
+        placeholder: 'https://jira.your-company.com',
+        required: true,
+      },
+      {
+        key: 'projects',
+        label: 'מפתחות ספרינט, מופרדים בפסיקים',
+        placeholder: 'ABC,XYZ',
+        required: true,
+      },
+      { key: 'token', label: 'טוקן אישי (לא חובה)', secret: true },
+    ],
+  },
+};
+
+// What each source asks for to connect, and where to get it.
+// Microsoft has no secrets in its form: the user signs in on Microsoft's own page with a one-time code.
+export const FORMS: Record<Exclude<SourceId, 'jira'>, SourceForm> = {
+  github: {
     help: (
       <>
-        בחרו GitLab או GitHub, והזינו Personal Access Token לקריאה בלבד. ב-GitLab נדרש היקף{' '}
-        <code>read_api</code>.
+        <a
+          href="https://github.com/settings/personal-access-tokens"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Fine-grained token
+        </a>{' '}
+        עם הרשאות Contents ו-Metadata לקריאה בלבד.
+      </>
+    ),
+    fields: [
+      { key: 'token', label: 'Token', secret: true, required: true },
+      { key: 'repos', label: 'מאגרים (לא חובה, owner/repo מופרדים בפסיקים)' },
+    ],
+  },
+  gitlab: {
+    help: (
+      <>
+        ב-GitLab של הארגון: פרופיל ← Preferences ← Access Tokens, וליצור טוקן עם ההרשאה{' '}
+        <bdi>read_api</bdi> בלבד. בלי לציין פרויקטים נקראים אלה שאתם חברים בהם.
       </>
     ),
     fields: [
       {
-        key: 'kind',
-        label: 'שירות',
-        options: [
-          { value: 'gitlab', label: 'GitLab' },
-          { value: 'github', label: 'GitHub' },
-        ],
-      },
-      {
         key: 'baseUrl',
-        label: 'כתובת השרת (ל-GitHub ציבורי אפשר להשאיר ריק)',
-        default: 'https://git.joe.idf/',
-      },
-      { key: 'token', label: 'Personal Access Token', secret: true, required: true },
-      { key: 'repos', label: 'מאגרים / פרויקטים (לא חובה, מופרדים בפסיקים)' },
-      CA_CERT,
-    ],
-  },
-  confluence: {
-    help: (
-      <>בענן: אימייל + API token של Atlassian. בהתקנה ארגונית: Personal Access Token, בלי אימייל.</>
-    ),
-    fields: [
-      DEPLOYMENT,
-      {
-        key: 'baseUrl',
-        label: 'כתובת האתר',
-        default: 'https://confluenceshahar.idf/',
+        label: 'כתובת השרת',
+        placeholder: 'https://gitlab.your-company.com',
         required: true,
       },
-      { key: 'email', label: 'אימייל (ל-Confluence Cloud בלבד)' },
-      { key: 'token', label: 'API token / Personal Access Token', secret: true, required: true },
-      CA_CERT,
+      { key: 'token', label: 'Token', secret: true, required: true },
+      {
+        key: 'projects',
+        label: 'פרויקטים או קבוצות (לא חובה, מופרדים בפסיקים)',
+        placeholder: 'group/project,group',
+      },
     ],
   },
-  matomo: {
-    help: <>התחברות עם שם המשתמש והסיסמה שלכם ב-Matomo.</>,
+  calendar: {
+    help: (
+      <>
+        ב-Outlook: הגדרות ← לוח שנה ← לוחות שנה משותפים ← פרסום לוח שנה ← "כל הפרטים" ← קישור ICS.
+      </>
+    ),
     fields: [
-      { key: 'url', label: 'כתובת Matomo', default: 'https://matomo.army.idf/' },
-      { key: 'username', label: 'שם משתמש', required: true },
-      { key: 'password', label: 'סיסמה', secret: true, required: true },
+      {
+        key: 'url',
+        label: 'קישור ICS (סוד – מי שמחזיק בו רואה את היומן)',
+        secret: true,
+        required: true,
+      },
     ],
   },
   exchange: {
     help: (
       <>
-        כתובת ה-EWS של שרת ה-Exchange, בדרך כלל <code>/EWS/Exchange.asmx</code>. ההתחברות היא בזהות
-        ה-Windows שלכם (ללא סיסמה).
+        לשרת Exchange ברשת של הארגון. ההתחברות היא עם משתמש ה-Windows שלכם, בלי סיסמה, והקריאה בלבד.
+        של אנשים אחרים רואים מתי הם תפוסים, ואת נושא הפגישה רק אם הם מאפשרים.
       </>
     ),
     fields: [
       {
-        key: 'ewsUrl',
-        label: 'כתובת EWS',
-        default: 'https://hm.mail.idf/ews/exchange.asmx',
+        key: 'url',
+        label: 'כתובת השרת (כמו של Outlook בדפדפן)',
+        placeholder: 'https://mail.your-company.com',
         required: true,
       },
-      { key: 'email', label: 'כתובת תיבת הדואר', placeholder: 'me@company.com', required: true },
+      {
+        key: 'email',
+        label: 'כתובת המייל שלכם',
+        placeholder: 'name@your-company.com',
+        required: true,
+      },
     ],
+  },
+  microsoft: {
+    help: (
+      <>
+        נדרש Client ID של אפליקציה שרשמתם ב-
+        <a href="https://entra.microsoft.com" target="_blank" rel="noreferrer">
+          Microsoft Entra
+        </a>{' '}
+        (חשבונות אישיים בענן, עם Allow public client flows).
+      </>
+    ),
+    fields: [{ key: 'clientId', label: 'Application (client) ID', required: true }],
   },
 };

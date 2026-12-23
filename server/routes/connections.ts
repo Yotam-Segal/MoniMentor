@@ -2,12 +2,16 @@
 import type { Express } from 'express';
 import { route } from '@server/core/http.ts';
 import {
+  activateJira,
+  activateOutlook,
+  cancelMicrosoftLogin,
   changeMode,
   connect,
   connectionStatus,
   disconnect,
   disconnectAll,
   setPersonEmail,
+  startMicrosoftLogin,
   syncAll,
 } from '@server/connectors/sync.ts';
 
@@ -19,6 +23,19 @@ export function connectionRoutes(app: Express): void {
     '/api/connections/mode',
     route((req) => changeMode(req.body?.mode))
   );
+  app.put(
+    '/api/connections/jira/active',
+    route((req) => activateJira(req.body?.kind))
+  );
+  app.put(
+    '/api/connections/outlook/active',
+    route((req) => activateOutlook(req.body?.id))
+  );
+  app.post(
+    '/api/connections/microsoft/login',
+    route((req) => startMicrosoftLogin(req.body?.clientId))
+  );
+  app.delete('/api/connections/microsoft/login', route(cancelMicrosoftLogin));
   app.put(
     '/api/person/:id/email',
     route((req) => setPersonEmail(req.params.id, req.body?.email))

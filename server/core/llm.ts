@@ -1,38 +1,45 @@
 import Anthropic from '@anthropic-ai/sdk';
+import type { ModelChange, ModelStatus } from '@shared/types.ts';
 import { AppError, need } from './errors.ts';
-import { httpRequest, httpStream, isTlsError, untrustedCertificateMessage } from './trust.ts';
+import {
+  deleteModelKeys,
+  readModelSettings,
+  saveModelSettings,
+  type OrgModelSettings,
+} from './modelSettings.ts';
+import { serverAddress } from './orgHttp.ts';
+import * as orgModel from './orgModel.ts';
 
-// LLM layer is isolated here so it can be swapped for a local Ollama/Qwen endpoint (see PRD).
-// Two backends: the Anthropic cloud (default), or an OpenAI-compatible endpoint (Qwen/OpenWebUI/vLLM)
-// selected whenever LLM_BASE_URL is set — the path for a closed network with no internet.
+// Everything that asks the model goes through here: Claude, or the organization's own model, as chosen in the settings.
+// Only the chosen one is ever called: one that fails is never replaced by the other.
+const usesOrgModel = () => readModelSettings().provider === 'organization';
+// Untyped, as this version of the SDK does not know all the options used below.
 let client;
+let clientKey = '';
 const getClient = () => {
   requireLlm();
-  return (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }));
+  const { apiKey } = readModelSettings().claude;
+  if (!client || clientKey !== apiKey) client = new Anthropic({ apiKey });
+  clientKey = apiKey;
+  return client;
 };
 const model = () => process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
-
-/** The OpenAI-compatible endpoint config, or null when none is set (then the Anthropic cloud is used). */
-export function llmEndpoint(): {
-  baseUrl: string;
-  apiKey: string;
-  model: string;
-  caCertPath: string | null;
-} | null {
-  const baseUrl = (process.env.LLM_BASE_URL || '').trim().replace(/\/+$/, '');
-  if (!baseUrl) return null;
-  return {
-    baseUrl,
-    apiKey: (process.env.LLM_API_KEY || '').trim(),
-    model: (process.env.LLM_MODEL || 'qwen').trim(),
-    caCertPath: (process.env.LLM_CA_CERT || '').trim() || null,
-  };
-}
-
-export const llmReady = () => Boolean(llmEndpoint()) || Boolean(process.env.ANTHROPIC_API_KEY);
+export const llmReady = (): boolean => {
+  const { claude, organization } = readModelSettings();
+  return usesOrgModel()
+    ? Boolean(
+        organization.baseUrl &&
+        organization.model &&
+        (organization.signIn !== 'key' || organization.apiKey)
+      )
+    : Boolean(claude.apiKey);
+};
+const missingSettings = () =>
+  usesOrgModel()
+    ? 'חסרים שם המודל של הארגון או מפתח ה-API שלו. השלימו אותם בהגדרות, בלשונית "חיבורים"'
+    : 'לא הוגדר מודל. בחרו אותו בהגדרות, בלשונית "חיבורים" (או ANTHROPIC_API_KEY בקובץ .env)';
 /** Every call checks this by itself; call it directly only to fail before other work starts. */
-export const requireLlm = (): void =>
-  need(llmReady(), 'לא הוגדר מודל שפה: חסר ANTHROPIC_API_KEY, או LLM_BASE_URL לנקודת קצה מקומית');
+export const requireLlm = (): void => need(llmReady(), missingSettings());
 
 // The API explains its errors in English JSON, so the user gets a sentence instead and the log keeps the original.
 function readableError(err: unknown): unknown {
@@ -43,7 +50,7 @@ function readableError(err: unknown): unknown {
   if (err instanceof Anthropic.APIConnectionError)
     message = 'לא ניתן להגיע ל-Claude. בדקו את החיבור לאינטרנט.';
   else if (status === 401 || status === 403)
-    message = 'Claude דחה את ההתחברות. בדקו את ANTHROPIC_API_KEY בקובץ .env';
+    message = 'Claude דחה את ההתחברות. בדקו את מפתח ה-API בהגדרות';
   else if (status === 429 || status >= 500) message = 'Claude עמוס כרגע. נסו שוב בעוד רגע.';
   return new AppError(message, 502, { cause: err });
 }
@@ -51,6 +58,66 @@ const readable = <T>(call: Promise<T>): Promise<T> =>
   call.catch((err) => {
     throw readableError(err);
   });
+
+/** The chosen model, for the settings screen. */
+export function modelStatus(): ModelStatus {
+  const { provider, claude, organization } = readModelSettings();
+  const { apiKey, ...shown } = organization;
+  return {
+    provider,
+    ready: llmReady(),
+    claude: { model: model(), hasKey: Boolean(claude.apiKey) },
+    organization: { ...shown, hasKey: Boolean(apiKey) },
+  };
+}
+
+// The organization's model as asked for, on top of what is saved.
+function changedOrgModel(change: ModelChange, saved: OrgModelSettings): OrgModelSettings {
+  const { signIn = 'windows' } = change;
+  need(['windows', 'key', 'none'].includes(signIn), 'דרך ההתחברות לא תקינה');
+  const typed = String(change.baseUrl ?? '')
+    .trim()
+    .replace(/\/+$/, '');
+  // Without a sign-in there is no secret to protect on the way, and simple servers have no https.
+  const open = signIn === 'none' && /^http:\/\//.test(typed) && URL.canParse(typed);
+  const baseUrl = open ? typed : serverAddress(typed, 'מודל');
+  const name = String(change.model ?? '').trim();
+  need(name, 'צריך את שם המודל');
+  // A saved key belongs to the server it was given for, and is never sent to another one.
+  const apiKey =
+    String(change.apiKey ?? '').trim() || (baseUrl === saved.baseUrl ? saved.apiKey : '');
+  need(signIn !== 'key' || apiKey, 'צריך מפתח API');
+  return {
+    baseUrl,
+    model: name,
+    signIn,
+    apiKey: signIn === 'key' ? apiKey : '',
+    ssoHosts: String(change.ssoHosts ?? '').trim(),
+  };
+}
+
+/** Part of disconnecting from everything: no key to a model stays on this machine, except in .env. */
+export function forgetModelKeys(): void {
+  deleteModelKeys();
+  orgModel.forgetUserKeys();
+}
+
+/** Changes the model. The choice is saved only after the model answered; until then the previous one stays. */
+export async function changeModel(change: ModelChange): Promise<ModelStatus> {
+  need(['claude', 'organization'].includes(change.provider), 'צריך לבחור מודל');
+  const saved = readModelSettings();
+  if (change.provider === 'claude') {
+    const apiKey = String(change.apiKey ?? '').trim() || saved.claude.apiKey;
+    need(apiKey, 'צריך מפתח API של Claude');
+    await readable(new Anthropic({ apiKey }).models.retrieve(model()));
+    saveModelSettings({ ...saved, provider: 'claude', claude: { apiKey } });
+  } else {
+    const organization = changedOrgModel(change, saved.organization);
+    await orgModel.check(organization);
+    saveModelSettings({ ...saved, provider: 'organization', organization });
+  }
+  return modelStatus();
+}
 
 // The model thinks by default and thinking tokens count against max_tokens, which cut visible answers short.
 // There are no tool calls here, so thinking is turned off.
@@ -62,162 +129,6 @@ const toMessages = (messages) =>
     content: String(m.content),
   }));
 
-// ── OpenAI-compatible backend (Qwen / OpenWebUI / vLLM) ─────────────────────────────────────────
-
-/** POST to the endpoint's /chat/completions, with the CA file applied and errors made readable. */
-async function openaiChat(ep, body, signal?: AbortSignal) {
-  const res = await httpRequest(`${ep.baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(ep.apiKey ? { Authorization: `Bearer ${ep.apiKey}` } : {}),
-    },
-    body: JSON.stringify({ model: ep.model, ...body }),
-    timeoutMs: 120000,
-    caCertPath: ep.caCertPath,
-    signal,
-  }).catch((err) => {
-    if (isTlsError(err)) throw new AppError(untrustedCertificateMessage('מודל השפה', ep.baseUrl));
-    throw new AppError('לא ניתן להגיע למודל השפה המקומי. בדקו את LLM_BASE_URL.', 502, {
-      cause: err,
-    });
-  });
-  if (!res.ok) throw openaiHttpError(res.status, res.text);
-  try {
-    return JSON.parse(res.text);
-  } catch {
-    throw new AppError(
-      'מודל השפה החזיר תשובה שאינה JSON – בדקו שהכתובת מצביעה על נקודת קצה תואמת OpenAI'
-    );
-  }
-}
-
-function openaiHttpError(status: number, text: string): AppError {
-  if (status === 401 || status === 403)
-    return new AppError('מודל השפה דחה את ההתחברות. בדקו את LLM_API_KEY.', 502);
-  if (status === 429 || status >= 500)
-    return new AppError('מודל השפה עמוס כרגע. נסו שוב בעוד רגע.', 502);
-  let detail = '';
-  try {
-    detail = JSON.parse(text)?.error?.message ?? '';
-  } catch {
-    /* keep empty */
-  }
-  return new AppError(detail || `מודל השפה החזיר שגיאה (HTTP ${status})`, 502);
-}
-
-const content = (text: string) => text.trim();
-const openaiMessages = (system, messages) => [
-  { role: 'system', content: system },
-  ...toMessages(messages),
-];
-
-async function openaiStreamText(ep, { system, messages, onText, signal }): Promise<void> {
-  let buffer = '';
-  const result = await httpStream(
-    `${ep.baseUrl}/chat/completions`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream',
-        ...(ep.apiKey ? { Authorization: `Bearer ${ep.apiKey}` } : {}),
-      },
-      body: JSON.stringify({
-        model: ep.model,
-        max_tokens: 2048,
-        stream: true,
-        messages: openaiMessages(system, messages),
-      }),
-      caCertPath: ep.caCertPath,
-      signal,
-    },
-    (chunk) => {
-      // Server-Sent Events: "data: {json}" lines, ending with "data: [DONE]".
-      buffer += chunk;
-      let newline: number;
-      while ((newline = buffer.indexOf('\n')) >= 0) {
-        const line = buffer.slice(0, newline).trim();
-        buffer = buffer.slice(newline + 1);
-        if (!line.startsWith('data:')) continue;
-        const payload = line.slice(5).trim();
-        if (payload === '[DONE]') return;
-        try {
-          const piece = JSON.parse(payload)?.choices?.[0]?.delta?.content;
-          if (piece) onText(piece);
-        } catch {
-          /* a keep-alive or partial line */
-        }
-      }
-    }
-  ).catch((err) => {
-    if (isTlsError(err)) throw new AppError(untrustedCertificateMessage('מודל השפה', ep.baseUrl));
-    throw new AppError('לא ניתן להגיע למודל השפה המקומי. בדקו את LLM_BASE_URL.', 502, {
-      cause: err,
-    });
-  });
-  if (!result.ok) throw openaiHttpError(result.status, result.errorText);
-}
-
-async function openaiComplete(ep, { system, prompt, maxTokens }): Promise<string> {
-  const data = await openaiChat(ep, {
-    max_tokens: maxTokens,
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: prompt },
-    ],
-  });
-  return content(data?.choices?.[0]?.message?.content ?? '');
-}
-
-// Anthropic tools -> OpenAI function tools.
-const toOpenAiTools = (tools) =>
-  (tools ?? []).map((t) => ({
-    type: 'function',
-    function: { name: t.name, description: t.description, parameters: t.input_schema },
-  }));
-
-async function openaiRunTools(ep, { system, tools, messages, execute }): Promise<string> {
-  const conversation: unknown[] = openaiMessages(system, messages);
-  const openaiTools = toOpenAiTools(tools);
-  const said = [];
-  for (let round = 0; round < MAX_ROUNDS; round++) {
-    const data = await openaiChat(ep, {
-      max_tokens: 8000,
-      tools: openaiTools,
-      messages: conversation,
-    });
-    const choice = data?.choices?.[0] ?? {};
-    const message = choice.message ?? {};
-    if (message.content?.trim()) said.push(message.content.trim());
-    const calls = message.tool_calls ?? [];
-    if (choice.finish_reason === 'length')
-      return [...said, '(התשובה נקטעה, נסו לבקש פחות בבת אחת)'].join('\n\n');
-    if (!calls.length) return said.join('\n\n');
-    // Echo the assistant turn back (with its tool calls), then answer every call in a tool message.
-    conversation.push({ role: 'assistant', content: message.content ?? '', tool_calls: calls });
-    for (const call of calls) {
-      let input = {};
-      try {
-        input = JSON.parse(call.function?.arguments || '{}');
-      } catch {
-        /* leave input empty */
-      }
-      let result: string;
-      try {
-        const output = await execute(call.function?.name, input);
-        result = typeof output === 'string' ? output : JSON.stringify(output);
-      } catch (err) {
-        result = err.message;
-      }
-      conversation.push({ role: 'tool', tool_call_id: call.id, content: result });
-    }
-  }
-  return [...said, '(עצרתי אחרי יותר מדי צעדים, נסו בקשה ממוקדת יותר)'].join('\n\n');
-}
-
-// ── Public API: dispatches to the local endpoint when configured, else the Anthropic cloud ──────
-
 type StreamRequest = {
   system: string;
   messages: { role: string; content: string }[];
@@ -227,10 +138,16 @@ type StreamRequest = {
 };
 
 /** An answer in text, handed over while it is being written. */
-export async function streamText(req: StreamRequest): Promise<void> {
-  const ep = llmEndpoint();
-  if (ep) return openaiStreamText(ep, req);
-  const { system, messages, onText, signal } = req;
+export async function streamText({
+  system,
+  messages,
+  onText,
+  signal,
+}: StreamRequest): Promise<void> {
+  if (usesOrgModel()) {
+    requireLlm();
+    return orgModel.streamText({ system, messages: toMessages(messages), onText, signal });
+  }
   const stream = getClient().messages.stream(
     {
       model: model(),
@@ -247,8 +164,10 @@ export async function streamText(req: StreamRequest): Promise<void> {
 
 // One-shot completion for agents. `system` replaces the chat persona.
 export async function complete({ system, prompt, maxTokens = 2000 }) {
-  const ep = llmEndpoint();
-  if (ep) return openaiComplete(ep, { system, prompt, maxTokens });
+  if (usesOrgModel()) {
+    requireLlm();
+    return orgModel.complete({ system, prompt });
+  }
   const res = await readable<Anthropic.Message>(
     getClient().messages.create({
       model: model(),
@@ -266,9 +185,7 @@ export async function complete({ system, prompt, maxTokens = 2000 }) {
 
 // Turns a PDF into text once, when it is uploaded.
 export async function readPdf(buffer) {
-  // The local text endpoint has no document input; ask for text instead of a PDF.
-  if (llmEndpoint())
-    throw new AppError('קריאת PDF זמינה רק מול מודל הענן. במודל המקומי יש להעלות טקסט.');
+  need(!usesOrgModel(), 'המודל של הארגון לא קורא PDF. אפשר להעלות את המסמך כ-Word או כטקסט');
   const res = await getClient()
     .messages.stream({
       model: model(),
@@ -321,8 +238,16 @@ async function createWithFallback(params) {
 
 // Tool-use loop: runs the tools the model asks for until it answers in text.
 export async function runTools({ system, tools, messages, execute }) {
-  const ep = llmEndpoint();
-  if (ep) return openaiRunTools(ep, { system, tools, messages, execute });
+  if (usesOrgModel()) {
+    requireLlm();
+    return orgModel.runTools({
+      system,
+      tools,
+      messages: toMessages(messages),
+      execute,
+      maxRounds: MAX_ROUNDS,
+    });
+  }
   const conversation = toMessages(messages);
   const said = [];
   for (let round = 0; round < MAX_ROUNDS; round++) {

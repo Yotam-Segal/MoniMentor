@@ -1,23 +1,17 @@
 import { useState } from 'react';
 import { api } from '@/lib/api.ts';
+import { useOutlookDraft } from './useOutlookDraft.ts';
 
 // Outlook has no "request access" API, so the request is an ordinary mail the user reviews and sends.
-const requestUrl = (email, name) =>
-  'https://outlook.live.com/mail/0/deeplink/compose?' +
-  [
-    ['to', email],
-    ['subject', 'בקשה לשיתוף יומן Outlook'],
-    [
-      'body',
-      `היי ${name},\n\nאשמח אם תשתף/י איתי את יומן ה-Outlook שלך (צפייה בלבד): לוח שנה > שיתוף והרשאות > הוספת הכתובת שלי.\n\nתודה!`,
-    ],
-  ]
-    // encodeURIComponent, not URLSearchParams: Outlook shows "+" literally.
-    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-    .join('&');
+const accessRequest = (email: string, name: string) => ({
+  to: email,
+  subject: 'בקשה לשיתוף יומן Outlook',
+  body: `היי ${name},\n\nאשמח אם תשתף/י איתי את יומן ה-Outlook שלך (צפייה בלבד): לוח שנה > שיתוף והרשאות > הוספת הכתובת שלי.\n\nתודה!`,
+});
 
 // Shown instead of a calendar that is not available.
 export default function NoCalendar({ person, access, onChange }) {
+  const draftLink = useOutlookDraft();
   const [email, setEmail] = useState(access.email ?? '');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -41,8 +35,8 @@ export default function NoCalendar({ person, access, onChange }) {
   if (access.status === 'not-connected') {
     return (
       <p className="muted">
-        {access.isMe ? 'לא חובר יומן.' : 'אין גישה ליומן.'} בנתונים האמיתיים אין כרגע מקור יומן
-        מחובר.
+        {access.isMe ? 'לא חובר יומן.' : 'אין גישה ליומן.'} כדי לראות יומנים צריך לחבר את Exchange
+        או Microsoft ב<a href="#/settings/connections">הגדרות החיבורים</a>.
       </p>
     );
   }
@@ -78,11 +72,11 @@ export default function NoCalendar({ person, access, onChange }) {
         </form>
       ) : (
         <>
-          <span className="muted">היומן של {access.email} לא שותף איתך.</span>
+          <span className="muted">היומן של {access.email} לא זמין לך.</span>
           <div className="orgfilter">
             <a
               className="schedbtn"
-              href={requestUrl(access.email, person.fullName)}
+              href={draftLink('mail', accessRequest(access.email, person.fullName))}
               target="_blank"
               rel="noreferrer"
             >

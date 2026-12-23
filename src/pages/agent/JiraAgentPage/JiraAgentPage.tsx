@@ -13,7 +13,7 @@ export default function JiraAgentPage() {
     <section className="wide jagent">
       <AgentHeader as="jira" title="סוכן Jira">
         מחפש ומסכם משימות, ומציע לפתוח, לערוך, לשנות סטטוס ולהגיב. שום דבר לא משתנה ב-Jira בלי אישור
-        שלכם. תוכן המשימות נשלח ל-Claude API.
+        שלכם. תוכן המשימות נשלח למודל שהוגדר (Claude בענן, או המודל של הארגון).
       </AgentHeader>
       {ready === false && (
         <p className="err">

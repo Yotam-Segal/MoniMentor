@@ -1,12 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { useApi } from '@/lib/hooks.ts';
 import { api, type HttpMethod } from '@/lib/api.ts';
+import { HideCardContext } from '@/components/ui/HideCardContext.ts';
 import type { DashboardBoard } from '@shared/types.ts';
 import AddGraphForm from './AddGraphForm.tsx';
 import GraphChooser from './GraphChooser.tsx';
 import Widget from './Widget.tsx';
+import BuiltinChart from './BuiltinChart.tsx';
 
 type Panel = '' | 'add' | 'choose';
+type BoardBuiltin = DashboardBoard['builtins'][number];
 
 type DashboardProps = {
   /** Where the screen's choices are saved. */
@@ -27,7 +30,7 @@ type DashboardProps = {
 export default function Dashboard({
   url,
   version,
-  builtins,
+  builtins = {},
   addedFirst,
   legend,
   example,
@@ -75,7 +78,7 @@ export default function Dashboard({
   // Without the saved choices the built-in graphs are all shown.
   const shownBuiltins = board
     ? board.builtins.filter((b) => b.visible)
-    : Object.keys(builtins).map((id) => ({ id }));
+    : Object.keys(builtins).map((id): BoardBuiltin => ({ id, title: '', visible: true }));
   const widgets = board?.widgets ?? [];
 
   const added = widgets
@@ -132,9 +135,20 @@ export default function Dashboard({
 
       {error && <p className="err">{error}</p>}
 
+      {board && ![...board.builtins, ...board.widgets].some((g) => g.visible) && (
+        <p className="muted">כל הגרפים מוסתרים. אפשר להחזיר אותם דרך „בחירת גרפים”.</p>
+      )}
+
       <div className="grid2 dashgrid">
         {addedFirst && added}
-        {shownBuiltins.map((b) => builtins[b.id])}
+        {shownBuiltins.map((b) => (
+          <HideCardContext.Provider
+            key={b.id}
+            value={board && { busy, hide: () => show(b.id, false) }}
+          >
+            {builtins[b.id] ?? (b.spec && <BuiltinChart graph={b} />)}
+          </HideCardContext.Provider>
+        ))}
         {!addedFirst && added}
       </div>
     </>

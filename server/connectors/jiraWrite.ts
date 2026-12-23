@@ -4,10 +4,19 @@ import { need } from '@server/core/errors.ts';
 import type { ChangeResult } from '@shared/types.ts';
 import { getConfig } from './config.ts';
 import { refreshIssue } from './sync.ts';
-import { jiraClient, discoverFields, pointsOf, adfText, userId } from './jira.ts';
+import {
+  jiraClient,
+  discoverFields,
+  pointsOf,
+  adfText,
+  personOf,
+  userId,
+  type JiraClient,
+} from './jira.ts';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]*-\d+$/;
 const PROJECT_KEY = /^[A-Z][A-Z0-9_]*$/;
+const MAX_PEOPLE = 1000;
 // Writing is possible only on real data: mock tasks do not exist in Jira.
 export const writable = () => MODE === 'live' && Boolean(getConfig().jira && readLive('jira'));
 const client = () => {
@@ -19,7 +28,17 @@ const issueKey = (value) => {
   return value;
 };
 
-// Plain text -> Atlassian Document Format (Cloud), one paragraph per line. Server/DC takes plain strings.
+// A change is made only to a task that is in the data on screen. After moving to another Jira, an old proposal or an open
+// form must not reach a task there.
+const knownKey = (value) => {
+  const key = issueKey(value);
+  need(writable(), 'אפשר לערוך משימות רק בנתונים אמיתיים, כש-Jira מחובר');
+  const known = readLive('jira').data.tickets.some((t) => t.key === key);
+  need(known, `המשימה ${key} לא נמצאת ב-Jira שבשימוש עכשיו`, 404);
+  return key;
+};
+
+// Plain text -> Atlassian Document Format, one paragraph per line.
 const adf = (text) => ({
   type: 'doc',
   version: 1,
@@ -27,11 +46,12 @@ const adf = (text) => ({
     .split(/\r?\n/)
     .map((line) => ({ type: 'paragraph', content: line ? [{ type: 'text', text: line }] : [] })),
 });
-// A rich-text body in the shape the deployment expects.
-const richText = (text, cloud) => (cloud ? adf(text) : String(text));
+
+// A text the way this Jira takes it: the organization's own Jira keeps plain text.
+const richText = ({ onPremises }: JiraClient, text: string) => (onPremises ? text : adf(text));
 
 // The fields present in the request, in Jira's shape. Absent ones are left untouched.
-function toFields(body, ids, cloud) {
+function toFields(jira: JiraClient, body, ids) {
   const fields: Record<string, unknown> = {};
   if (body.summary !== undefined) {
     const summary = String(body.summary).trim();
@@ -39,13 +59,12 @@ function toFields(body, ids, cloud) {
     fields.summary = summary;
   }
   if (body.description !== undefined)
-    fields.description = String(body.description).trim() ? richText(body.description, cloud) : null;
-  // Cloud assigns by accountId; Server/DC by username.
+    fields.description = String(body.description).trim()
+      ? richText(jira, String(body.description))
+      : null;
   if (body.assignee !== undefined)
     fields.assignee = body.assignee
-      ? cloud
-        ? { accountId: String(body.assignee) }
-        : { name: String(body.assignee) }
+      ? { [jira.onPremises ? 'name' : 'accountId']: String(body.assignee) }
       : null;
   if (body.due !== undefined) {
     need(!body.due || /^\d{4}-\d{2}-\d{2}$/.test(body.due), 'תאריך לא תקין');
@@ -59,13 +78,18 @@ function toFields(body, ids, cloud) {
   return fields;
 }
 
-const assignable = async (get, query) =>
-  (
-    await get(`/user/assignable/search?${new URLSearchParams({ ...query, maxResults: '100' })}`)
-  ).map((u) => ({
-    accountId: userId(u),
-    name: u.displayName ?? u.name,
-  }));
+// Everyone a task can be assigned to. Large organizations have more people than one page holds.
+async function assignable(get: JiraClient['get'], query: Record<string, string>) {
+  const people = [];
+  for (let startAt = 0; startAt < MAX_PEOPLE; startAt += 100) {
+    const page = await get(
+      `/user/assignable/search?${new URLSearchParams({ ...query, startAt: String(startAt), maxResults: '100' })}`
+    );
+    people.push(...page.map(personOf).map(({ accountId, name }) => ({ accountId, name })));
+    if (page.length < 100) break;
+  }
+  return people;
+}
 
 export async function createOptions(project) {
   need(PROJECT_KEY.test(project), 'מפתח ספרינט לא תקין');
@@ -83,7 +107,8 @@ export async function createOptions(project) {
 }
 
 async function create(body) {
-  const { get, request, cloud } = client();
+  const jira = client();
+  const { get, request } = jira;
   const project = String(body.project ?? '');
   need(PROJECT_KEY.test(project), 'מפתח ספרינט לא תקין');
   need(/^\d+$/.test(body.type), 'צריך לבחור סוג משימה');
@@ -99,7 +124,7 @@ async function create(body) {
   const optional = Object.fromEntries(
     Object.entries(body).filter(([, v]) => v !== '' && v !== null)
   );
-  const fields = toFields({ ...optional, summary: body.summary }, ids, cloud);
+  const fields = toFields(jira, { ...optional, summary: body.summary }, ids);
   const made = await request('POST', '/issue', {
     fields: { ...fields, project: { key: project }, issuetype: { id: String(body.type) } },
   });
@@ -123,14 +148,14 @@ export async function details(value: string) {
   const { fields: f } = await get(`/issue/${key}?fields=${wanted}`);
   const { transitions } = await get(`/issue/${key}/transitions`);
   const people = await assignable(get, { issueKey: key });
-  const assigneeId = userId(f.assignee);
-  if (f.assignee && !people.some((p) => p.accountId === assigneeId)) {
-    people.push({ accountId: assigneeId, name: f.assignee.displayName ?? f.assignee.name });
+  const assignee = userId(f.assignee);
+  if (assignee && !people.some((p) => p.accountId === assignee)) {
+    people.push({ accountId: assignee, name: f.assignee.displayName });
   }
   return {
     summary: f.summary,
     description: adfText(f.description).replace(/\n+$/, ''),
-    assignee: assigneeId ?? '',
+    assignee: assignee ?? '',
     due: f.duedate ?? '',
     points: pointsOf(f, ids) ?? '',
     hasPoints: ids.points.length > 0,
@@ -147,7 +172,8 @@ export async function details(value: string) {
 }
 
 async function update(key, body) {
-  const { get, request, cloud } = client();
+  const jira = client();
+  const { get, request } = jira;
   const ids = await discoverFields(get);
   // Write back to the points field this issue actually has.
   if (body.points !== undefined) {
@@ -155,7 +181,7 @@ async function update(key, body) {
     ids.pointField = ids.points.find((id) => id in editable);
     need(ids.pointField, 'אי אפשר לערוך נקודות במשימה הזאת');
   }
-  const fields = toFields(body, ids, cloud);
+  const fields = toFields(jira, body, ids);
   need(Object.keys(fields).length, 'לא נבחר מה לשנות');
   await request('PUT', `/issue/${key}`, { fields });
 }
@@ -176,14 +202,14 @@ export const createIssue = async (body): Promise<ChangeResult> => done(await cre
 
 /** Changes the fields that are sent. */
 export async function updateIssue(value: string, body): Promise<ChangeResult> {
-  const key = issueKey(value);
+  const key = knownKey(value);
   await update(key, body);
   return done(key);
 }
 
 /** Moves a task to another status, by the id of one of its transitions. */
 export async function moveIssue(value: string, transition): Promise<ChangeResult> {
-  const key = issueKey(value);
+  const key = knownKey(value);
   need(/^\d+$/.test(transition), 'סטטוס לא תקין');
   await client().request('POST', `/issue/${key}/transitions`, { transition: { id: transition } });
   return done(key);
@@ -191,10 +217,10 @@ export async function moveIssue(value: string, transition): Promise<ChangeResult
 
 /** Adds a comment to a task. */
 export async function addComment(value: string, body): Promise<ChangeResult> {
-  const key = issueKey(value);
+  const key = knownKey(value);
   const text = String(body ?? '').trim();
   need(text && text.length <= 10000, 'תגובה ריקה או ארוכה מדי');
-  const c = client();
-  await c.request('POST', `/issue/${key}/comment`, { body: richText(text, c.cloud) });
+  const jira = client();
+  await jira.request('POST', `/issue/${key}/comment`, { body: richText(jira, text) });
   return { key };
 }

@@ -1,4 +1,4 @@
-// The shapes of MoniMentor's data, shared by the server (which builds them) and the client (which shows them).
+// The shapes of Bina's data, shared by the server (which builds them) and the client (which shows them).
 // A change here is checked on both sides by `npm run typecheck`.
 
 // ---------- Small vocabularies ----------
@@ -16,7 +16,7 @@ export type ISODate = string;
 /** A time of day, `HH:MM`. */
 export type ClockTime = string;
 
-// ---------- The dataset (mock JSON files, or built from Jira / GitHub / Outlook) ----------
+// ---------- The dataset (mock JSON files, or built from Jira / GitHub / GitLab / Outlook) ----------
 
 export interface Person {
   id: string;
@@ -315,6 +315,8 @@ export interface Initiative extends NamedRef {
   worlds: NamedRef[];
   /** Repository names. */
   repos: string[];
+  /** Matomo site ids. */
+  sites: string[];
 }
 
 export interface RepoSummary {
@@ -330,6 +332,10 @@ export interface InitiativePageData {
     Pick<ProjectSummary, 'health' | 'progress' | 'donePoints' | 'totalPoints'>)[];
   allWorlds: (NamedRef & { files: number })[];
   allRepos: RepoSummary[];
+  /** The Matomo sites, with their visits in the last 30 days. */
+  allSites: (NamedRef & { visits: number })[];
+  /** This week's usage of the linked Matomo sites; null when none is linked. */
+  usage: UsageSummary | null;
   /** The latest commits of the linked repositories. */
   commits: (Pick<Commit, 'hash' | 'repo' | 'message' | 'date' | 'ticket'> & {
     authorName: string;
@@ -695,19 +701,79 @@ export interface IdeaCapacity {
 
 // ── Connections ──
 
-export type SourceId = 'jira' | 'git' | 'confluence' | 'matomo' | 'exchange';
+export type SourceId = 'jira' | 'github' | 'gitlab' | 'calendar' | 'exchange' | 'microsoft';
+
+/** Claude in the cloud, or a model of the organization. */
+export type ModelProvider = 'claude' | 'organization';
+/** How to sign in to the organization's model: as the Windows user, with a key, or not at all. */
+export type OrgModelSignIn = 'windows' | 'key' | 'none';
+
+/** The model the app talks to. The keys themselves are never sent. */
+export interface ModelStatus {
+  provider: ModelProvider;
+  /** Everything the chosen model needs is filled in. */
+  ready: boolean;
+  claude: { model: string; hasKey: boolean };
+  organization: {
+    baseUrl: string;
+    model: string;
+    signIn: OrgModelSignIn;
+    ssoHosts: string;
+    hasKey: boolean;
+  };
+}
+
+/** What the settings screen sends to change the model. An empty key keeps the saved one. */
+export interface ModelChange {
+  provider: ModelProvider;
+  apiKey?: string;
+  baseUrl?: string;
+  model?: string;
+  signIn?: OrgModelSignIn;
+  ssoHosts?: string;
+}
+
+/** A calendar shared with the user, read through Microsoft. */
+export interface SharedCalendar {
+  name: string;
+  owner: string;
+  email: string;
+  error: string | null;
+}
 
 /** One data source: whether it is connected, and its last sync. */
 export interface SourceStatus {
   id: SourceId;
   label: string;
   configured: boolean;
+  /** One of the ways to connect Outlook. Several can be connected, and one is in use. */
+  isOutlook: boolean;
+  /** Connected, and its data is what the app shows. */
+  isActive: boolean;
   /** How it is connected, e.g. the site and the e-mail. */
   hint: string | null;
   syncedAt: string | null;
   /** What the last sync brought, in a line. */
   summary: string | null;
   error: string | null;
+  /** Microsoft only: the calendars shared with the user. */
+  details: SharedCalendar[] | null;
+}
+
+/** A Microsoft sign-in waiting for the user to enter its code on Microsoft's page. */
+export interface MicrosoftLogin {
+  userCode: string;
+  url: string;
+  error: string | null;
+}
+
+/** Jira of Atlassian's cloud, or a server of the organization. */
+export type JiraKind = 'cloud' | 'organization';
+
+/** The start of a link that opens a draft in Outlook on the web; its fields are added as `&name=value`. */
+export interface OutlookDrafts {
+  meeting: string;
+  mail: string;
 }
 
 export interface ConnectionStatus {
@@ -716,13 +782,61 @@ export interface ConnectionStatus {
   /** At least one source was synced, so real data can be shown. */
   canUseLive: boolean;
   syncing: boolean;
+  microsoftLogin: MicrosoftLogin | null;
+  outlookDrafts: OutlookDrafts;
+  /** The kind of Jira in use, and those whose details are saved. */
+  jiraKinds: { active: JiraKind | null; saved: JiraKind[] };
   sources: SourceStatus[];
 }
 
 // ── Graphs added in words (dashboards) ──
 
 export type ChartKind = 'bar' | 'donut' | 'line' | 'stat' | 'list';
-export type ChartSource = 'tasks' | 'commits';
+export type ChartSource = 'tasks' | 'commits' | 'visits' | 'pages' | 'events';
+
+/** How the systems are used, from Matomo: totals per site per day, with nothing about single users. */
+export interface UsageData {
+  sites: NamedRef[];
+  visits: {
+    site: string;
+    date: ISODate;
+    visits: number;
+    /** Unique within the day only. */
+    visitors: number;
+    /** Time spent, all visits together. */
+    seconds: number;
+    bounces: number;
+  }[];
+  pages: {
+    site: string;
+    date: ISODate;
+    page: string;
+    views: number;
+    seconds: number;
+    /** Load time, all views together. */
+    loadMs: number;
+  }[];
+  events: { site: string; date: ISODate; category: string; action: string; count: number }[];
+  /** Unique visitors of each week (by its Sunday): Matomo counts them, they cannot be added up from the days. */
+  weeks: { site: string; week: ISODate; visitors: number }[];
+}
+
+/** How a project's systems were used this week, next to the week before. */
+export interface UsageSummary {
+  /** The Sunday that starts this week. */
+  from: ISODate;
+  /** Unique visitors so far this week, and in all of last week. With several sites, one person may count twice. */
+  visitors: number;
+  visitorsLastWeek: number;
+  /** This week so far, and the same days of last week. */
+  visits: number;
+  visitsBefore: number;
+  pageviews: number;
+  pageviewsBefore: number;
+  actions: number;
+  actionsBefore: number;
+  sites: number;
+}
 
 /** A graph's definition, as the chart agent wrote it and the server checked it. */
 export interface ChartSpec {
@@ -796,7 +910,8 @@ export interface DashboardBoard {
   today?: ISODate;
   /** The model is available, so graphs can be added. */
   canCreate: boolean;
-  builtins: { id: string; title: string; visible: boolean }[];
+  /** A built-in graph that is itself a definition (a project's) also carries it and its data. */
+  builtins: { id: string; title: string; visible: boolean; spec?: ChartSpec; data?: ChartData }[];
   widgets: DashboardWidget[];
 }
 

@@ -54,9 +54,7 @@ export default function AddGraphForm(props: AddGraphFormProps) {
           placeholder={`למשל: ${props.example}`}
         />
       </label>
-      {!canCreate && (
-        <span className="err small">כדי ליצור גרפים צריך ANTHROPIC_API_KEY בקובץ .env</span>
-      )}
+      {!canCreate && <span className="err small">כדי ליצור גרפים צריך לבחור מודל בהגדרות</span>}
       <div className="orgfilter">
         <button type="submit" disabled={busy || !request.trim() || !canCreate}>
           {building ? 'בונה את הגרף…' : 'בנה ושמור'}

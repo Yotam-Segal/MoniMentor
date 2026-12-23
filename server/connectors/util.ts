@@ -1,6 +1,5 @@
 // Shared helpers for the connectors. All connectors are read-only: they only issue GET requests.
 import { UpstreamError } from '@server/core/errors.ts';
-import { httpRequest } from '@server/core/trust.ts';
 
 export const TZ = process.env.TZ_NAME || 'Asia/Jerusalem';
 
@@ -22,21 +21,18 @@ export const today = () => local(new Date()).date;
 export const shiftDays = (date, n) =>
   new Date(Date.parse(`${date}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
-// `caCertPath` lets a self-signed / internal-CA host (on-prem GitHub Enterprise, GitLab) be trusted.
-export async function getJson(
-  url: string,
-  headers?: Record<string, string>,
-  caCertPath?: string | null
-) {
-  const res = await httpRequest(url, {
+/** The key of a Jira task mentioned in a commit. */
+export const TICKET_RE = /\b[A-Z][A-Z0-9]+-\d+\b/;
+
+export async function getJson(url: string, headers?: Record<string, string>) {
+  const res = await fetch(url, {
     headers: { Accept: 'application/json', ...headers },
-    timeoutMs: 30000,
-    caCertPath,
+    signal: AbortSignal.timeout(30000),
   });
   if (!res.ok) {
     // Only host and path are reported: query strings and headers may carry secrets.
     const { host, pathname } = new URL(url);
     throw new UpstreamError(`${host}${pathname} → HTTP ${res.status}`, res.status);
   }
-  return res.text ? JSON.parse(res.text) : null;
+  return res.json();
 }

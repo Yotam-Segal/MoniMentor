@@ -5,6 +5,7 @@ import Icon from '@/components/ui/Icon.tsx';
 import GlobalSearch from '../GlobalSearch/GlobalSearch.tsx';
 import ThemeToggle from '../ThemeToggle.tsx';
 import { NAV, type NavItem } from './SideNav.store.ts';
+import Logo from './Logo.tsx';
 import styles from './SideNav.module.css';
 
 const KEY = 'mm.navCollapsed';
@@ -107,9 +108,10 @@ export default function SideNav({ section }: SideNavProps) {
 
   return (
     <nav className={`nav ${collapsed ? 'collapsed' : ''}`}>
-      <a className="brand" href="#/" title="לשולחן העבודה">
-        <img className="logo" src="/favicon.svg" alt="" width="36" height="36" />
-        <span className="name">MoniMentor</span>
+      <a className="brand" href="#/" title="לשולחן העבודה" aria-label="בינה – לשולחן העבודה">
+        <Logo />
+        {/* The logo is the letter Bet, so only the rest of "בינה" is written. */}
+        <span className="name">ינה</span>
       </a>
       {collapsed && (
         <button

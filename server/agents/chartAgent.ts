@@ -4,7 +4,8 @@ import { runTools } from '@server/core/llm.ts';
 import { need } from '@server/core/errors.ts';
 import { REPORT_DATE, ME_ID, projects, name } from '@server/core/data.ts';
 import {
-  HOME,
+  initiativeOf,
+  needScope,
   CHARTS,
   SOURCES,
   SPLITS,
@@ -15,6 +16,7 @@ import {
   widgetCount,
   taskCount,
 } from '@server/projects/widgets.ts';
+import { USAGE_SOURCES, usageVocabulary } from '@server/projects/usage.ts';
 import { worldContext } from '@server/worlds/worlds.ts';
 
 const MAX_PER_REQUEST = 3;
@@ -62,6 +64,30 @@ const homeProperties = {
   project: field('Filter by project, full project names comma separated, empty for all'),
 };
 
+// A project with a linked Matomo site can also show how its system is used.
+function withUsage(props) {
+  const add = (field, values) => ({ ...field, enum: unique([...field.enum, ...values]) });
+  const sources = Object.values(USAGE_SOURCES);
+  return {
+    ...props,
+    source: {
+      ...add(props.source, Object.keys(USAGE_SOURCES)),
+      description: 'tasks (Jira), commits (Git), or usage from Matomo: visits, pages, events',
+    },
+    measure: add(
+      props.measure,
+      sources.flatMap((s) => s.measures)
+    ),
+    group_by: add(
+      props.group_by,
+      sources.flatMap((s) => s.groups)
+    ),
+    items: field(
+      'Only for pages or events: screen names or event names, comma separated, empty for all'
+    ),
+  };
+}
+
 const toolFor = (props) => ({
   name: 'create_chart',
   description: 'Save one graph to the screen.',
@@ -76,13 +102,38 @@ const toolFor = (props) => ({
 
 function systemPrompt(scope, project) {
   const v = vocabulary(scope);
+  const initiative = initiativeOf(scope);
   const screen = project
-    ? 'the screen of one software project'
-    : 'the home screen of a development manager';
+    ? 'the screen of one sprint (a software project)'
+    : initiative
+      ? 'the screen of one project that groups several sprints and Git repositories'
+      : 'the home screen of a development manager';
   const about = project
-    ? `Project: ${project.name} (${project.start} to ${project.target}). Today: ${REPORT_DATE}.`
-    : `The data is all tasks and commits of the user, ${name(ME_ID)}, and of everyone who reports to them, across projects. "My tasks" means assignee = the user; "my team" or "my people" means no assignee filter. Today: ${REPORT_DATE}.
+    ? `Sprint: ${project.name} (${project.start} to ${project.target}). Today: ${REPORT_DATE}.`
+    : initiative
+      ? `Project: ${initiative.name}. ${initiative.description.slice(0, 500)}
+The data is the tasks of its sprints and the commits of those tasks or of its repositories (${initiative.repos.join(', ') || 'none linked'}). Today: ${REPORT_DATE}.
+Its sprints (use the project field to filter or group by them): ${v.projects.join(', ') || 'none linked yet'}`
+      : `The data is all tasks and commits of the user, ${name(ME_ID)}, and of everyone who reports to them, across projects. "My tasks" means assignee = the user; "my team" or "my people" means no assignee filter. Today: ${REPORT_DATE}.
 Projects: ${v.projects.join(', ') || 'none'}`;
+  const outside = project
+    ? 'hours, money, bugs outside these tasks, or other projects'
+    : initiative
+      ? 'meetings, calendars, hours, money, or anything outside the tasks and commits of this project'
+      : 'meetings, calendars, hours, money, or anything outside these tasks and commits';
+  const siteIds = initiative?.siteIds ?? [];
+  const used = usageVocabulary(siteIds);
+  const usageData = siteIds.length
+    ? `
+Usage of the system, from Matomo, daily totals (split_by none, no task filters, overdue any):
+- source visits: visits, unique_visitors (real unique people per week: only a bar or line chart, group_by date, interval week), daily_visitors (average unique visitors a day), visit_minutes, bounce_rate (percent); group_by date or none.
+- source pages: pageviews, page_seconds (average time on a screen), load_seconds (average load time); group_by page, date or none.
+- source events: events (times an action was done); group_by action, category, date or none.
+Screens: ${used.screens.join(', ')}
+Event names: ${used.events.join(', ')}`
+    : initiative
+      ? '\nThere is no usage data: it needs a Matomo site linked on the project screen.'
+      : '';
   return `You add graphs to ${screen}, from a request written in Hebrew.
 Call create_chart once for each graph asked for (at most ${MAX_PER_REQUEST}). Pick the chart type that answers the request best, unless the user named one.
 If the data below cannot express the request, do not call the tool and do not substitute something else: say briefly in Hebrew what is missing and suggest what can be shown instead.
@@ -90,10 +141,10 @@ If the data below cannot express the request, do not call the tool and do not su
 ${about}
 Tasks have: status, assignee, type, sprint, ${project ? '' : 'project, '}points, created date, resolved date, due date.
 Commits (linked to the project's tasks) have: author, date, task, files, additions, deletions.
-There is no data about ${project ? 'hours, money, bugs outside these tasks, or other projects' : 'meetings, calendars, hours, money, or anything outside these tasks and commits'}.
+There is no data about ${outside}.
 People: ${v.people.join(', ') || 'none'}
 Task types: ${v.types.join(', ') || 'none'}
-Sprints: ${v.sprints.join(', ') || 'none'}`;
+Sprints: ${v.sprints.join(', ') || 'none'}${usageData}`;
 }
 
 const CHART_HE = { bar: 'עמודות', donut: 'דונאט', line: 'קו', stat: 'מספר', list: 'רשימה' };
@@ -101,7 +152,7 @@ const CHART_HE = { bar: 'עמודות', donut: 'דונאט', line: 'קו', stat:
 // `report` is told about every step as it happens, so the screen shows real progress.
 export async function createCharts(projectId, text, report: (step: string) => void = () => {}) {
   const project = projects.find((p) => p.id === projectId);
-  need(project || projectId === HOME, 'ספרינט לא נמצא', 404);
+  needScope(projectId);
   const request = typeof text === 'string' ? text.trim() : '';
   need(request && request.length <= 300, 'כתבו במשפט מה להציג (עד 300 תווים)');
   widgetCount(projectId); // fails early when the saved file is unreadable, before paying for a model call
@@ -110,8 +161,18 @@ export async function createCharts(projectId, text, report: (step: string) => vo
   report('המודל קורא את הבקשה ובוחר איך להציג אותה');
   const specs = [];
   const answer = await runTools({
-    system: systemPrompt(projectId, project) + worldContext(project ? [project.id] : null),
-    tools: [toolFor(project ? properties : homeProperties)],
+    system:
+      systemPrompt(projectId, project) +
+      worldContext(project ? [project.id] : (initiativeOf(projectId)?.sprintIds ?? null)),
+    tools: [
+      toolFor(
+        initiativeOf(projectId)?.siteIds.length
+          ? withUsage(homeProperties)
+          : project
+            ? properties
+            : homeProperties
+      ),
+    ],
     messages: [{ role: 'user', content: request }],
     execute: (_name, input) => {
       if (specs.length >= MAX_PER_REQUEST)

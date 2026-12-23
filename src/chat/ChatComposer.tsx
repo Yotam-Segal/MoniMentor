@@ -16,7 +16,7 @@ export default function ChatComposer() {
       <input
         value={input}
         onChange={(e) => setInput(e.target.value)}
-        placeholder="שאל את MoniMentor…"
+        placeholder="שאל את בינבוט…"
         autoFocus
       />
       {streaming ? (

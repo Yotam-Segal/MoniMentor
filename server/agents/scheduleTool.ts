@@ -7,7 +7,7 @@ const field = (description) => ({ type: 'string', description });
 export const scheduleTool = {
   name: 'propose_schedule',
   description:
-    'Propose a recurring task that produces a document inside MoniMentor at a set time. Use when the user asks to get something regularly. It cannot send mail or change data.',
+    'Propose a recurring task that produces a document inside Bina (בינה) at a set time. Use when the user asks to get something regularly. It cannot send mail or change data.',
   strict: true,
   input_schema: {
     type: 'object',
