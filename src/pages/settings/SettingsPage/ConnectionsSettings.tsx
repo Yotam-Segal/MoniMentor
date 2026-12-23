@@ -4,7 +4,8 @@ import { api, type HttpMethod } from '@/lib/api.ts';
 import Loader from '@/components/ui/Loader.tsx';
 import PageMessage from '@/components/ui/PageMessage.tsx';
 import ConfirmButton from '@/components/ui/ConfirmButton.tsx';
-import SourceCard from '@/components/connections/SourceCard/SourceCard.tsx';
+import ModelCard from '@/components/connections/ModelCard/ModelCard.tsx';
+import SourceList from '@/components/connections/SourceList.tsx';
 import useLoginPolling from '@/components/connections/useLoginPolling.ts';
 import type { ConnectionStatus } from '@shared/types.ts';
 import DataModeBar from './DataModeBar.tsx';
@@ -65,9 +66,8 @@ export default function ConnectionsSettings({ onDisconnected }: ConnectionsSetti
       {busy && <Loader as="sync" steps={SYNC_STEPS} />}
       {error && <p className="err">{error}</p>}
 
-      {status.sources.map((s) => (
-        <SourceCard key={s.id} source={s} login={status.microsoftLogin} onChange={update} />
-      ))}
+      <ModelCard />
+      <SourceList status={status} onChange={update} />
 
       {status.anyConnected && (
         <div className="orgfilter">
@@ -83,8 +83,8 @@ export default function ConnectionsSettings({ onDisconnected }: ConnectionsSetti
       )}
 
       <p className="muted small">
-        בנתונים אמיתיים, הצ׳אט והסוכנים שולחים משימות, קומיטים ופגישות ל-Claude API (ענן). זה נשאר
-        כך עד המעבר ל-Ollama.
+        בנתונים אמיתיים, הצ׳אט והסוכנים שולחים משימות, קומיטים ופגישות למודל שנבחר למעלה: Claude
+        בענן, או המודל של הארגון.
       </p>
     </>
   );

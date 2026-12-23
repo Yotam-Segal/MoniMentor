@@ -7,6 +7,7 @@ import { startScheduler } from './agents/scheduler.ts';
 import { jiraRoutes } from './routes/jira.ts';
 import { scheduleRoutes } from './routes/schedules.ts';
 import { connectionRoutes } from './routes/connections.ts';
+import { modelRoutes } from './routes/model.ts';
 import { agentRoutes } from './routes/agents.ts';
 import { orgRoutes } from './routes/org.ts';
 import { projectRoutes } from './routes/projects.ts';
@@ -44,6 +45,7 @@ app.use((_req, _res, next) => {
 connectionRoutes(app);
 jiraRoutes(app);
 scheduleRoutes(app);
+modelRoutes(app);
 agentRoutes(app);
 orgRoutes(app);
 projectRoutes(app);

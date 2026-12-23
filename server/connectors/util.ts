@@ -21,6 +21,9 @@ export const today = () => local(new Date()).date;
 export const shiftDays = (date, n) =>
   new Date(Date.parse(`${date}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
+/** The key of a Jira task mentioned in a commit. */
+export const TICKET_RE = /\b[A-Z][A-Z0-9]+-\d+\b/;
+
 export async function getJson(url: string, headers?: Record<string, string>) {
   const res = await fetch(url, {
     headers: { Accept: 'application/json', ...headers },

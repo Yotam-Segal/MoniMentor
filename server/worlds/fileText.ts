@@ -2,7 +2,7 @@
 import { extname } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { AppError, need } from '@server/core/errors.ts';
-import { llmReady, readPdf } from '@server/core/llm.ts';
+import { requireLlm, readPdf } from '@server/core/llm.ts';
 
 const TEXT_TYPES = [
   '.txt',
@@ -93,10 +93,11 @@ export async function extractText(name, buffer) {
   if (ext === '.docx') return docx(buffer);
   if (ext !== '.pdf') return plain(buffer);
   need(buffer.subarray(0, 5).toString() === '%PDF-', 'זה לא קובץ PDF תקין');
-  need(llmReady(), 'כדי לקרוא PDF צריך ANTHROPIC_API_KEY בקובץ .env');
+  requireLlm();
   try {
     return await readPdf(buffer);
   } catch (err) {
+    if (err instanceof AppError) throw err;
     console.error(err);
     throw new AppError('לא הצלחתי לקרוא את ה-PDF. ייתכן שהוא מוגן, ארוך מדי או פגום');
   }

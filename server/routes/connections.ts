@@ -2,6 +2,8 @@
 import type { Express } from 'express';
 import { route } from '@server/core/http.ts';
 import {
+  activateJira,
+  activateOutlook,
   cancelMicrosoftLogin,
   changeMode,
   connect,
@@ -20,6 +22,14 @@ export function connectionRoutes(app: Express): void {
   app.put(
     '/api/connections/mode',
     route((req) => changeMode(req.body?.mode))
+  );
+  app.put(
+    '/api/connections/jira/active',
+    route((req) => activateJira(req.body?.kind))
+  );
+  app.put(
+    '/api/connections/outlook/active',
+    route((req) => activateOutlook(req.body?.id))
   );
   app.post(
     '/api/connections/microsoft/login',

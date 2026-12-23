@@ -1,16 +1,45 @@
 import Anthropic from '@anthropic-ai/sdk';
+import type { ModelChange, ModelStatus } from '@shared/types.ts';
 import { AppError, need } from './errors.ts';
+import {
+  deleteModelKeys,
+  readModelSettings,
+  saveModelSettings,
+  type OrgModelSettings,
+} from './modelSettings.ts';
+import { serverAddress } from './orgHttp.ts';
+import * as orgModel from './orgModel.ts';
 
-// LLM layer is isolated here so it can later be swapped for Ollama/Qwen (see PRD).
+// Everything that asks the model goes through here: Claude, or the organization's own model, as chosen in the settings.
+// Only the chosen one is ever called: one that fails is never replaced by the other.
+const usesOrgModel = () => readModelSettings().provider === 'organization';
+// Untyped, as this version of the SDK does not know all the options used below.
 let client;
+let clientKey = '';
 const getClient = () => {
   requireLlm();
-  return (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }));
+  const { apiKey } = readModelSettings().claude;
+  if (!client || clientKey !== apiKey) client = new Anthropic({ apiKey });
+  clientKey = apiKey;
+  return client;
 };
 const model = () => process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
-export const llmReady = () => Boolean(process.env.ANTHROPIC_API_KEY);
+export const llmReady = (): boolean => {
+  const { claude, organization } = readModelSettings();
+  return usesOrgModel()
+    ? Boolean(
+        organization.baseUrl &&
+        organization.model &&
+        (organization.signIn !== 'key' || organization.apiKey)
+      )
+    : Boolean(claude.apiKey);
+};
+const missingSettings = () =>
+  usesOrgModel()
+    ? 'חסרים שם המודל של הארגון או מפתח ה-API שלו. השלימו אותם בהגדרות, בלשונית "חיבורים"'
+    : 'לא הוגדר מודל. בחרו אותו בהגדרות, בלשונית "חיבורים" (או ANTHROPIC_API_KEY בקובץ .env)';
 /** Every call checks this by itself; call it directly only to fail before other work starts. */
-export const requireLlm = (): void => need(llmReady(), 'ANTHROPIC_API_KEY חסר בקובץ .env');
+export const requireLlm = (): void => need(llmReady(), missingSettings());
 
 // The API explains its errors in English JSON, so the user gets a sentence instead and the log keeps the original.
 function readableError(err: unknown): unknown {
@@ -21,7 +50,7 @@ function readableError(err: unknown): unknown {
   if (err instanceof Anthropic.APIConnectionError)
     message = 'לא ניתן להגיע ל-Claude. בדקו את החיבור לאינטרנט.';
   else if (status === 401 || status === 403)
-    message = 'Claude דחה את ההתחברות. בדקו את ANTHROPIC_API_KEY בקובץ .env';
+    message = 'Claude דחה את ההתחברות. בדקו את מפתח ה-API בהגדרות';
   else if (status === 429 || status >= 500) message = 'Claude עמוס כרגע. נסו שוב בעוד רגע.';
   return new AppError(message, 502, { cause: err });
 }
@@ -29,6 +58,66 @@ const readable = <T>(call: Promise<T>): Promise<T> =>
   call.catch((err) => {
     throw readableError(err);
   });
+
+/** The chosen model, for the settings screen. */
+export function modelStatus(): ModelStatus {
+  const { provider, claude, organization } = readModelSettings();
+  const { apiKey, ...shown } = organization;
+  return {
+    provider,
+    ready: llmReady(),
+    claude: { model: model(), hasKey: Boolean(claude.apiKey) },
+    organization: { ...shown, hasKey: Boolean(apiKey) },
+  };
+}
+
+// The organization's model as asked for, on top of what is saved.
+function changedOrgModel(change: ModelChange, saved: OrgModelSettings): OrgModelSettings {
+  const { signIn = 'windows' } = change;
+  need(['windows', 'key', 'none'].includes(signIn), 'דרך ההתחברות לא תקינה');
+  const typed = String(change.baseUrl ?? '')
+    .trim()
+    .replace(/\/+$/, '');
+  // Without a sign-in there is no secret to protect on the way, and simple servers have no https.
+  const open = signIn === 'none' && /^http:\/\//.test(typed) && URL.canParse(typed);
+  const baseUrl = open ? typed : serverAddress(typed, 'מודל');
+  const name = String(change.model ?? '').trim();
+  need(name, 'צריך את שם המודל');
+  // A saved key belongs to the server it was given for, and is never sent to another one.
+  const apiKey =
+    String(change.apiKey ?? '').trim() || (baseUrl === saved.baseUrl ? saved.apiKey : '');
+  need(signIn !== 'key' || apiKey, 'צריך מפתח API');
+  return {
+    baseUrl,
+    model: name,
+    signIn,
+    apiKey: signIn === 'key' ? apiKey : '',
+    ssoHosts: String(change.ssoHosts ?? '').trim(),
+  };
+}
+
+/** Part of disconnecting from everything: no key to a model stays on this machine, except in .env. */
+export function forgetModelKeys(): void {
+  deleteModelKeys();
+  orgModel.forgetUserKeys();
+}
+
+/** Changes the model. The choice is saved only after the model answered; until then the previous one stays. */
+export async function changeModel(change: ModelChange): Promise<ModelStatus> {
+  need(['claude', 'organization'].includes(change.provider), 'צריך לבחור מודל');
+  const saved = readModelSettings();
+  if (change.provider === 'claude') {
+    const apiKey = String(change.apiKey ?? '').trim() || saved.claude.apiKey;
+    need(apiKey, 'צריך מפתח API של Claude');
+    await readable(new Anthropic({ apiKey }).models.retrieve(model()));
+    saveModelSettings({ ...saved, provider: 'claude', claude: { apiKey } });
+  } else {
+    const organization = changedOrgModel(change, saved.organization);
+    await orgModel.check(organization);
+    saveModelSettings({ ...saved, provider: 'organization', organization });
+  }
+  return modelStatus();
+}
 
 // The model thinks by default and thinking tokens count against max_tokens, which cut visible answers short.
 // There are no tool calls here, so thinking is turned off.
@@ -55,6 +144,10 @@ export async function streamText({
   onText,
   signal,
 }: StreamRequest): Promise<void> {
+  if (usesOrgModel()) {
+    requireLlm();
+    return orgModel.streamText({ system, messages: toMessages(messages), onText, signal });
+  }
   const stream = getClient().messages.stream(
     {
       model: model(),
@@ -71,6 +164,10 @@ export async function streamText({
 
 // One-shot completion for agents. `system` replaces the chat persona.
 export async function complete({ system, prompt, maxTokens = 2000 }) {
+  if (usesOrgModel()) {
+    requireLlm();
+    return orgModel.complete({ system, prompt });
+  }
   const res = await readable<Anthropic.Message>(
     getClient().messages.create({
       model: model(),
@@ -88,6 +185,7 @@ export async function complete({ system, prompt, maxTokens = 2000 }) {
 
 // Turns a PDF into text once, when it is uploaded.
 export async function readPdf(buffer) {
+  need(!usesOrgModel(), 'המודל של הארגון לא קורא PDF. אפשר להעלות את המסמך כ-Word או כטקסט');
   const res = await getClient()
     .messages.stream({
       model: model(),
@@ -140,6 +238,16 @@ async function createWithFallback(params) {
 
 // Tool-use loop: runs the tools the model asks for until it answers in text.
 export async function runTools({ system, tools, messages, execute }) {
+  if (usesOrgModel()) {
+    requireLlm();
+    return orgModel.runTools({
+      system,
+      tools,
+      messages: toMessages(messages),
+      execute,
+      maxRounds: MAX_ROUNDS,
+    });
+  }
   const conversation = toMessages(messages);
   const said = [];
   for (let round = 0; round < MAX_ROUNDS; round++) {

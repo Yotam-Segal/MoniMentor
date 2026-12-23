@@ -5,12 +5,13 @@ import {
   team,
   MODE,
   ME_ID,
-  readLive,
+  icsCache,
+  outlookCache,
 } from '@server/core/data.ts';
 import type { CalendarAccess } from '@shared/types.ts';
 
 // Everything that needs a person's schedule goes through getEvents(). Mock mode simulates Outlook; live mode
-// holds my own calendar and the ones shared with me (connectors/microsoft.ts, or calendar.ts for the ICS link).
+// holds my own calendar and the ones shared with me (connectors/exchange.ts or microsoft.ts, or calendar.ts for the ICS link).
 export const hasCalendar = (personId: string): boolean => !calendarIds || calendarIds.has(personId);
 
 // Why a calendar is or is not available, for the screens.
@@ -18,7 +19,7 @@ export const calendarAccess = (personId: string): CalendarAccess => {
   const email = team.find((p) => p.id === personId)?.email ?? null;
   const status: CalendarAccess['status'] = hasCalendar(personId)
     ? 'ok'
-    : personId === ME_ID || !readLive('microsoft')
+    : personId === ME_ID || !outlookCache()
       ? 'not-connected'
       : email
         ? 'no-access'
@@ -26,7 +27,7 @@ export const calendarAccess = (personId: string): CalendarAccess => {
   const known =
     status === 'ok'
       ? []
-      : (readLive('microsoft')?.data.calendars ?? []).map((c) => ({
+      : (outlookCache()?.data.calendars ?? []).map((c) => ({
           owner: c.owner,
           email: c.email,
         }));
@@ -43,9 +44,9 @@ export const source = (personId) => {
 // the agents and the chat keep reading the mock calendar through getEvents().
 export const ownCalendar = (personId) => {
   if (MODE !== 'mock' || personId !== ME_ID) return null;
-  const graph = readLive('microsoft');
-  const cached = graph ?? readLive('calendar');
-  const events = graph ? graph.data.own : cached?.data.events;
+  const outlook = outlookCache();
+  const cached = outlook ?? icsCache();
+  const events = outlook ? outlook.data.own : cached?.data.events;
   return (
     cached && {
       syncedAt: cached.syncedAt,
