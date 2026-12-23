@@ -9,6 +9,30 @@ import tls from 'node:tls';
 import { readFileSync } from 'node:fs';
 import { AppError } from './errors.ts';
 
+/**
+ * Trust the machine's certificate store for every outbound TLS connection, so an internal / self-signed
+ * server (whose root CA IT installed in the Windows store) works without a per-connection CA file —
+ * the way a browser does. Best-effort: needs Node's native system-CA API (Node 22.15+); a no-op otherwise.
+ */
+export function installSystemTrust(): void {
+  const api = tls as unknown as {
+    getCACertificates?: (type: string) => string[];
+    setDefaultCACertificates?: (certs: string[]) => void;
+  };
+  if (
+    typeof api.getCACertificates !== 'function' ||
+    typeof api.setDefaultCACertificates !== 'function'
+  )
+    return;
+  try {
+    const bundled = api.getCACertificates('bundled');
+    const system = api.getCACertificates('system');
+    api.setDefaultCACertificates([...bundled, ...system]);
+  } catch (err) {
+    console.warn('[trust] could not load the system certificate store:', (err as Error).message);
+  }
+}
+
 export type HttpOptions = {
   method?: string;
   headers?: Record<string, string>;

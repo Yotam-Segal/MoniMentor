@@ -20,21 +20,8 @@ const person = (id, fullName, role, managerId): Person => ({
   photo: null,
 });
 
-// GitHub and GitLab produce the same shape; a connection to either (or both) feeds one "git" source.
-function mergeGit(github, gitlab) {
-  if (!github && !gitlab) return null;
-  return {
-    me: github?.me ?? gitlab?.me ?? null,
-    repos: [...(github?.repos ?? []), ...(gitlab?.repos ?? [])],
-    commits: [...(github?.commits ?? []), ...(gitlab?.commits ?? [])],
-  };
-}
-
-export function buildDataset(
-  { jira, github, gitlab, calendar, microsoft, emails = {} },
-  today: string
-): Dataset {
-  const git = mergeGit(github, gitlab);
+// GitLab and GitHub produce the same shape; a connection to either feeds the one "git" source.
+export function buildDataset({ jira, git, emails = {} }, today: string): Dataset {
   const meId = jira ? safeId(jira.me) : git?.me ? safeId(`gh-${git.me.login}`) : 'me';
   const meName = jira?.people.find((p) => p.accountId === jira.me)?.name ?? git?.me?.name ?? 'אני';
   // The sources know nothing about reporting lines: everyone starts directly under me (editable in the org screen).
@@ -98,7 +85,8 @@ export function buildDataset(
     team.push(person(UNASSIGNED, 'לא משויך', '—', null));
   }
 
-  const events = matchCalendars({ team, meId, add, byName, microsoft, calendar, emails });
+  // E-mail addresses typed in the app, kept on the team records.
+  for (const p of team) if (emails[p.id]) p.email = emails[p.id];
 
   return {
     ME_ID: meId,
@@ -106,42 +94,11 @@ export function buildDataset(
     jira: { sprints: oneActiveSprint(jira?.sprints ?? [], tickets, today), tickets },
     git: { commits, repos: git?.repos ?? [] },
     projects,
-    calendar: events.list,
-    calendarIds: events.ids,
+    // Live calendar events come from no connected source now (Exchange only reads mail counts).
+    calendar: [],
+    calendarIds: new Set<string>(),
     recurring: [],
   };
-}
-
-// Who has a calendar I may see: me (Graph, or else the ICS link) and whoever shared theirs with me.
-// People are matched to calendars by e-mail; an address typed in the app wins over the sources.
-function matchCalendars({ team, meId, add, byName, microsoft, calendar, emails }) {
-  for (const p of team) if (emails[p.id]) p.email = emails[p.id];
-  if (microsoft?.account) team[0].email ??= microsoft.account;
-
-  // A shared calendar whose owner is not known from Jira / GitHub still gets a person, so it can be viewed.
-  for (const c of microsoft?.calendars ?? []) {
-    if (c.error || team.some((p) => p.email === c.email)) continue;
-    const namesake = team.find((p) => p.id === byName.get(norm(c.owner)) && !p.email);
-    if (namesake) namesake.email = c.email;
-    else {
-      const id = add(safeId(`ms-${c.email}`), c.owner, 'יומן משותף');
-      team.find((p) => p.id === id).email = c.email;
-    }
-  }
-
-  const list = [];
-  const ids = new Set<string>();
-  const give = (id, events) => {
-    ids.add(id);
-    list.push(...events.map((e) => ({ ...e, people: [id] })));
-  };
-  const own = microsoft?.own ?? calendar?.events;
-  if (own) give(meId, own);
-  for (const p of team) {
-    const shared = p.id !== meId && p.email && microsoft?.byEmail[p.email];
-    if (shared) give(p.id, shared);
-  }
-  return { list, ids };
 }
 
 // The app works with exactly one active sprint. Real Jira may have none (Kanban) or several (one per board),

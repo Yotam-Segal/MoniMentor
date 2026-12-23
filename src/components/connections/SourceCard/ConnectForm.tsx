@@ -8,17 +8,21 @@ type ConnectFormProps = {
   onConnect: (values: Record<string, string>) => Promise<boolean>;
 };
 
+// The pre-filled values: a field's default link, or a select's first option.
+const initialValues = (form: SourceForm): Record<string, string> =>
+  Object.fromEntries(
+    form.fields
+      .filter((f) => f.default || f.options)
+      .map((f) => [f.key, f.default ?? f.options![0].value])
+  );
+
 // The details a source needs to connect. Secrets are typed as passwords and never filled in by the browser.
 export default function ConnectForm({ form, busy, onConnect }: ConnectFormProps) {
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, string>>(() => initialValues(form));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    // A select the user never touched still sends its default (the first option).
-    const defaults = Object.fromEntries(
-      form.fields.filter((f) => f.options).map((f) => [f.key, f.options![0].value])
-    );
-    if (await onConnect({ ...defaults, ...values })) setValues({});
+    if (await onConnect(values)) setValues(initialValues(form));
   };
 
   return (

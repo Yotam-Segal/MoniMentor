@@ -3,7 +3,6 @@ import { useApi } from '@/lib/hooks.ts';
 import { api } from '@/lib/api.ts';
 import Squad from '@/components/ui/Squad.tsx';
 import SourceCard from '@/components/connections/SourceCard/SourceCard.tsx';
-import useLoginPolling from '@/components/connections/useLoginPolling.ts';
 import type { ConnectionStatus, DataMode } from '@shared/types.ts';
 import { WELCOME_SQUAD } from './SetupPage.store.ts';
 
@@ -21,8 +20,6 @@ export default function SetupPage({ onDone }: SetupPageProps) {
   } = useApi<ConnectionStatus>('/api/connections');
   const [actionError, setError] = useState('');
   const error = actionError || loadError;
-
-  useLoginPolling(status, setStatus);
 
   async function enter(mode: DataMode) {
     setError('');
@@ -44,7 +41,7 @@ export default function SetupPage({ onDone }: SetupPageProps) {
       </p>
       {error && <p className="err">{error}</p>}
       {status?.sources.map((s) => (
-        <SourceCard key={s.id} source={s} login={status.microsoftLogin} onChange={setStatus} />
+        <SourceCard key={s.id} source={s} onChange={setStatus} />
       ))}
       {status && (
         <>

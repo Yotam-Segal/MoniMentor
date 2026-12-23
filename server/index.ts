@@ -1,6 +1,10 @@
 import 'dotenv/config';
 import express from 'express';
+import { installSystemTrust } from './core/trust.ts';
 import { MODE, REPORT_DATE, reload } from './core/data.ts';
+
+// Trust the machine's certificate store, so internal/self-signed servers work in a closed network.
+installSystemTrust();
 import { today } from './connectors/util.ts';
 import { logUnexpected } from './core/errors.ts';
 import { startScheduler } from './agents/scheduler.ts';

@@ -5,7 +5,6 @@ import Loader from '@/components/ui/Loader.tsx';
 import PageMessage from '@/components/ui/PageMessage.tsx';
 import ConfirmButton from '@/components/ui/ConfirmButton.tsx';
 import SourceCard from '@/components/connections/SourceCard/SourceCard.tsx';
-import useLoginPolling from '@/components/connections/useLoginPolling.ts';
 import type { ConnectionStatus } from '@shared/types.ts';
 import DataModeBar from './DataModeBar.tsx';
 import { SYNC_STEPS } from './SettingsPage.store.ts';
@@ -44,8 +43,6 @@ export default function ConnectionsSettings({ onDisconnected }: ConnectionsSetti
     }
   }
 
-  useLoginPolling(status, setStatus);
-
   if (!status) return <PageMessage error={error} />;
 
   return (
@@ -66,7 +63,7 @@ export default function ConnectionsSettings({ onDisconnected }: ConnectionsSetti
       {error && <p className="err">{error}</p>}
 
       {status.sources.map((s) => (
-        <SourceCard key={s.id} source={s} login={status.microsoftLogin} onChange={update} />
+        <SourceCard key={s.id} source={s} onChange={update} />
       ))}
 
       {status.anyConnected && (

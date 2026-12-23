@@ -23,17 +23,14 @@ Object.assign(process.env, {
   LLM_API_KEY: '',
   JIRA_BASE_URL: '',
   JIRA_API_TOKEN: '',
-  GITHUB_TOKEN: '',
-  OUTLOOK_ICS_URL: '',
-  GITLAB_TOKEN: '',
+  GIT_TOKEN: '',
   MATOMO_URL: '',
-  MATOMO_SITE_ID: '',
-  MATOMO_TOKEN: '',
+  MATOMO_USERNAME: '',
+  MATOMO_PASSWORD: '',
   CONFLUENCE_BASE_URL: '',
   CONFLUENCE_TOKEN: '',
   EXCHANGE_EWS_URL: '',
   EXCHANGE_EMAIL: '',
-  EXCHANGE_PASSWORD: '',
 });
 
 afterAll(() => rmSync(folder, { recursive: true, force: true }));

@@ -12,13 +12,12 @@ export const FIELDS = {
     projects: false,
     caCertPath: false,
   },
-  github: { token: true, repos: false, apiUrl: false, caCertPath: false },
-  calendar: { url: true, caCertPath: false },
-  microsoft: { clientId: true, refreshToken: true }, // set by the sign-in flow only
-  matomo: { url: true, siteId: true, token: true, caCertPath: false },
+  // One git source: `kind` chooses GitLab (default) or GitHub, `baseUrl` is that server's address.
+  git: { kind: false, baseUrl: false, token: true, repos: false, caCertPath: false },
+  matomo: { url: false, username: true, password: true }, // url has a default; Windows cert store trusted
   confluence: { deployment: false, baseUrl: true, email: false, token: true, caCertPath: false },
-  gitlab: { baseUrl: false, token: true, repos: false, caCertPath: false },
-  exchange: { ewsUrl: true, email: true, password: true, caCertPath: false },
+  // Windows Integrated Authentication: no password, and the machine's cert store is trusted (no CA file).
+  exchange: { ewsUrl: true, email: true },
 };
 
 const complete = (id, v) =>
@@ -37,19 +36,14 @@ function fromEnv() {
       projects: e.JIRA_PROJECTS,
       caCertPath: e.JIRA_CA_CERT,
     },
-    github: {
-      token: e.GITHUB_TOKEN,
-      repos: e.GITHUB_REPOS,
-      apiUrl: e.GITHUB_API_URL,
-      caCertPath: e.GITHUB_CA_CERT,
+    git: {
+      kind: e.GIT_KIND,
+      baseUrl: e.GIT_BASE_URL,
+      token: e.GIT_TOKEN,
+      repos: e.GIT_REPOS,
+      caCertPath: e.GIT_CA_CERT,
     },
-    calendar: { url: e.OUTLOOK_ICS_URL, caCertPath: e.OUTLOOK_CA_CERT },
-    matomo: {
-      url: e.MATOMO_URL,
-      siteId: e.MATOMO_SITE_ID,
-      token: e.MATOMO_TOKEN,
-      caCertPath: e.MATOMO_CA_CERT,
-    },
+    matomo: { url: e.MATOMO_URL, username: e.MATOMO_USERNAME, password: e.MATOMO_PASSWORD },
     confluence: {
       deployment: e.CONFLUENCE_DEPLOYMENT,
       baseUrl: e.CONFLUENCE_BASE_URL,
@@ -57,18 +51,7 @@ function fromEnv() {
       token: e.CONFLUENCE_TOKEN,
       caCertPath: e.CONFLUENCE_CA_CERT,
     },
-    gitlab: {
-      baseUrl: e.GITLAB_BASE_URL,
-      token: e.GITLAB_TOKEN,
-      repos: e.GITLAB_REPOS,
-      caCertPath: e.GITLAB_CA_CERT,
-    },
-    exchange: {
-      ewsUrl: e.EXCHANGE_EWS_URL,
-      email: e.EXCHANGE_EMAIL,
-      password: e.EXCHANGE_PASSWORD,
-      caCertPath: e.EXCHANGE_CA_CERT,
-    },
+    exchange: { ewsUrl: e.EXCHANGE_EWS_URL, email: e.EXCHANGE_EMAIL },
   };
   return Object.fromEntries(Object.entries(all).filter(([id, v]) => complete(id, v)));
 }

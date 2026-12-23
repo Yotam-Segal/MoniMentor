@@ -160,10 +160,7 @@ const liveDataset = (): Dataset =>
   buildDataset(
     {
       jira: readLive('jira')?.data,
-      github: readLive('github')?.data,
-      gitlab: readLive('gitlab')?.data,
-      calendar: readLive('calendar')?.data,
-      microsoft: readLive('microsoft')?.data,
+      git: readLive('git')?.data,
       emails: readLive('emails') ?? {},
     },
     today()

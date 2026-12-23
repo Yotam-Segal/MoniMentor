@@ -52,11 +52,7 @@ export default function AddMeeting({ onSynced }) {
     setBusy(true);
     setError('');
     try {
-      const status = await api<ConnectionStatus>('POST', '/api/connections/sync');
-      const failed = status.sources.find(
-        (s) => s.error && (s.id === 'calendar' || s.id === 'microsoft')
-      );
-      if (failed) throw new Error(failed.error);
+      await api<ConnectionStatus>('POST', '/api/connections/sync');
       onSynced();
     } catch (e) {
       setError(e.message);

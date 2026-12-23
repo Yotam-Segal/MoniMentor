@@ -695,16 +695,7 @@ export interface IdeaCapacity {
 
 // ── Connections ──
 
-export type SourceId =
-  'jira' | 'github' | 'calendar' | 'microsoft' | 'matomo' | 'confluence' | 'gitlab' | 'exchange';
-
-/** A calendar shared with the user, read through Microsoft. */
-export interface SharedCalendar {
-  name: string;
-  owner: string;
-  email: string;
-  error: string | null;
-}
+export type SourceId = 'jira' | 'git' | 'confluence' | 'matomo' | 'exchange';
 
 /** One data source: whether it is connected, and its last sync. */
 export interface SourceStatus {
@@ -717,15 +708,6 @@ export interface SourceStatus {
   /** What the last sync brought, in a line. */
   summary: string | null;
   error: string | null;
-  /** Microsoft only: the calendars shared with the user. */
-  details: SharedCalendar[] | null;
-}
-
-/** A Microsoft sign-in waiting for the user to enter its code on Microsoft's page. */
-export interface MicrosoftLogin {
-  userCode: string;
-  url: string;
-  error: string | null;
 }
 
 export interface ConnectionStatus {
@@ -734,7 +716,6 @@ export interface ConnectionStatus {
   /** At least one source was synced, so real data can be shown. */
   canUseLive: boolean;
   syncing: boolean;
-  microsoftLogin: MicrosoftLogin | null;
   sources: SourceStatus[];
 }
 

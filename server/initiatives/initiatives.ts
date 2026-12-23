@@ -18,7 +18,7 @@ const commitsOf = (repo) => git.commits.filter((c) => c.repo === repo);
 
 // Every repository the Git source knows, also one without recent commits.
 function repoNames() {
-  const known = MODE === 'live' ? readLive('github')?.data.repos : git.repos;
+  const known = MODE === 'live' ? readLive('git')?.data.repos : git.repos;
   return [...new Set([...(known ?? []), ...git.commits.map((c) => c.repo).filter(Boolean)])].sort();
 }
 

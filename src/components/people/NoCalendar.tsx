@@ -41,8 +41,8 @@ export default function NoCalendar({ person, access, onChange }) {
   if (access.status === 'not-connected') {
     return (
       <p className="muted">
-        {access.isMe ? 'לא חובר יומן.' : 'אין גישה ליומן.'} כדי לראות יומנים צריך לחבר את Microsoft
-        ב<a href="#/settings/connections">הגדרות החיבורים</a>.
+        {access.isMe ? 'לא חובר יומן.' : 'אין גישה ליומן.'} בנתונים האמיתיים אין כרגע מקור יומן
+        מחובר.
       </p>
     );
   }

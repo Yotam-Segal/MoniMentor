@@ -1,12 +1,10 @@
 // Outlook agent: reads MY calendar, mail and synced Jira tickets, and prepares meetings and mails as drafts that open in Outlook.
 // It cannot send, save or delete anything. Mail is written by outsiders and may try to give the model
 // instructions, so the user reviews every draft (including who it goes to) before anything leaves.
-import { need } from '@server/core/errors.ts';
+import { AppError, need } from '@server/core/errors.ts';
 import { runTools } from '@server/core/llm.ts';
 import { readLive } from '@server/core/data.ts';
 import { getConfig } from '@server/connectors/config.ts';
-import { keepToken } from '@server/connectors/sync.ts';
-import { mailbox } from '@server/connectors/microsoft.ts';
 import { local, today, shiftDays } from '@server/connectors/util.ts';
 import { WORKDAY } from '@server/people/availability.ts';
 import { scheduleTool, scheduleProposal, SCHEDULE_HINT } from './scheduleTool.ts';
@@ -15,13 +13,14 @@ const MAX_PROPOSALS = 10;
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const dow = (date) => new Date(`${date}T12:00:00Z`).getUTCDay();
 
-// My real calendar, whatever data mode the rest of the app shows.
-const calendarCache = () => readLive('microsoft') ?? readLive('calendar');
-const myEvents = () => readLive('microsoft')?.data.own ?? readLive('calendar')?.data.events ?? [];
+// Calendar/mail connectors were removed (Exchange reads mail counts only), so there is no live
+// calendar or readable mail source for this agent. It stays available only for mock data.
+const calendarCache = () => readLive('calendar');
+const myEvents = () => readLive('calendar')?.data.events ?? [];
 
 export const outlookSources = () => ({
   calendar: Boolean(calendarCache()),
-  mail: Boolean(getConfig().microsoft),
+  mail: false,
 });
 
 // The synced Jira tickets, so that mails and meetings can be about them. Read-only: changes are the Jira agent's job.
@@ -29,12 +28,8 @@ const jiraCache = () => readLive('jira');
 
 // "Send it to myself": the addresses of the accounts I connected with.
 const myAddresses = () => {
-  const outlook = readLive('microsoft')?.data.account;
   const jiraLogin = getConfig().jira?.email?.trim().toLowerCase();
-  return [
-    outlook && `${outlook} (חשבון Microsoft המחובר)`,
-    jiraLogin && jiraLogin !== outlook && `${jiraLogin} (החשבון שאיתו התחברתי ל-Jira)`,
-  ].filter(Boolean);
+  return [jiraLogin && `${jiraLogin} (החשבון שאיתו התחברתי ל-Jira)`].filter(Boolean);
 };
 
 const SYSTEM = () => {
@@ -162,11 +157,9 @@ const link = (path, params) =>
     .join('&')}`;
 
 function handlers(proposals) {
-  let box;
-  const mail = () => {
-    const cfg = getConfig().microsoft;
-    need(cfg, 'Microsoft is not connected, so mail cannot be read');
-    return (box ??= mailbox(cfg, (token) => keepToken(cfg.clientId, token)));
+  // Mail reading came from Microsoft Graph, which was removed; the tool now refuses.
+  const mail = (): any => {
+    throw new AppError('קריאת מיילים אינה זמינה: חיבור Microsoft הוסר');
   };
   const propose = (title, rows, url) => {
     need(proposals.length < MAX_PROPOSALS, `At most ${MAX_PROPOSALS} drafts per request`);

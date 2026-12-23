@@ -23,10 +23,7 @@ export default function OutlookAgentPage() {
         </p>
       )}
       {sources?.calendar && !sources.mail && (
-        <p className="muted">
-          המיילים עוד לא זמינים: קישור היומן לא כולל אותם. כדי לקרוא מיילים צריך לחבר את Microsoft ב
-          <a href="#/settings/connections">הגדרות החיבורים</a>.
-        </p>
+        <p className="muted">המיילים אינם זמינים בנתונים האמיתיים (חיבור Microsoft הוסר).</p>
       )}
       <AgentChat
         agent="outlook"
