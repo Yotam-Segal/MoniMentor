@@ -8,13 +8,17 @@ type ConnectFormProps = {
   onConnect: (values: Record<string, string>) => Promise<boolean>;
 };
 
+// Pre-filled values, so the organization's default addresses appear ready to use.
+const defaults = (form: SourceForm): Record<string, string> =>
+  Object.fromEntries(form.fields.filter((f) => f.default).map((f) => [f.key, f.default as string]));
+
 // The details a source needs to connect. Secrets are typed as passwords and never filled in by the browser.
 export default function ConnectForm({ form, busy, onConnect }: ConnectFormProps) {
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, string>>(() => defaults(form));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (await onConnect(values)) setValues({});
+    if (await onConnect(values)) setValues(defaults(form));
   };
 
   return (

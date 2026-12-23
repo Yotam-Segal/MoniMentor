@@ -2,6 +2,8 @@
 import { fetchJira } from './jira.ts';
 import { fetchGithub } from './github.ts';
 import { fetchGitlab, type GitData, type GitlabConfig } from './gitlab.ts';
+import { fetchConfluence, type ConfluenceConfig } from './confluence.ts';
+import { fetchMatomo, type MatomoConfig } from './matomo.ts';
 import { fetchCalendar } from './calendar.ts';
 import { fetchExchange, servicesAddress, type ExchangeConfig } from './exchange.ts';
 import { outlookDrafts } from './outlookDrafts.ts';
@@ -80,6 +82,20 @@ const SOURCES = [
     fetch: (cfg) => fetchGitlab(cfg as GitlabConfig),
     hint: (c) => `${c.baseUrl} · ${c.projects || 'כל הפרויקטים שלי'}`,
     summary: gitSummary,
+  },
+  {
+    id: 'confluence',
+    label: 'Confluence',
+    fetch: (cfg) => fetchConfluence(cfg as ConfluenceConfig),
+    hint: (c) => `${c.baseUrl} · ${c.token ? 'טוקן אישי' : 'משתמש Windows'}`,
+    summary: (d) => `${d.spaces.length} מרחבים (spaces)`,
+  },
+  {
+    id: 'matomo',
+    label: 'Matomo (אנליטיקס)',
+    fetch: (cfg) => fetchMatomo(cfg as MatomoConfig),
+    hint: (c) => `${c.url} · ${c.username}`,
+    summary: (d) => `${d.visits} ביקורים · ${d.uniqueVisitors} מבקרים ייחודיים (30 יום)`,
   },
   {
     id: 'calendar',

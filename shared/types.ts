@@ -701,7 +701,8 @@ export interface IdeaCapacity {
 
 // ── Connections ──
 
-export type SourceId = 'jira' | 'github' | 'gitlab' | 'calendar' | 'exchange' | 'microsoft';
+export type SourceId =
+  'jira' | 'github' | 'gitlab' | 'confluence' | 'matomo' | 'calendar' | 'exchange' | 'microsoft';
 
 /** Claude in the cloud, or a model of the organization. */
 export type ModelProvider = 'claude' | 'organization';
