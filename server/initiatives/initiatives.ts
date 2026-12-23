@@ -1,9 +1,18 @@
 // Projects as the user sees them ("פרויקטים"): each one ties together sprints, content worlds and Git repositories.
 // In the code they are "initiatives", because `projects` already names the Jira projects that the UI calls sprints.
 import { randomUUID } from 'node:crypto';
-import { MODE, git, projects, name as personName, readLive } from '@server/core/data.ts';
+import {
+  MODE,
+  git,
+  projects,
+  name as personName,
+  readLive,
+  usage,
+  REPORT_DATE,
+} from '@server/core/data.ts';
 import { need } from '@server/core/errors.ts';
 import { projectDetail } from '@server/projects/projects.ts';
+import { usageSummary } from '@server/projects/usage.ts';
 import { listWorlds } from '@server/worlds/worlds.ts';
 import type { Initiative, InitiativePageData, RepoSummary } from '@shared/types.ts';
 import { loadInitiatives as load, saveInitiatives as save, linksOf as links } from './store.ts';
@@ -35,8 +44,18 @@ const repoView = (repo: string): RepoSummary => {
   };
 };
 
+const siteView = ({ id, name }: { id: string; name: string }) => {
+  const from = new Date(Date.parse(`${REPORT_DATE}T12:00:00Z`) - 29 * 86400000)
+    .toISOString()
+    .slice(0, 10);
+  const visits = usage.visits
+    .filter((row) => row.site === id && row.date >= from)
+    .reduce((total, row) => total + row.visits, 0);
+  return { id, name, visits };
+};
+
 function view(item, worlds = listWorlds()): Initiative {
-  const { sprints, repos } = links(item);
+  const { sprints, repos, sites } = links(item);
   return {
     id: item.id,
     name: item.name,
@@ -49,6 +68,7 @@ function view(item, worlds = listWorlds()): Initiative {
       .map((w) => ({ id: w.id, name: w.name })),
     // A linked repository stays listed when the source no longer reports it, so that it can still be unlinked.
     repos,
+    sites,
   };
 }
 
@@ -73,6 +93,8 @@ export function initiativePage(id: string): InitiativePageData {
     }),
     allWorlds: listWorlds().map((w) => ({ id: w.id, name: w.name, files: w.files.length })),
     allRepos: [...new Set([...repoNames(), ...initiative.repos])].map(repoView),
+    allSites: usage.sites.map(siteView),
+    usage: usageSummary(initiative.sites.filter((id) => usage.sites.some((s) => s.id === id))),
     commits: git.commits
       .filter((c) => initiative.repos.includes(c.repo))
       .sort((a, b) => b.date.localeCompare(a.date))
@@ -140,6 +162,12 @@ export function updateInitiative(id, input) {
     );
   if (input.repos !== undefined)
     current.repos = chosen(input.repos, [...repoNames(), ...current.repos], 'מאגר ה-Git לא נמצא');
+  if (input.sites !== undefined)
+    current.sites = chosen(
+      input.sites,
+      [...usage.sites.map((s) => s.id), ...current.sites],
+      'אתר ה-Matomo לא נמצא'
+    );
   item.links = { ...item.links, [MODE]: current };
   save(list);
   return initiativePage(id);

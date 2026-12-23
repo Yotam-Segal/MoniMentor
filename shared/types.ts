@@ -315,6 +315,8 @@ export interface Initiative extends NamedRef {
   worlds: NamedRef[];
   /** Repository names. */
   repos: string[];
+  /** Matomo site ids. */
+  sites: string[];
 }
 
 export interface RepoSummary {
@@ -330,6 +332,10 @@ export interface InitiativePageData {
     Pick<ProjectSummary, 'health' | 'progress' | 'donePoints' | 'totalPoints'>)[];
   allWorlds: (NamedRef & { files: number })[];
   allRepos: RepoSummary[];
+  /** The Matomo sites, with their visits in the last 30 days. */
+  allSites: (NamedRef & { visits: number })[];
+  /** This week's usage of the linked Matomo sites; null when none is linked. */
+  usage: UsageSummary | null;
   /** The latest commits of the linked repositories. */
   commits: (Pick<Commit, 'hash' | 'repo' | 'message' | 'date' | 'ticket'> & {
     authorName: string;
@@ -740,7 +746,51 @@ export interface ConnectionStatus {
 // ── Graphs added in words (dashboards) ──
 
 export type ChartKind = 'bar' | 'donut' | 'line' | 'stat' | 'list';
-export type ChartSource = 'tasks' | 'commits';
+export type ChartSource = 'tasks' | 'commits' | 'visits' | 'pages' | 'events';
+
+/** How the systems are used, from Matomo: totals per site per day, with nothing about single users. */
+export interface UsageData {
+  sites: NamedRef[];
+  visits: {
+    site: string;
+    date: ISODate;
+    visits: number;
+    /** Unique within the day only. */
+    visitors: number;
+    /** Time spent, all visits together. */
+    seconds: number;
+    bounces: number;
+  }[];
+  pages: {
+    site: string;
+    date: ISODate;
+    page: string;
+    views: number;
+    seconds: number;
+    /** Load time, all views together. */
+    loadMs: number;
+  }[];
+  events: { site: string; date: ISODate; category: string; action: string; count: number }[];
+  /** Unique visitors of each week (by its Sunday): Matomo counts them, they cannot be added up from the days. */
+  weeks: { site: string; week: ISODate; visitors: number }[];
+}
+
+/** How a project's systems were used this week, next to the week before. */
+export interface UsageSummary {
+  /** The Sunday that starts this week. */
+  from: ISODate;
+  /** Unique visitors so far this week, and in all of last week. With several sites, one person may count twice. */
+  visitors: number;
+  visitorsLastWeek: number;
+  /** This week so far, and the same days of last week. */
+  visits: number;
+  visitsBefore: number;
+  pageviews: number;
+  pageviewsBefore: number;
+  actions: number;
+  actionsBefore: number;
+  sites: number;
+}
 
 /** A graph's definition, as the chart agent wrote it and the server checked it. */
 export interface ChartSpec {
@@ -814,7 +864,8 @@ export interface DashboardBoard {
   today?: ISODate;
   /** The model is available, so graphs can be added. */
   canCreate: boolean;
-  builtins: { id: string; title: string; visible: boolean }[];
+  /** A built-in graph that is itself a definition (a project's) also carries it and its data. */
+  builtins: { id: string; title: string; visible: boolean; spec?: ChartSpec; data?: ChartData }[];
   widgets: DashboardWidget[];
 }
 
