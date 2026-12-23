@@ -1,4 +1,4 @@
-// The shapes of MoniMentor's data, shared by the server (which builds them) and the client (which shows them).
+// The shapes of Bina's data, shared by the server (which builds them) and the client (which shows them).
 // A change here is checked on both sides by `npm run typecheck`.
 
 // ---------- Small vocabularies ----------

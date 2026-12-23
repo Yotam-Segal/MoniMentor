@@ -43,7 +43,7 @@ const myAddresses = () => {
 const SYSTEM = () => {
   const now = local(new Date());
   const { mail } = outlookSources();
-  return `אתה סוכן ה-Outlook של MoniMentor. אתה עוזר למנהל עם היומן והמיילים שלו: מסכם ימים, מוצא זמנים פנויים, קורא ומסכם מיילים, ומכין טיוטות של פגישות ותשובות.
+  return `אתה סוכן ה-Outlook של מערכת בינה. אתה עוזר למנהל עם היומן והמיילים שלו: מסכם ימים, מוצא זמנים פנויים, קורא ומסכם מיילים, ומכין טיוטות של פגישות ותשובות.
 עכשיו: יום ${DAY_NAMES[dow(now.date)]}, ${now.date}, ${now.time}. שבוע העבודה: ראשון עד חמישי, ${WORKDAY.start}–${WORKDAY.end}.
 היומן סונכרן לאחרונה ב-${calendarCache()?.syncedAt ?? '—'} ועשוי לא לכלול שינויים מאז.
 ${jiraCache() ? `יש לך קריאה של הטיקטים ב-Jira (search_tickets, get_tickets), נכון לסנכרון מ-${jiraCache().syncedAt}. שינוי טיקטים נעשה בסוכן Jira ולא כאן.` : 'Jira לא מחובר, ולכן אין לך גישה לטיקטים.'}

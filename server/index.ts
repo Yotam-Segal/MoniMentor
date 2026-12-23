@@ -72,6 +72,6 @@ app.use((err, _req: express.Request, res: express.Response, next: express.NextFu
 const port = Number(process.env.API_PORT) || 3001;
 // Local machine only: there is no authentication, and live mode holds real data.
 app.listen(port, '127.0.0.1', () => {
-  console.log(`MoniMentor server on http://localhost:${port}`);
+  console.log(`Bina server on http://localhost:${port}`);
   startScheduler();
 });

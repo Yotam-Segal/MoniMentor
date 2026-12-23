@@ -154,14 +154,21 @@ small {
   flex-direction: column;
 }
 .logo {
-  display: block;
-  width: 36px;
-  height: 36px;
+  position: relative;
 }
+/* The star, in the space inside the letter: measured in the letter's own size, so they grow together. */
+.logo svg {
+  position: absolute;
+  left: 0.025em;
+  top: 0.439em;
+  width: 0.265em;
+  height: 0.265em;
+}
+.logo,
 .name {
   font-weight: var(--weight-strong);
-  font-size: 20px;
-  letter-spacing: 0.3px;
+  font-size: 34px;
+  line-height: 1;
 }
 
 .hero {
@@ -328,10 +335,10 @@ small {
   background: var(--nav-bg);
   transition: width 0.18s;
 }
+/* The logo is the first letter of the name, so the rest of it follows on the same line. */
 .brand {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
   padding: 0 6px;
   color: inherit;
   text-decoration: none;

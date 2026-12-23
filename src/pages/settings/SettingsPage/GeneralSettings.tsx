@@ -77,7 +77,7 @@ export default function GeneralSettings() {
         </SettingRow>
         <ChoiceSetting
           label="כפתור הצ'אט הצף"
-          hint="הסוכן זמין תמיד גם במסך הסוכנים."
+          hint="בינבוט זמין תמיד גם במסך הסוכנים."
           choices={CHAT_BUTTON_CHOICES}
           value={preferences.chatButton}
           onChange={(chatButton) => savePreferences({ chatButton })}

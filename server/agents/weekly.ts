@@ -116,7 +116,7 @@ export function computeWeekly(teamId: string): WeeklyStats {
   };
 }
 
-const SYSTEM = `אתה סוכן התכנון השבועי (Weekly Planning Agent) של MoniMentor.
+const SYSTEM = `אתה סוכן התכנון השבועי (Weekly Planning Agent) של מערכת בינה.
 תפקידך: להפיק למפקד צוות תוכנית לשבוע העבודה הקרוב, בעברית פשוטה וישירה.
 פורמט Markdown בלבד – כותרות ## ורשימות עם "-" והדגשות **bold**. בלי טבלאות.
 מבנה המסמך, בדיוק:

@@ -11,7 +11,7 @@ export async function fetchGithub(cfg) {
     getJson(`${base}${path}`, {
       Authorization: `Bearer ${cfg.token.trim()}`,
       'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'MoniMentor',
+      'User-Agent': 'Bina',
     });
   const all = async (path) => {
     const out = [];

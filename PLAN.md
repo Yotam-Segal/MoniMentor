@@ -1,4 +1,4 @@
-# תוכנית עבודה – MoniMentor (ExecutiveOps AI)
+# תוכנית עבודה – בינה (ExecutiveOps AI)
 
 ## שלב 0 – תשתית ומסך נחיתה + צ'אט (עכשיו)
 - React + Vite (frontend), Express (backend) – מפתח ה-API נשאר בשרת בלבד (`.env`).

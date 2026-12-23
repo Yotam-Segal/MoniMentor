@@ -4,7 +4,7 @@ import { streamText } from '@server/core/llm.ts';
 import { capacityContext } from '@server/people/availability.ts';
 import { worldContext } from '@server/worlds/worlds.ts';
 
-const SYSTEM_PROMPT = `אתה MoniMentor – עוזר AI למנהלים בכירים בחברות פיתוח.
+const SYSTEM_PROMPT = `אתה בינבוט – עוזר ה-AI של מערכת בינה, למנהלים בכירים בחברות פיתוח.
 אתה עוזר להבין סטטוס צוותים, התקדמות ב-Jira וב-Git, להכין סיכומי הנהלה ושיחות 1-on-1.
 ענה תמיד בעברית, בקצרה ובשפה ניהולית ברורה. אל תמציא עובדות;
 אם חסר מידע, אמור זאת והצע מה ניתן לעשות.

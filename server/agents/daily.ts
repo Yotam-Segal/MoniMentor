@@ -191,7 +191,7 @@ export function computeDaily(teamId: string): DailyStats {
   };
 }
 
-const SYSTEM = `אתה סוכן הכנת הדיילי (Daily Stand-up Agent) של MoniMentor.
+const SYSTEM = `אתה סוכן הכנת הדיילי (Daily Stand-up Agent) של מערכת בינה.
 תפקידך: להפיק למפקד צוות מסמך קצר לפגישת הדיילי של הבוקר, בעברית פשוטה וישירה.
 פורמט Markdown בלבד – כותרות ## ורשימות עם "-" והדגשות **bold**. בלי טבלאות.
 מבנה המסמך, בדיוק:

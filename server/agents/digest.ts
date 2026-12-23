@@ -50,7 +50,7 @@ export function computeStats(): DigestStats {
   };
 }
 
-const SYSTEM = `אתה סוכן סיכומי הנהלה (Executive Digest Agent) של MoniMentor.
+const SYSTEM = `אתה סוכן סיכומי הנהלה (Executive Digest Agent) של מערכת בינה.
 כתוב סיכום שבועי להנהלת החברה בעברית, בשפה עסקית נקייה ללא ז'רגון טכני.
 פורמט Markdown בלבד, עם הסעיפים האלה בדיוק:
 ## תמצית
