@@ -5,6 +5,8 @@ export type FormField = {
   key: string;
   label: string;
   placeholder?: string;
+  /** Pre-filled value (e.g. the organization's default address); the user can change it. */
+  default?: string;
   /** Typed as a password and never filled in by the browser. */
   secret?: boolean;
   required?: boolean;
@@ -58,6 +60,7 @@ export const JIRA_FORMS: Record<JiraKind, SourceForm> = {
         key: 'baseUrl',
         label: 'כתובת האתר',
         placeholder: 'https://jira.your-company.com',
+        default: 'https://jirashahar.idf/',
         required: true,
       },
       {
@@ -104,6 +107,7 @@ export const FORMS: Record<Exclude<SourceId, 'jira'>, SourceForm> = {
         key: 'baseUrl',
         label: 'כתובת השרת',
         placeholder: 'https://gitlab.your-company.com',
+        default: 'https://git.joe.idf/',
         required: true,
       },
       { key: 'token', label: 'Token', secret: true, required: true },
@@ -112,6 +116,33 @@ export const FORMS: Record<Exclude<SourceId, 'jira'>, SourceForm> = {
         label: 'פרויקטים או קבוצות (לא חובה, מופרדים בפסיקים)',
         placeholder: 'group/project,group',
       },
+    ],
+  },
+  confluence: {
+    help: 'ההתחברות היא עם משתמש ה-Windows שלכם. אם היא לא עובדת, צרו ב-Confluence טוקן אישי (פרופיל ← Personal Access Tokens) והזינו אותו כאן.',
+    fields: [
+      {
+        key: 'baseUrl',
+        label: 'כתובת האתר',
+        placeholder: 'https://confluence.your-company.com',
+        default: 'https://confluenceshahar.idf/',
+        required: true,
+      },
+      { key: 'token', label: 'טוקן אישי (לא חובה)', secret: true },
+    ],
+  },
+  matomo: {
+    help: 'אנליטיקס של האתרים. מתחברים עם שם המשתמש והסיסמה שלכם ב-Matomo (קריאה בלבד).',
+    fields: [
+      {
+        key: 'url',
+        label: 'כתובת Matomo',
+        placeholder: 'https://matomo.your-company.com',
+        default: 'https://matomo.army.idf/',
+        required: true,
+      },
+      { key: 'username', label: 'שם משתמש', required: true },
+      { key: 'password', label: 'סיסמה', secret: true, required: true },
     ],
   },
   calendar: {
@@ -141,6 +172,7 @@ export const FORMS: Record<Exclude<SourceId, 'jira'>, SourceForm> = {
         key: 'url',
         label: 'כתובת השרת (כמו של Outlook בדפדפן)',
         placeholder: 'https://mail.your-company.com',
+        default: 'https://hm.mail.idf/ews/exchange.asmx',
         required: true,
       },
       {

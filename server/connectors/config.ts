@@ -6,6 +6,10 @@ export const FIELDS = {
   jira: { baseUrl: true, email: false, token: false, projects: false },
   github: { token: true, repos: false },
   gitlab: { baseUrl: true, token: true, projects: false },
+  // Confluence: the organization's own server, Windows user or an optional personal token.
+  confluence: { baseUrl: true, token: false },
+  // Matomo analytics: the user's own login, read-only.
+  matomo: { url: true, username: true, password: true },
   calendar: { url: true },
   exchange: { url: true, email: true },
   microsoft: { clientId: true, refreshToken: true }, // set by the sign-in flow only
@@ -27,6 +31,8 @@ function fromEnv() {
     },
     github: { token: e.GITHUB_TOKEN, repos: e.GITHUB_REPOS },
     gitlab: { baseUrl: e.GITLAB_BASE_URL, token: e.GITLAB_TOKEN, projects: e.GITLAB_PROJECTS },
+    confluence: { baseUrl: e.CONFLUENCE_BASE_URL, token: e.CONFLUENCE_TOKEN },
+    matomo: { url: e.MATOMO_URL, username: e.MATOMO_USERNAME, password: e.MATOMO_PASSWORD },
     calendar: { url: e.OUTLOOK_ICS_URL },
     exchange: { url: e.EXCHANGE_URL, email: e.EXCHANGE_EMAIL },
   };
