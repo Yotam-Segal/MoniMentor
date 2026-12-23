@@ -1,10 +1,9 @@
 // GitHub connector (personal access token, read-only).
-import { getJson, local } from './util.ts';
+import { getJson, local, TICKET_RE } from './util.ts';
 
 const SINCE_DAYS = 90;
 const MAX_PAGES = 5; // 100 items per page
 const MAX_DETAILS = 150; // per-commit requests (for files / lines changed)
-const TICKET_RE = /\b[A-Z][A-Z0-9]+-\d+\b/;
 
 export async function fetchGithub(cfg) {
   const base = (process.env.GITHUB_API_URL || 'https://api.github.com').replace(/\/+$/, '');

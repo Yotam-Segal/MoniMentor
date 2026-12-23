@@ -67,9 +67,7 @@ export default function IdeaPage() {
       <StepsBar wizard={wizard} />
       <p className="say">{STEPS[draft.step].say}</p>
       {!options.llm && (
-        <p className="err">
-          ANTHROPIC_API_KEY חסר בקובץ .env, ולכן אין הצעות. אפשר למלא את השלבים ידנית.
-        </p>
+        <p className="err">לא נבחר מודל בהגדרות, ולכן אין הצעות. אפשר למלא את השלבים ידנית.</p>
       )}
       {error && <p className="err">{error}</p>}
       {busy && <Loader as="idea" steps={busy} />}

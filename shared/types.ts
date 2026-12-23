@@ -16,7 +16,7 @@ export type ISODate = string;
 /** A time of day, `HH:MM`. */
 export type ClockTime = string;
 
-// ---------- The dataset (mock JSON files, or built from Jira / GitHub / Outlook) ----------
+// ---------- The dataset (mock JSON files, or built from Jira / GitHub / GitLab / Outlook) ----------
 
 export interface Person {
   id: string;
@@ -701,7 +701,37 @@ export interface IdeaCapacity {
 
 // ── Connections ──
 
-export type SourceId = 'jira' | 'github' | 'calendar' | 'microsoft';
+export type SourceId = 'jira' | 'github' | 'gitlab' | 'calendar' | 'exchange' | 'microsoft';
+
+/** Claude in the cloud, or a model of the organization. */
+export type ModelProvider = 'claude' | 'organization';
+/** How to sign in to the organization's model: as the Windows user, with a key, or not at all. */
+export type OrgModelSignIn = 'windows' | 'key' | 'none';
+
+/** The model the app talks to. The keys themselves are never sent. */
+export interface ModelStatus {
+  provider: ModelProvider;
+  /** Everything the chosen model needs is filled in. */
+  ready: boolean;
+  claude: { model: string; hasKey: boolean };
+  organization: {
+    baseUrl: string;
+    model: string;
+    signIn: OrgModelSignIn;
+    ssoHosts: string;
+    hasKey: boolean;
+  };
+}
+
+/** What the settings screen sends to change the model. An empty key keeps the saved one. */
+export interface ModelChange {
+  provider: ModelProvider;
+  apiKey?: string;
+  baseUrl?: string;
+  model?: string;
+  signIn?: OrgModelSignIn;
+  ssoHosts?: string;
+}
 
 /** A calendar shared with the user, read through Microsoft. */
 export interface SharedCalendar {
@@ -716,6 +746,10 @@ export interface SourceStatus {
   id: SourceId;
   label: string;
   configured: boolean;
+  /** One of the ways to connect Outlook. Several can be connected, and one is in use. */
+  isOutlook: boolean;
+  /** Connected, and its data is what the app shows. */
+  isActive: boolean;
   /** How it is connected, e.g. the site and the e-mail. */
   hint: string | null;
   syncedAt: string | null;
@@ -733,6 +767,15 @@ export interface MicrosoftLogin {
   error: string | null;
 }
 
+/** Jira of Atlassian's cloud, or a server of the organization. */
+export type JiraKind = 'cloud' | 'organization';
+
+/** The start of a link that opens a draft in Outlook on the web; its fields are added as `&name=value`. */
+export interface OutlookDrafts {
+  meeting: string;
+  mail: string;
+}
+
 export interface ConnectionStatus {
   mode: DataMode;
   anyConnected: boolean;
@@ -740,6 +783,9 @@ export interface ConnectionStatus {
   canUseLive: boolean;
   syncing: boolean;
   microsoftLogin: MicrosoftLogin | null;
+  outlookDrafts: OutlookDrafts;
+  /** The kind of Jira in use, and those whose details are saved. */
+  jiraKinds: { active: JiraKind | null; saved: JiraKind[] };
   sources: SourceStatus[];
 }
 

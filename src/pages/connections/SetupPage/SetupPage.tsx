@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useApi } from '@/lib/hooks.ts';
 import { api } from '@/lib/api.ts';
 import Squad from '@/components/ui/Squad.tsx';
-import SourceCard from '@/components/connections/SourceCard/SourceCard.tsx';
+import ModelCard from '@/components/connections/ModelCard/ModelCard.tsx';
+import SourceList from '@/components/connections/SourceList.tsx';
 import useLoginPolling from '@/components/connections/useLoginPolling.ts';
 import type { ConnectionStatus, DataMode } from '@shared/types.ts';
 import { WELCOME_SQUAD } from './SetupPage.store.ts';
@@ -43,9 +44,8 @@ export default function SetupPage({ onDone }: SetupPageProps) {
         במחשב הזה עד שתתנתקו. אפשר לחבר רק חלק ולהוסיף אחר כך בהגדרות, בלשונית "חיבורים".
       </p>
       {error && <p className="err">{error}</p>}
-      {status?.sources.map((s) => (
-        <SourceCard key={s.id} source={s} login={status.microsoftLogin} onChange={setStatus} />
-      ))}
+      {status && <ModelCard />}
+      {status && <SourceList status={status} onChange={setStatus} />}
       {status && (
         <>
           <div className="orgfilter">
@@ -59,7 +59,8 @@ export default function SetupPage({ onDone }: SetupPageProps) {
             </button>
           </div>
           <p className="muted small">
-            עם נתונים אמיתיים, הצ׳אט והסוכנים שולחים משימות, קומיטים ופגישות ל-Claude API (ענן).
+            עם נתונים אמיתיים, הצ׳אט והסוכנים שולחים משימות, קומיטים ופגישות למודל שהוגדר (Claude
+            בענן, או המודל של הארגון).
           </p>
         </>
       )}

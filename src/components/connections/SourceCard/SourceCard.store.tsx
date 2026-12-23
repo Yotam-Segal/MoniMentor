@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { SourceId } from '@shared/types.ts';
+import type { JiraKind, SourceId } from '@shared/types.ts';
 
 export type FormField = {
   key: string;
@@ -10,12 +10,18 @@ export type FormField = {
   required?: boolean;
 };
 
-export type SourceForm = { help: ReactNode; fields: FormField[] };
+export type SourceForm = {
+  help: ReactNode;
+  fields: FormField[];
+};
 
-// What each source asks for to connect, and where to get it.
-// Microsoft has no secrets in its form: the user signs in on Microsoft's own page with a one-time code.
-export const FORMS: Record<SourceId, SourceForm> = {
-  jira: {
+export const JIRA_KINDS: { id: JiraKind; label: string }[] = [
+  { id: 'cloud', label: 'Jira Cloud (atlassian.net)' },
+  { id: 'organization', label: 'Jira ארגוני (ברשת של הארגון)' },
+];
+
+export const JIRA_FORMS: Record<JiraKind, SourceForm> = {
+  cloud: {
     help: (
       <>
         טוקן יוצרים ב-
@@ -45,6 +51,29 @@ export const FORMS: Record<SourceId, SourceForm> = {
       },
     ],
   },
+  organization: {
+    help: 'ההתחברות היא עם משתמש ה-Windows שלכם. אם היא לא עובדת, צרו ב-Jira טוקן אישי (פרופיל ← Personal Access Tokens) והזינו אותו כאן.',
+    fields: [
+      {
+        key: 'baseUrl',
+        label: 'כתובת האתר',
+        placeholder: 'https://jira.your-company.com',
+        required: true,
+      },
+      {
+        key: 'projects',
+        label: 'מפתחות ספרינט, מופרדים בפסיקים',
+        placeholder: 'ABC,XYZ',
+        required: true,
+      },
+      { key: 'token', label: 'טוקן אישי (לא חובה)', secret: true },
+    ],
+  },
+};
+
+// What each source asks for to connect, and where to get it.
+// Microsoft has no secrets in its form: the user signs in on Microsoft's own page with a one-time code.
+export const FORMS: Record<Exclude<SourceId, 'jira'>, SourceForm> = {
   github: {
     help: (
       <>
@@ -63,6 +92,28 @@ export const FORMS: Record<SourceId, SourceForm> = {
       { key: 'repos', label: 'מאגרים (לא חובה, owner/repo מופרדים בפסיקים)' },
     ],
   },
+  gitlab: {
+    help: (
+      <>
+        ב-GitLab של הארגון: פרופיל ← Preferences ← Access Tokens, וליצור טוקן עם ההרשאה{' '}
+        <bdi>read_api</bdi> בלבד. בלי לציין פרויקטים נקראים אלה שאתם חברים בהם.
+      </>
+    ),
+    fields: [
+      {
+        key: 'baseUrl',
+        label: 'כתובת השרת',
+        placeholder: 'https://gitlab.your-company.com',
+        required: true,
+      },
+      { key: 'token', label: 'Token', secret: true, required: true },
+      {
+        key: 'projects',
+        label: 'פרויקטים או קבוצות (לא חובה, מופרדים בפסיקים)',
+        placeholder: 'group/project,group',
+      },
+    ],
+  },
   calendar: {
     help: (
       <>
@@ -78,6 +129,28 @@ export const FORMS: Record<SourceId, SourceForm> = {
       },
     ],
   },
+  exchange: {
+    help: (
+      <>
+        לשרת Exchange ברשת של הארגון. ההתחברות היא עם משתמש ה-Windows שלכם, בלי סיסמה, והקריאה בלבד.
+        של אנשים אחרים רואים מתי הם תפוסים, ואת נושא הפגישה רק אם הם מאפשרים.
+      </>
+    ),
+    fields: [
+      {
+        key: 'url',
+        label: 'כתובת השרת (כמו של Outlook בדפדפן)',
+        placeholder: 'https://mail.your-company.com',
+        required: true,
+      },
+      {
+        key: 'email',
+        label: 'כתובת המייל שלכם',
+        placeholder: 'name@your-company.com',
+        required: true,
+      },
+    ],
+  },
   microsoft: {
     help: (
       <>
@@ -85,7 +158,7 @@ export const FORMS: Record<SourceId, SourceForm> = {
         <a href="https://entra.microsoft.com" target="_blank" rel="noreferrer">
           Microsoft Entra
         </a>{' '}
-        (חשבונות אישיים, עם Allow public client flows).
+        (חשבונות אישיים בענן, עם Allow public client flows).
       </>
     ),
     fields: [{ key: 'clientId', label: 'Application (client) ID', required: true }],

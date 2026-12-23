@@ -2,9 +2,12 @@
 import { readLive, writeLive } from '@server/core/data.ts';
 
 export const FIELDS = {
-  jira: { baseUrl: true, email: true, token: true, projects: false }, // true = required
+  // true = required. Jira Cloud also needs the e-mail and the token; jira.ts checks that by the address.
+  jira: { baseUrl: true, email: false, token: false, projects: false },
   github: { token: true, repos: false },
+  gitlab: { baseUrl: true, token: true, projects: false },
   calendar: { url: true },
+  exchange: { url: true, email: true },
   microsoft: { clientId: true, refreshToken: true }, // set by the sign-in flow only
 };
 
@@ -23,7 +26,9 @@ function fromEnv() {
       projects: e.JIRA_PROJECTS,
     },
     github: { token: e.GITHUB_TOKEN, repos: e.GITHUB_REPOS },
+    gitlab: { baseUrl: e.GITLAB_BASE_URL, token: e.GITLAB_TOKEN, projects: e.GITLAB_PROJECTS },
     calendar: { url: e.OUTLOOK_ICS_URL },
+    exchange: { url: e.EXCHANGE_URL, email: e.EXCHANGE_EMAIL },
   };
   return Object.fromEntries(Object.entries(all).filter(([id, v]) => complete(id, v)));
 }

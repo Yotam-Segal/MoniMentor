@@ -1,10 +1,17 @@
 // Connects, syncs and disconnects the sources. Synced data is cached locally (git-ignored).
 import { fetchJira } from './jira.ts';
 import { fetchGithub } from './github.ts';
+import { fetchGitlab, type GitData, type GitlabConfig } from './gitlab.ts';
 import { fetchCalendar } from './calendar.ts';
+import { fetchExchange, servicesAddress, type ExchangeConfig } from './exchange.ts';
+import { outlookDrafts } from './outlookDrafts.ts';
 import { fetchMicrosoft, startDeviceCode, pollDeviceCode } from './microsoft.ts';
-import type { ConnectionStatus, MicrosoftLogin, SourceId } from '@shared/types.ts';
+import type { ConnectionStatus, JiraKind, MicrosoftLogin, SourceId } from '@shared/types.ts';
 import {
+  OUTLOOK_SOURCES,
+  activeOutlook,
+  chooseOutlook,
+  type OutlookSource,
   readLive,
   writeLive,
   deleteLive,
@@ -15,15 +22,49 @@ import {
   team,
 } from '@server/core/data.ts';
 import { AppError, need } from '@server/core/errors.ts';
+import { forgetModelKeys } from '@server/core/llm.ts';
 import { getConfig, cleanValues, saveSource, clearAll } from './config.ts';
-import { jiraClient, discoverFields, issueFields, toTicket, sprintsOf, personOf } from './jira.ts';
+import {
+  jiraClient,
+  kindOf,
+  discoverFields,
+  issueFields,
+  toTicket,
+  signInLabel,
+  sprintsOf,
+  personOf,
+  userId,
+  type JiraConfig,
+} from './jira.ts';
+
+const gitSummary = ({ repos, commits, skipped }: GitData) =>
+  `${repos.length} מאגרים · ${commits.length} קומיטים ב-90 יום${skipped.length ? ` · דולגו: ${skipped.join(', ')}` : ''}`;
+
+const outlookSummary = ({
+  account,
+  own,
+  byEmail,
+}: {
+  account: string;
+  own: unknown[];
+  byEmail: object;
+}) => `${account} · ${own.length} אירועים שלי · יומנים של ${Object.keys(byEmail).length} אנשים`;
+// They look up calendars by the addresses that the other sources bring.
+const BY_ADDRESS = ['exchange', 'microsoft'];
+const isOutlook = (id: string): id is OutlookSource =>
+  (OUTLOOK_SOURCES as readonly string[]).includes(id);
+// A way to connect Outlook that is saved but not in use is left alone until it is chosen.
+const inUse = ({ id }: { id: string }) => {
+  const active = activeOutlook();
+  return !isOutlook(id) || !active || id === active;
+};
 
 const SOURCES = [
   {
     id: 'jira',
     label: 'Jira',
-    fetch: fetchJira,
-    hint: (c) => `${c.baseUrl} · ${c.email}${c.projects ? ` · ${c.projects}` : ''}`,
+    fetch: (cfg) => fetchJira(cfg as JiraConfig),
+    hint: (c) => `${c.baseUrl} · ${signInLabel(c)}${c.projects ? ` · ${c.projects}` : ''}`,
     summary: (d) => `${d.projects.length} ספרינטים · ${d.tickets.length} משימות`,
   },
   {
@@ -31,27 +72,39 @@ const SOURCES = [
     label: 'GitHub',
     fetch: fetchGithub,
     hint: (c) => c.repos || 'כל המאגרים',
-    summary: (d) =>
-      `${d.repos.length} מאגרים · ${d.commits.length} קומיטים ב-90 יום${d.skipped.length ? ` · דולגו: ${d.skipped.join(', ')}` : ''}`,
+    summary: gitSummary,
+  },
+  {
+    id: 'gitlab',
+    label: 'GitLab',
+    fetch: (cfg) => fetchGitlab(cfg as GitlabConfig),
+    hint: (c) => `${c.baseUrl} · ${c.projects || 'כל הפרויקטים שלי'}`,
+    summary: gitSummary,
   },
   {
     id: 'calendar',
-    label: 'יומן Outlook',
+    label: 'קישור ICS (היומן שלי בלבד)',
     fetch: fetchCalendar,
     hint: () => 'קישור ICS שמור', // the link itself is a secret
     summary: (d) => `${d.events.length} אירועים`,
   },
   {
+    id: 'exchange',
+    label: 'Exchange ארגוני (יומן ומיילים)',
+    fetch: (cfg) => fetchExchange(cfg as ExchangeConfig, { emails: teamEmails() }),
+    hint: (c) => `${new URL(servicesAddress(c.url)).host} · משתמש Windows, קריאה בלבד`,
+    summary: outlookSummary,
+  },
+  {
     id: 'microsoft',
-    label: 'Microsoft (מיילים ויומנים משותפים)',
+    label: 'Microsoft בענן (מיילים ויומנים משותפים)',
     fetch: (cfg) =>
       fetchMicrosoft(cfg, {
         emails: teamEmails(),
         onRefreshToken: (t) => keepToken(cfg.clientId, t),
       }),
     hint: () => 'מחובר בהתחברות Microsoft: קריאה בלבד של יומנים ומיילים',
-    summary: (d) =>
-      `${d.account} · ${d.own.length} אירועים שלי · יומנים של ${Object.keys(d.byEmail).length} אנשים`,
+    summary: outlookSummary,
     details: (d) =>
       d.calendars.map((c) => ({ name: c.name, owner: c.owner, email: c.email, error: c.error })),
   },
@@ -95,6 +148,7 @@ async function finishLogin(mine, clientId, flow) {
   if (login !== mine) return; // cancelled meanwhile
   saveSource('microsoft', cfg);
   store('microsoft', data);
+  chooseOutlook('microsoft');
   delete errors.microsoft;
   login = null;
   refresh();
@@ -122,10 +176,8 @@ export async function setPersonEmail(personId, value) {
   writeLive('emails', all);
   refresh();
   // Look for that calendar right away.
-  if (getConfig().microsoft) {
-    await syncOne(SOURCES.find((s) => s.id === 'microsoft'));
-    refresh();
-  }
+  await syncByAddress();
+  refresh();
   return connectionStatus();
 }
 
@@ -150,6 +202,8 @@ export function connectionStatus(): ConnectionStatus {
       id: s.id as SourceId,
       label: s.label,
       configured: Boolean(config[s.id]),
+      isOutlook: isOutlook(s.id),
+      isActive: Boolean(config[s.id]) && inUse(s),
       hint: config[s.id] ? s.hint(config[s.id]) : null,
       syncedAt: cached?.syncedAt ?? null,
       summary: cached ? s.summary(cached.data) : null,
@@ -163,6 +217,8 @@ export function connectionStatus(): ConnectionStatus {
     canUseLive: sources.some((s) => s.syncedAt),
     syncing: Boolean(running),
     microsoftLogin: login && { ...login },
+    outlookDrafts: outlookDrafts(),
+    jiraKinds: jiraKinds(),
     sources,
   };
 }
@@ -187,11 +243,63 @@ export async function connect(id, values) {
   } catch (err) {
     throw new AppError(err.message);
   }
+  if (id === 'jira')
+    saveSource('jiraSaved', { ...savedJira(), [kindOf(clean as JiraConfig)]: clean });
   saveSource(id, clean);
   store(id, data);
+  if (isOutlook(id)) {
+    // A sign-in to Microsoft that is still waiting would later take the place of what was just connected.
+    login = null;
+    chooseOutlook(id);
+  }
   delete errors[id];
   refresh();
   return connectionStatus();
+}
+
+/** Switches to another connected way to Outlook, and syncs it. If it has no data to show, the previous one stays. */
+export async function activateOutlook(id: unknown): Promise<ConnectionStatus> {
+  need(typeof id === 'string' && isOutlook(id), 'סוג החיבור לא מוכר');
+  need(getConfig()[id], 'קודם צריך להתחבר בסוג הזה');
+  await syncOne(sourceOf(id));
+  need(readLive(id), errors[id] ?? 'החיבור הזה לא זמין כרגע');
+  login = null;
+  chooseOutlook(id);
+  refresh();
+  return connectionStatus();
+}
+
+// ---- The two kinds of Jira. The one in use is saved as `jira`, like any source; `jiraSaved` remembers both. ----
+
+type SavedJira = Partial<Record<JiraKind, JiraConfig>>;
+function savedJira(): SavedJira {
+  const { jira, jiraSaved } = getConfig();
+  return { ...jiraSaved, ...(jira && { [kindOf(jira)]: jira }) };
+}
+const jiraKinds = (): ConnectionStatus['jiraKinds'] => {
+  const { jira } = getConfig();
+  return { active: jira ? kindOf(jira) : null, saved: Object.keys(savedJira()) as JiraKind[] };
+};
+
+/** Switches to the other saved Jira and reads it. If it cannot be read, the previous one stays. */
+export async function activateJira(kind: unknown): Promise<ConnectionStatus> {
+  need(kind === 'cloud' || kind === 'organization', 'סוג החיבור לא מוכר');
+  const config = savedJira()[kind];
+  need(config, 'קודם צריך להתחבר בסוג הזה');
+  return connect('jira', config);
+}
+
+// Moves to the Jira that is still saved, if there is one. Its data has to be read again.
+async function disconnectJira(): Promise<ConnectionStatus> {
+  const { jira } = getConfig();
+  const others = savedJira();
+  if (jira) delete others[kindOf(jira)];
+  const [next] = Object.values(others);
+  saveSource('jiraSaved', next ? others : null);
+  saveSource('jira', next ?? null);
+  forget('jira');
+  if (next) await syncOne(sourceOf('jira'));
+  return afterDisconnect();
 }
 
 const forget = (id) => {
@@ -206,8 +314,9 @@ const afterDisconnect = () => {
 };
 
 // Disconnecting removes both the saved details and the data pulled with them.
-export function disconnect(id) {
+export async function disconnect(id: string): Promise<ConnectionStatus> {
   sourceOf(id);
+  if (id === 'jira') return disconnectJira();
   if (id === 'microsoft') login = null;
   saveSource(id, null);
   forget(id);
@@ -219,6 +328,8 @@ export function disconnectAll() {
   clearAll();
   SOURCES.forEach((s) => forget(s.id));
   deleteLive('schedule-results');
+  deleteLive('outlook');
+  forgetModelKeys();
   return afterDisconnect();
 }
 
@@ -231,13 +342,15 @@ export async function refreshIssue(key) {
   const ids = await discoverFields(get);
   const issue = await get(`/issue/${key}?fields=${issueFields(ids)}`);
 
+  // The user moved to another Jira meanwhile: this task does not belong to its data.
+  if (getConfig().jira?.baseUrl !== config.baseUrl) return;
   const data = readLive('jira').data;
   const ticket = toTicket(issue, ids);
   const at = data.tickets.findIndex((t) => t.key === key);
   if (at >= 0) data.tickets[at] = ticket;
   else data.tickets.unshift(ticket);
   const user = issue.fields.assignee;
-  if (user?.accountId && !data.people.some((p) => p.accountId === user.accountId))
+  if (user && !data.people.some((p) => p.accountId === userId(user)))
     data.people.push(personOf(user));
   for (const { raw, ...s } of sprintsOf(issue, ids))
     if (!data.sprints.some((x) => x.name === s.name)) data.sprints.push(s);
@@ -263,10 +376,12 @@ async function syncOne(s) {
   }
 }
 
+const syncByAddress = () =>
+  Promise.all(SOURCES.filter((s) => BY_ADDRESS.includes(s.id) && inUse(s)).map(syncOne));
+
 async function run() {
-  // Microsoft goes last: it looks up calendars by the addresses the other sources bring.
-  await Promise.all(SOURCES.filter((s) => s.id !== 'microsoft').map(syncOne));
-  await syncOne(SOURCES.find((s) => s.id === 'microsoft'));
+  await Promise.all(SOURCES.filter((s) => !BY_ADDRESS.includes(s.id) && inUse(s)).map(syncOne));
+  await syncByAddress();
   refresh();
 }
 

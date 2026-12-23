@@ -15,7 +15,7 @@ export default function OutlookAgentPage() {
       <AgentHeader as="outlook" title="סוכן Outlook">
         עובד עם היומן והמיילים שלכם: מסכם, מוצא זמנים ומכין טיוטות, גם על סמך הטיקטים ב-Jira. הוא לא
         שולח ולא שומר כלום; טיוטה נפתחת ב-Outlook ואתם מחליטים. פגישות, מיילים וטיקטים שהוא קורא
-        נשלחים ל-Claude API.
+        נשלחים למודל שהוגדר (Claude בענן, או המודל של הארגון).
       </AgentHeader>
       {sources && !sources.calendar && (
         <p className="err">
@@ -24,8 +24,8 @@ export default function OutlookAgentPage() {
       )}
       {sources?.calendar && !sources.mail && (
         <p className="muted">
-          המיילים עוד לא זמינים: קישור היומן לא כולל אותם. כדי לקרוא מיילים צריך לחבר את Microsoft ב
-          <a href="#/settings/connections">הגדרות החיבורים</a>.
+          המיילים עוד לא זמינים: קישור היומן לא כולל אותם. כדי לקרוא מיילים צריך לבחור במקומו
+          ב-Exchange או Microsoft ב<a href="#/settings/connections">הגדרות החיבורים</a>.
         </p>
       )}
       <AgentChat

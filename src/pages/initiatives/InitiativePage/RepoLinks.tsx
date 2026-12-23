@@ -13,7 +13,7 @@ export default function RepoLinks({ repos, commits, ...link }: RepoLinksProps) {
     <Card className="addmeeting" title="פרויקטים מה-Git">
       {repos.length === 0 && (
         <p className="muted">
-          לא נמצאו מאגרים. <a href="#/settings/connections">לחיבור GitHub</a>
+          לא נמצאו מאגרים. <a href="#/settings/connections">לחיבור GitLab או GitHub</a>
         </p>
       )}
       {repos.length > 0 && (

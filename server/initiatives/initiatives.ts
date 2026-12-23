@@ -1,15 +1,7 @@
 // Projects as the user sees them ("פרויקטים"): each one ties together sprints, content worlds and Git repositories.
 // In the code they are "initiatives", because `projects` already names the Jira projects that the UI calls sprints.
 import { randomUUID } from 'node:crypto';
-import {
-  MODE,
-  git,
-  projects,
-  name as personName,
-  readLive,
-  usage,
-  REPORT_DATE,
-} from '@server/core/data.ts';
+import { MODE, git, projects, name as personName, usage, REPORT_DATE } from '@server/core/data.ts';
 import { need } from '@server/core/errors.ts';
 import { projectDetail } from '@server/projects/projects.ts';
 import { usageSummary } from '@server/projects/usage.ts';
@@ -25,10 +17,11 @@ const find = (list, id) => {
 
 const commitsOf = (repo) => git.commits.filter((c) => c.repo === repo);
 
-// Every repository the Git source knows, also one without recent commits.
+// Every repository the Git sources know, also one without recent commits.
 function repoNames() {
-  const known = MODE === 'live' ? readLive('github')?.data.repos : git.repos;
-  return [...new Set([...(known ?? []), ...git.commits.map((c) => c.repo).filter(Boolean)])].sort();
+  return [
+    ...new Set([...(git.repos ?? []), ...git.commits.map((c) => c.repo).filter(Boolean)]),
+  ].sort();
 }
 
 const repoView = (repo: string): RepoSummary => {
@@ -154,12 +147,14 @@ export function updateInitiative(id, input) {
       listWorlds().map((w) => w.id),
       'עולם התוכן לא נמצא'
     );
-  if (input.sprints !== undefined)
-    current.sprints = chosen(
-      input.sprints,
-      projects.map((p) => p.id),
-      'ספרינט לא נמצא'
-    );
+  if (input.sprints !== undefined) {
+    const known = projects.map((p) => p.id);
+    // Sprints of another Jira that is saved but not in use are not on screen, and stay linked.
+    const hidden = current.sprints.filter((sprint) => !known.includes(sprint));
+    current.sprints = [
+      ...new Set([...hidden, ...chosen(input.sprints, [...known, ...hidden], 'ספרינט לא נמצא')]),
+    ];
+  }
   if (input.repos !== undefined)
     current.repos = chosen(input.repos, [...repoNames(), ...current.repos], 'מאגר ה-Git לא נמצא');
   if (input.sites !== undefined)
