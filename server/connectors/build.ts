@@ -20,13 +20,23 @@ const person = (id, fullName, role, managerId): Person => ({
   photo: null,
 });
 
+// GitHub and GitLab produce the same shape; a connection to either (or both) feeds one "git" source.
+function mergeGit(github, gitlab) {
+  if (!github && !gitlab) return null;
+  return {
+    me: github?.me ?? gitlab?.me ?? null,
+    repos: [...(github?.repos ?? []), ...(gitlab?.repos ?? [])],
+    commits: [...(github?.commits ?? []), ...(gitlab?.commits ?? [])],
+  };
+}
+
 export function buildDataset(
-  { jira, github, calendar, microsoft, emails = {} },
+  { jira, github, gitlab, calendar, microsoft, emails = {} },
   today: string
 ): Dataset {
-  const meId = jira ? safeId(jira.me) : github ? safeId(`gh-${github.me.login}`) : 'me';
-  const meName =
-    jira?.people.find((p) => p.accountId === jira.me)?.name ?? github?.me.name ?? 'אני';
+  const git = mergeGit(github, gitlab);
+  const meId = jira ? safeId(jira.me) : git?.me ? safeId(`gh-${git.me.login}`) : 'me';
+  const meName = jira?.people.find((p) => p.accountId === jira.me)?.name ?? git?.me?.name ?? 'אני';
   // The sources know nothing about reporting lines: everyone starts directly under me (editable in the org screen).
   const team = [person(meId, meName, 'המשתמש הנוכחי', null)];
   const add = (id, fullName, role) => {
@@ -48,19 +58,18 @@ export function buildDataset(
 
   // Match a commit author to a Jira person by account, e-mail or name; otherwise it is a new person.
   const authorId = (c) => {
-    if (c.login && c.login === github.me.login) return meId;
+    if (git?.me?.login && c.login && c.login === git.me.login) return meId;
     const known =
       byEmail.get(c.email?.toLowerCase()) ??
       byName.get(norm(c.authorName)) ??
       byName.get(norm(c.login));
     const id =
-      known ??
-      add(safeId(`gh-${c.login ?? c.authorName}`), c.authorName || c.login, 'מפתח (GitHub)');
+      known ?? add(safeId(`gh-${c.login ?? c.authorName}`), c.authorName || c.login, 'מפתח (Git)');
     const member = team.find((p) => p.id === id);
     if (c.email && !/noreply/i.test(c.email)) member.email ??= c.email.toLowerCase();
     return id;
   };
-  const commits = (github?.commits ?? [])
+  const commits = (git?.commits ?? [])
     .filter((c) => !/\[bot\]$/.test(c.login ?? c.authorName ?? ''))
     .map((c) => ({
       hash: c.hash,
@@ -95,7 +104,7 @@ export function buildDataset(
     ME_ID: meId,
     team,
     jira: { sprints: oneActiveSprint(jira?.sprints ?? [], tickets, today), tickets },
-    git: { commits, repos: github?.repos ?? [] },
+    git: { commits, repos: git?.repos ?? [] },
     projects,
     calendar: events.list,
     calendarIds: events.ids,

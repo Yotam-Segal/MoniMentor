@@ -19,10 +19,21 @@ Object.assign(process.env, {
   FEEDBACK_FILE: join(folder, 'feedback.json'),
   TZ_NAME: 'Asia/Jerusalem',
   ANTHROPIC_API_KEY: '',
+  LLM_BASE_URL: '',
+  LLM_API_KEY: '',
   JIRA_BASE_URL: '',
   JIRA_API_TOKEN: '',
   GITHUB_TOKEN: '',
   OUTLOOK_ICS_URL: '',
+  GITLAB_TOKEN: '',
+  MATOMO_URL: '',
+  MATOMO_SITE_ID: '',
+  MATOMO_TOKEN: '',
+  CONFLUENCE_BASE_URL: '',
+  CONFLUENCE_TOKEN: '',
+  EXCHANGE_EWS_URL: '',
+  EXCHANGE_EMAIL: '',
+  EXCHANGE_PASSWORD: '',
 });
 
 afterAll(() => rmSync(folder, { recursive: true, force: true }));

@@ -2,6 +2,7 @@
 import { AppError } from '@server/core/errors.ts';
 import ical from 'node-ical';
 import { local, today, shiftDays } from './util.ts';
+import { httpRequest, isTlsError, untrustedCertificateMessage } from '@server/core/trust.ts';
 
 const PAST_DAYS = 60;
 const FUTURE_DAYS = 90;
@@ -65,13 +66,14 @@ export async function fetchCalendar(cfg) {
     throw new AppError('קישור היומן חייב להתחיל ב-https:// או webcal://');
   let res;
   try {
-    res = await fetch(url, { signal: AbortSignal.timeout(30000) });
-  } catch {
+    res = await httpRequest(url, { timeoutMs: 30000, caCertPath: cfg.caCertPath || null });
+  } catch (err) {
+    if (isTlsError(err)) throw new AppError(untrustedCertificateMessage('היומן', url));
     // The link itself is a secret, so it never appears in errors.
     throw new AppError('לא ניתן להגיע לקישור היומן');
   }
   if (!res.ok) throw new AppError(`קישור היומן החזיר HTTP ${res.status}`);
-  const ics = await res.text();
+  const ics = res.text;
   if (!ics.includes('BEGIN:VCALENDAR'))
     throw new AppError('הקישור לא מחזיר קובץ יומן (צריך את קישור ה-ICS ולא את קישור ה-HTML)');
   return { events: parseCalendar(ics) };

@@ -695,7 +695,8 @@ export interface IdeaCapacity {
 
 // ── Connections ──
 
-export type SourceId = 'jira' | 'github' | 'calendar' | 'microsoft';
+export type SourceId =
+  'jira' | 'github' | 'calendar' | 'microsoft' | 'matomo' | 'confluence' | 'gitlab' | 'exchange';
 
 /** A calendar shared with the user, read through Microsoft. */
 export interface SharedCalendar {

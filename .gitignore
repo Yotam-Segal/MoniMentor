@@ -14,3 +14,6 @@ server/data/*.tmp
 
 # Pitch decks, videos and images: large, and not part of the code
 presentation/
+
+# crosser: a separate reference app kept locally, not part of this codebase
+crosser/

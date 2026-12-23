@@ -161,6 +161,7 @@ const liveDataset = (): Dataset =>
     {
       jira: readLive('jira')?.data,
       github: readLive('github')?.data,
+      gitlab: readLive('gitlab')?.data,
       calendar: readLive('calendar')?.data,
       microsoft: readLive('microsoft')?.data,
       emails: readLive('emails') ?? {},

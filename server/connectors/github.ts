@@ -7,13 +7,21 @@ const MAX_DETAILS = 150; // per-commit requests (for files / lines changed)
 const TICKET_RE = /\b[A-Z][A-Z0-9]+-\d+\b/;
 
 export async function fetchGithub(cfg) {
-  const base = (process.env.GITHUB_API_URL || 'https://api.github.com').replace(/\/+$/, '');
+  // A GitHub Enterprise Server base URL (closed network) may be given per connection; else the public API.
+  const base = (cfg.apiUrl || process.env.GITHUB_API_URL || 'https://api.github.com').replace(
+    /\/+$/,
+    ''
+  );
   const get = (path) =>
-    getJson(`${base}${path}`, {
-      Authorization: `Bearer ${cfg.token.trim()}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'MoniMentor',
-    });
+    getJson(
+      `${base}${path}`,
+      {
+        Authorization: `Bearer ${cfg.token.trim()}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'MoniMentor',
+      },
+      cfg.caCertPath || null
+    );
   const all = async (path) => {
     const out = [];
     for (let page = 1; page <= MAX_PAGES; page++) {

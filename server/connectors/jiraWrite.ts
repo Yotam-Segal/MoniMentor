@@ -4,7 +4,7 @@ import { need } from '@server/core/errors.ts';
 import type { ChangeResult } from '@shared/types.ts';
 import { getConfig } from './config.ts';
 import { refreshIssue } from './sync.ts';
-import { jiraClient, discoverFields, pointsOf, adfText } from './jira.ts';
+import { jiraClient, discoverFields, pointsOf, adfText, userId } from './jira.ts';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]*-\d+$/;
 const PROJECT_KEY = /^[A-Z][A-Z0-9_]*$/;
@@ -19,7 +19,7 @@ const issueKey = (value) => {
   return value;
 };
 
-// Plain text -> Atlassian Document Format, one paragraph per line.
+// Plain text -> Atlassian Document Format (Cloud), one paragraph per line. Server/DC takes plain strings.
 const adf = (text) => ({
   type: 'doc',
   version: 1,
@@ -27,9 +27,11 @@ const adf = (text) => ({
     .split(/\r?\n/)
     .map((line) => ({ type: 'paragraph', content: line ? [{ type: 'text', text: line }] : [] })),
 });
+// A rich-text body in the shape the deployment expects.
+const richText = (text, cloud) => (cloud ? adf(text) : String(text));
 
 // The fields present in the request, in Jira's shape. Absent ones are left untouched.
-function toFields(body, ids) {
+function toFields(body, ids, cloud) {
   const fields: Record<string, unknown> = {};
   if (body.summary !== undefined) {
     const summary = String(body.summary).trim();
@@ -37,9 +39,14 @@ function toFields(body, ids) {
     fields.summary = summary;
   }
   if (body.description !== undefined)
-    fields.description = String(body.description).trim() ? adf(body.description) : null;
+    fields.description = String(body.description).trim() ? richText(body.description, cloud) : null;
+  // Cloud assigns by accountId; Server/DC by username.
   if (body.assignee !== undefined)
-    fields.assignee = body.assignee ? { accountId: String(body.assignee) } : null;
+    fields.assignee = body.assignee
+      ? cloud
+        ? { accountId: String(body.assignee) }
+        : { name: String(body.assignee) }
+      : null;
   if (body.due !== undefined) {
     need(!body.due || /^\d{4}-\d{2}-\d{2}$/.test(body.due), 'תאריך לא תקין');
     fields.duedate = body.due || null;
@@ -56,8 +63,8 @@ const assignable = async (get, query) =>
   (
     await get(`/user/assignable/search?${new URLSearchParams({ ...query, maxResults: '100' })}`)
   ).map((u) => ({
-    accountId: u.accountId,
-    name: u.displayName,
+    accountId: userId(u),
+    name: u.displayName ?? u.name,
   }));
 
 export async function createOptions(project) {
@@ -76,7 +83,7 @@ export async function createOptions(project) {
 }
 
 async function create(body) {
-  const { get, request } = client();
+  const { get, request, cloud } = client();
   const project = String(body.project ?? '');
   need(PROJECT_KEY.test(project), 'מפתח ספרינט לא תקין');
   need(/^\d+$/.test(body.type), 'צריך לבחור סוג משימה');
@@ -92,7 +99,7 @@ async function create(body) {
   const optional = Object.fromEntries(
     Object.entries(body).filter(([, v]) => v !== '' && v !== null)
   );
-  const fields = toFields({ ...optional, summary: body.summary }, ids);
+  const fields = toFields({ ...optional, summary: body.summary }, ids, cloud);
   const made = await request('POST', '/issue', {
     fields: { ...fields, project: { key: project }, issuetype: { id: String(body.type) } },
   });
@@ -116,13 +123,14 @@ export async function details(value: string) {
   const { fields: f } = await get(`/issue/${key}?fields=${wanted}`);
   const { transitions } = await get(`/issue/${key}/transitions`);
   const people = await assignable(get, { issueKey: key });
-  if (f.assignee && !people.some((p) => p.accountId === f.assignee.accountId)) {
-    people.push({ accountId: f.assignee.accountId, name: f.assignee.displayName });
+  const assigneeId = userId(f.assignee);
+  if (f.assignee && !people.some((p) => p.accountId === assigneeId)) {
+    people.push({ accountId: assigneeId, name: f.assignee.displayName ?? f.assignee.name });
   }
   return {
     summary: f.summary,
     description: adfText(f.description).replace(/\n+$/, ''),
-    assignee: f.assignee?.accountId ?? '',
+    assignee: assigneeId ?? '',
     due: f.duedate ?? '',
     points: pointsOf(f, ids) ?? '',
     hasPoints: ids.points.length > 0,
@@ -139,7 +147,7 @@ export async function details(value: string) {
 }
 
 async function update(key, body) {
-  const { get, request } = client();
+  const { get, request, cloud } = client();
   const ids = await discoverFields(get);
   // Write back to the points field this issue actually has.
   if (body.points !== undefined) {
@@ -147,7 +155,7 @@ async function update(key, body) {
     ids.pointField = ids.points.find((id) => id in editable);
     need(ids.pointField, 'אי אפשר לערוך נקודות במשימה הזאת');
   }
-  const fields = toFields(body, ids);
+  const fields = toFields(body, ids, cloud);
   need(Object.keys(fields).length, 'לא נבחר מה לשנות');
   await request('PUT', `/issue/${key}`, { fields });
 }
@@ -186,6 +194,7 @@ export async function addComment(value: string, body): Promise<ChangeResult> {
   const key = issueKey(value);
   const text = String(body ?? '').trim();
   need(text && text.length <= 10000, 'תגובה ריקה או ארוכה מדי');
-  await client().request('POST', `/issue/${key}/comment`, { body: adf(text) });
+  const c = client();
+  await c.request('POST', `/issue/${key}/comment`, { body: richText(text, c.cloud) });
   return { key };
 }

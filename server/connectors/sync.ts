@@ -3,6 +3,10 @@ import { fetchJira } from './jira.ts';
 import { fetchGithub } from './github.ts';
 import { fetchCalendar } from './calendar.ts';
 import { fetchMicrosoft, startDeviceCode, pollDeviceCode } from './microsoft.ts';
+import { fetchMatomo } from './matomo.ts';
+import { fetchConfluence } from './confluence.ts';
+import { fetchGitlab } from './gitlab.ts';
+import { fetchExchange } from './exchange.ts';
 import type { ConnectionStatus, MicrosoftLogin, SourceId } from '@shared/types.ts';
 import {
   readLive,
@@ -16,14 +20,23 @@ import {
 } from '@server/core/data.ts';
 import { AppError, need } from '@server/core/errors.ts';
 import { getConfig, cleanValues, saveSource, clearAll } from './config.ts';
-import { jiraClient, discoverFields, issueFields, toTicket, sprintsOf, personOf } from './jira.ts';
+import {
+  jiraClient,
+  discoverFields,
+  issueFields,
+  toTicket,
+  sprintsOf,
+  personOf,
+  userId,
+} from './jira.ts';
 
 const SOURCES = [
   {
     id: 'jira',
     label: 'Jira',
     fetch: fetchJira,
-    hint: (c) => `${c.baseUrl} · ${c.email}${c.projects ? ` · ${c.projects}` : ''}`,
+    hint: (c) =>
+      `${c.baseUrl}${c.email ? ` · ${c.email}` : ''}${c.projects ? ` · ${c.projects}` : ''}`,
     summary: (d) => `${d.projects.length} ספרינטים · ${d.tickets.length} משימות`,
   },
   {
@@ -33,6 +46,35 @@ const SOURCES = [
     hint: (c) => c.repos || 'כל המאגרים',
     summary: (d) =>
       `${d.repos.length} מאגרים · ${d.commits.length} קומיטים ב-90 יום${d.skipped.length ? ` · דולגו: ${d.skipped.join(', ')}` : ''}`,
+  },
+  {
+    id: 'gitlab',
+    label: 'GitLab',
+    fetch: fetchGitlab,
+    hint: (c) => `${c.baseUrl || 'gitlab.com'}${c.repos ? ` · ${c.repos}` : ''}`,
+    summary: (d) =>
+      `${d.repos.length} מאגרים · ${d.commits.length} קומיטים ב-90 יום${d.skipped.length ? ` · דולגו: ${d.skipped.join(', ')}` : ''}`,
+  },
+  {
+    id: 'confluence',
+    label: 'Confluence',
+    fetch: fetchConfluence,
+    hint: (c) => `${c.baseUrl}${c.email ? ` · ${c.email}` : ''}`,
+    summary: (d) => `${d.spaces.length} מרחבים (spaces)`,
+  },
+  {
+    id: 'matomo',
+    label: 'Matomo (אנליטיקס)',
+    fetch: fetchMatomo,
+    hint: (c) => `${c.url} · Site ${c.siteId}`,
+    summary: (d) => `${d.visits} ביקורים · ${d.uniqueVisitors} מבקרים ייחודיים (30 יום)`,
+  },
+  {
+    id: 'exchange',
+    label: 'Exchange (מייל EWS)',
+    fetch: fetchExchange,
+    hint: (c) => c.email,
+    summary: (d) => `${d.folder}: ${d.unread} לא נקראו מתוך ${d.total}`,
   },
   {
     id: 'calendar',
@@ -237,7 +279,7 @@ export async function refreshIssue(key) {
   if (at >= 0) data.tickets[at] = ticket;
   else data.tickets.unshift(ticket);
   const user = issue.fields.assignee;
-  if (user?.accountId && !data.people.some((p) => p.accountId === user.accountId))
+  if (userId(user) && !data.people.some((p) => p.accountId === userId(user)))
     data.people.push(personOf(user));
   for (const { raw, ...s } of sprintsOf(issue, ids))
     if (!data.sprints.some((x) => x.name === s.name)) data.sprints.push(s);
